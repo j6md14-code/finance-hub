@@ -1502,8 +1502,7 @@ function renderDashboard(){
  const personal=finalPersonalBalance();
  const homeAccounts=sum((data.accounts||[]).filter(a=>a.profile==='home'),a=>Number(a.balance||0));
  const homeBalance=homeAccounts||finalHomeNet();
- const pending=finalSettlementPending();
- const overall=personal+homeBalance+(profile==='laura'?pending:-pending);
+ const overall=personal+homeBalance;
  const totalEl=document.getElementById('proTotalBalance');if(totalEl)totalEl.textContent=money(overall);
  const incomeEl=document.getElementById('finalMonthIncome');if(incomeEl)incomeEl.textContent=money(inc);
  const expenseEl=document.getElementById('finalMonthExpense');if(expenseEl)expenseEl.textContent=money(exp);
@@ -1512,7 +1511,6 @@ function renderDashboard(){
   const rows=[
    {icon:'▣',label:'Pessoal',value:personal,page:'accounts',note:`${(data.accounts||[]).filter(a=>profile==='home'?a.profile==='home':a.profile===profile).length} conta(s)`},
    {icon:'⌂',label:'Nossa Casa',value:homeBalance,page:'home',note:'Despesas compartilhadas'},
-   {icon:'⇄',label:'Acertos (Laura)',value:pending,page:'settlements',note:profile==='laura'?'Valores a receber':'Valores a pagar'}
   ];
   accountsEl.innerHTML=rows.map(r=>`<button type="button" class="final-account-row" onclick="navigate('${r.page}')"><span class="final-row-icon">${r.icon}</span><span class="final-row-name"><b>${r.label}</b><small>${r.note}</small></span><strong>${money(r.value)}</strong><i>›</i></button>`).join('');
  }
@@ -1564,11 +1562,9 @@ function renderAccounts(){
  const personal=(data.accounts||[]).filter(a=>profile==='home'?a.profile==='home':a.profile===profile);
  const homeAccounts=(data.accounts||[]).filter(a=>a.profile==='home');
  const homeValue=sum(homeAccounts,a=>Number(a.balance||0))||finalHomeNet();
- const pending=finalSettlementPending();
  const buckets=[
   {icon:'▣',name:'Pessoal',description:`${personal.length} conta(s) individual(is)`,value:sum(personal,a=>Number(a.balance||0)),page:null},
-  {icon:'⌂',name:'Nossa Casa',description:'Despesas compartilhadas',value:homeValue,page:'home'},
-  {icon:'⇄',name:'Acertos (Laura)',description:'Valores a receber ou pagar',value:pending,page:'settlements'}
+  {icon:'⌂',name:'Nossa Casa',description:'Despesas compartilhadas',value:homeValue,page:'home'}
  ];
  const el=document.getElementById('accountCards');
  if(el)el.innerHTML=buckets.map(b=>`<button type="button" class="final-bucket-row" ${b.page?`onclick="navigate('${b.page}')"`:''}><span class="final-row-icon">${b.icon}</span><span class="final-row-name"><b>${b.name}</b><small>${b.description}</small></span><strong>${money(b.value)}</strong><i>›</i></button>`).join('');
