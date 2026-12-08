@@ -1267,6 +1267,7 @@ const NEXO_ICON_PATHS={
  business:'<path d="m3 10 9-7 9 7v10.5H3V10Z"/><path d="M9 20v-6h6v6M2.5 10.5 12 3l9.5 7.5"/>',
  law:'<path d="M12 4v16M7 7h10M5 7 2.5 13h5L5 7Zm14 0-2.5 6h5L19 7Z"/><path d="M8 20h8"/>',
  home:'<path d="m3 10 9-7 9 7v10H3V10Z"/><path d="M9 20v-6h6v6"/>',
+ handshake:'<path d="m3 12 3.2-3.2a2.2 2.2 0 0 1 3.1 0l2.1 2.1a2.2 2.2 0 0 0 3.1 0l1.2-1.2a2.2 2.2 0 0 1 3.1 0L21 12"/><path d="m2.5 13.5 4.2 4.2a2 2 0 0 0 2.8 0l.8-.8M8.5 10.5l5.8 5.8a2 2 0 0 0 2.8 0l1-1M12 12l4.8 4.8a2 2 0 0 0 2.8 0l1-1"/>' ,
  settlements:'<path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/><path d="M19 8v-3M5 16v3"/>',
  reports:'<path d="M4 20V11M10 20V5M16 20v-8M22 20H2"/><path d="m3 8 5-3 5 3 7-6"/>',
  assistant:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/>',
@@ -1300,7 +1301,7 @@ const NEXO_ICON_PATHS={
 };
 function nexoSvg(name,plain=false){const body=NEXO_ICON_PATHS[name]||NEXO_ICON_PATHS.sparkle;return `<svg ${plain?'class="nexo-svg"':''} viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`}
 function nexoIcon(name,tone='blue',size='md',extra=''){return `<span class="nexo-icon nexo-tone-${tone} nexo-icon-${size} ${extra}" aria-hidden="true">${nexoSvg(name)}</span>`}
-const NEXO_PAGE_ICONS={dashboard:['dashboard','blue'],transactions:['transactions','green'],accounts:['accounts','purple'],cards:['cards','blue'],recurring:['recurring','green'],planning:['planning','purple'],assets:['assets','blue'],business:['business','green'],law:['law','purple'],home:['home','blue'],settlements:['settlements','green'],reports:['reports','purple'],assistant:['assistant','blue'],settings:['settings','blue']};
+const NEXO_PAGE_ICONS={dashboard:['dashboard','blue'],transactions:['transactions','green'],accounts:['accounts','purple'],cards:['cards','blue'],recurring:['recurring','green'],planning:['planning','purple'],assets:['assets','blue'],business:['business','green'],law:['law','purple'],home:['home','blue'],settlements:['handshake','purple'],reports:['reports','purple'],assistant:['assistant','blue'],settings:['settings','blue']};
 function pageIcon(id,size='md'){const [key,tone]=NEXO_PAGE_ICONS[id]||['sparkle','blue'];return nexoIcon(key,tone,size)}
 function iconForTransaction(t){const s=((t.category||'')+' '+(t.desc||'')).toLowerCase();if(t.type==='Receita')return 'cash';if(/mercado|supermerc|alimenta|restaurante|comida/.test(s))return 'shopping';if(/moradia|aluguel|casa|im[oó]vel/.test(s))return 'house';if(/sa[uú]de|farm[aá]cia|m[eé]dico/.test(s))return 'health';if(/transporte|combust[ií]vel|gasolina/.test(s))return 'transport';if(/academia|esporte/.test(s))return 'fitness';if(/internet|telefone|assinatura/.test(s))return 'wifi';if(/pet|veterin/.test(s))return 'pet';if(/viagem|passagem/.test(s))return 'plane';if(/presente/.test(s))return 'gift';return 'receipt'}
 function toneForTransaction(t){if(t.type==='Receita')return 'green';const n=iconForTransaction(t);return ({shopping:'orange',house:'blue',health:'pink',transport:'cyan',fitness:'purple',wifi:'blue',pet:'green',plane:'purple',gift:'orange',receipt:'purple'})[n]||'purple'}
@@ -1311,8 +1312,9 @@ function decorateStaticIcons(){
  document.querySelectorAll('.shortcut-grid button>span').forEach((el,i)=>{const [name,tone]=shortcutNames[i]||['sparkle','blue'];el.outerHTML=nexoIcon(name,tone,'md')});
  const quickNames=[['plus','blue'],['transactions','green'],['accounts','purple'],['cards','blue'],['recurring','green'],['planning','purple'],['reports','purple'],['more','blue']];
  document.querySelectorAll('.mobile-quick-grid button>span').forEach((el,i)=>{const [name,tone]=quickNames[i]||['sparkle','blue'];el.outerHTML=nexoIcon(name,tone,'sm')});
- const navNames=[['home','blue'],['transactions','green'],['accounts','purple'],['more','blue']];
- document.querySelectorAll('#mobileNav button').forEach((b,i)=>{const span=b.querySelector('span');if(span){const [name,tone]=navNames[i]||['sparkle','blue'];span.outerHTML=nexoIcon(name,tone,'xs')}});
+ const mobileNavIcons={dashboard:['home','purple'],transactions:['transactions','blue'],accounts:['cards','purple'],more:['more','blue']};
+ document.querySelectorAll('#mobileNav button[data-page]').forEach(b=>{const span=b.querySelector('span');const [name,tone]=mobileNavIcons[b.dataset.page]||['sparkle','blue'];if(span)span.outerHTML=nexoIcon(name,tone,'xs')});
+ const mobilePlus=document.querySelector('#mobileNav .mobile-nav-add .mobile-plus-glyph');if(mobilePlus)mobilePlus.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
  document.querySelectorAll('.mobile-more-footer .mobile-more-settings').forEach((b,i)=>{const label=i===0?'Configurações':'Ajuda e assistente';const key=i===0?'settings':'assistant';b.innerHTML=`${nexoIcon(key,i===0?'blue':'purple','sm')}<span class="mobile-more-setting-label">${label}</span><span class="mobile-more-setting-chevron">›</span>`});document.querySelectorAll('.mobile-more-footer .mobile-more-logout').forEach(b=>{b.innerHTML=`${nexoIcon('arrow','red','sm')}<span>Sair da conta</span>`});
  const searchIcon=document.querySelector('.tx-search-box>span');if(searchIcon)searchIcon.outerHTML=`<span class="nexo-icon-plain">${nexoSvg('search')}</span>`;const filterButton=document.querySelector('.tx-filter-button');if(filterButton)filterButton.innerHTML=`<span class="nexo-icon-plain">${nexoSvg('filter')}</span>`;const accountLogout=document.querySelector('.account-logout');if(accountLogout)accountLogout.innerHTML=`${nexoIcon('arrow','red','sm')}<span>Sair do perfil</span>`;
 }
@@ -1414,7 +1416,7 @@ function persist(){localStorage.setItem('financeHubDemo',JSON.stringify(data));i
 const NEXO_PLANNING_ZERO_KEY='nexo_planning_zero_2026_11_v1';
 if(!localStorage.getItem(NEXO_PLANNING_ZERO_KEY)){data.budgets=[];data.goals=[];persist();localStorage.setItem(NEXO_PLANNING_ZERO_KEY,'1')}
 function loadData(){try{let d=JSON.parse(localStorage.getItem('financeHubDemo'))||structuredClone(seed);if(!Array.isArray(d.homeCategories))d.homeCategories=['Moradia','Alimentação','Contas básicas','Transporte','Lazer','Pets','Manutenção','Outros'];if(!Array.isArray(d.budgets))d.budgets=[];if(!Array.isArray(d.goals))d.goals=[];return d}catch(e){let d=JSON.parse(JSON.stringify(seed));d.homeCategories=['Moradia','Alimentação','Contas básicas','Transporte','Lazer','Pets','Manutenção','Outros'];return d}}
-async function switchProfile(p){if(sessionRole!=='admin'||!['joao','laura'].includes(p)||p===profile)return;await saveNexoCloudNow();profile=p;const ps=document.getElementById('profileSelect');if(ps)ps.value=p;document.getElementById('avatar').textContent=p==='joao'?'J':'L';document.getElementById('accountAvatar').textContent=p==='joao'?'J':'L';document.getElementById('welcome').textContent=p==='joao'?'Bom dia, João':'Olá, Laura';try{await loadNexoCloud(p);renderAccountMenu();renderAll()}catch(e){alert(e.message)}}
+async function switchProfile(p){if(sessionRole!=='admin'||!['joao','laura'].includes(p)||p===profile)return;await saveNexoCloudNow();profile=p;const ps=document.getElementById('profileSelect');if(ps)ps.value=p;document.getElementById('avatar').textContent=p==='joao'?'J':'L';document.getElementById('accountAvatar').textContent=p==='joao'?'J':'L';document.getElementById('welcome').textContent=p==='joao'?'Olá, João':'Olá, Laura';try{await loadNexoCloud(p);renderAccountMenu();renderAll()}catch(e){alert(e.message)}}
 function syncProfileChoices(){renderAccountMenu()}
 function toggleAccountMenu(force){const el=document.getElementById('accountMenu');if(!el)return;el.classList.toggle('open',force===undefined?!el.classList.contains('open'):!!force);if(el.classList.contains('open'))renderAccountMenu()}
 function renderAccountMenu(){const isAdmin=sessionRole==='admin';const name=profile==='joao'?'João':'Laura';document.getElementById('accountName').textContent=name;document.getElementById('accountRole').textContent=isAdmin?'Administrador':(profile==='laura'?'Perfil pessoal':'Perfil pessoal');document.getElementById('accountAvatar').textContent=profile==='joao'?'J':'L';const mmA=document.getElementById('mobileMoreAvatar'),mmN=document.getElementById('mobileMoreName'),mmR=document.getElementById('mobileMoreRole');if(mmA)mmA.textContent=profile==='joao'?'J':'L';if(mmN)mmN.textContent=name;if(mmR)mmR.textContent=isAdmin?'Administrador':'Perfil pessoal';const envTitle=document.querySelector('.account-menu-panel .account-section-title');const envWrap=document.getElementById('accountEnvironments');if(isAdmin){if(envTitle)envTitle.style.display='';envWrap.style.display='grid';const envs=[['joao','J','João · Pessoal'],['laura','L','Laura · Pessoal']];envWrap.innerHTML=envs.map(([v,ico,label])=>`<button class="environment-option ${profile===v?'selected':''}" onclick="switchProfile('${v}');toggleAccountMenu(false)"><span class="environment-icon">${ico}</span><span>${label}</span>${profile===v?'<b>✓</b>':''}</button>`).join('')}else{if(envTitle)envTitle.style.display='none';envWrap.style.display='none';envWrap.innerHTML=''}const pages=[['dashboard','Início'],['transactions','Lançamentos'],['accounts','Contas'],['home','Nossa Casa'],['settlements','Acertos com Laura'],['reports','Relatório']];document.getElementById('accountPages').innerHTML=pages.map(([id,label])=>`<button class="account-page-option ${currentPage===id?'selected':''}" onclick="navigate('${id}');toggleAccountMenu(false)">${pageIcon(id,'xs')}${label}</button>`).join('')}
@@ -1435,7 +1437,7 @@ function showNotifications(){
  alert(messages.join('\\n'));
 }
 async function logoutDemo(){if(!confirm('Deseja sair da sua conta?'))return;const {error}=await supabaseClient.auth.signOut();if(error){alert('Não foi possível encerrar a sessão: '+error.message);return;}authenticatedUser=null;sessionRole=null;nexoCloudReady=false;data=emptyNexoData();document.body.classList.remove('authenticated');updateMobileFab();document.getElementById('authPassword').value='';document.getElementById('authEmail').value='';document.getElementById('authError').classList.remove('show');}
-function pageName(id){return ({dashboard:'Início',transactions:'Lançamentos',accounts:'Contas',home:'Nossa Casa',settlements:'Acertos (com Laura)',reports:'Relatórios',more:'Mais'})[id]||'NEXO'}
+function pageName(id){return ({dashboard:'Início',transactions:'Lançamentos',accounts:'Contas',home:'Nossa Casa',settlements:'Acertos com João e Laura',reports:'Relatórios',more:'Mais'})[id]||'NEXO'}
 const MOBILE_ADD_LABELS={
  transaction:'Novo lançamento',account:'Adicionar conta bancária',card:'Adicionar cartão de crédito',recurring:'Nova conta recorrente',
  budget:'Definir orçamento mensal',goal:'Criar meta financeira',asset:'Cadastrar patrimônio',commission:'Nova comissão imobiliária',
@@ -1476,7 +1478,9 @@ function navigate(id){const allowedPages=['dashboard','transactions','accounts',
 decorateStaticIcons();
 updateDashboardDateLabels();
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-const mobilePages=[['home','Nossa Casa'],['settlements','Acertos com Laura'],['reports','Relatórios']];document.getElementById('mobileMoreGrid').innerHTML=mobilePages.map(([id,label])=>`<button data-page="${id}">${pageIcon(id,'lg')}<b>${label}</b></button>`).join('');
+const mobilePages=[['home','Nossa Casa'],['settlements','Acertos com João e Laura'],['reports','Relatórios']];const mobileMoreGrid=document.getElementById('mobileMoreGrid');mobileMoreGrid.innerHTML=mobilePages.map(([id,label])=>`<button type="button" data-page="${id}">${pageIcon(id,'lg')}<b>${label}</b></button>`).join('');
+// Os botões de Mais são criados dinamicamente; conecte-os após a criação para que a navegação funcione no celular.
+mobileMoreGrid.querySelectorAll('button[data-page]').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.page)));
 updateMobileFab();window.addEventListener('resize',updateMobileFab,{passive:true});
 function visibleTransactions(){return data.transactions.filter(t=>profile==='home'?t.profile==='home':t.profile===profile)}
 function sum(arr,fn){return arr.reduce((a,x)=>a+fn(x),0)}
@@ -1915,7 +1919,7 @@ async function activateAuthenticatedSession(user){
   profile=member.role==='admin'?'joao':'laura';
   document.getElementById('avatar').textContent=profile==='joao'?'J':'L';
   document.getElementById('accountAvatar').textContent=profile==='joao'?'J':'L';
-  document.getElementById('welcome').textContent=profile==='joao'?'Bom dia, João':'Olá, Laura';
+  document.getElementById('welcome').textContent=profile==='joao'?'Olá, João':'Olá, Laura';
   document.body.classList.add('authenticated');
   nexoCloudReady=false;
   await loadNexoCloud(profile);
