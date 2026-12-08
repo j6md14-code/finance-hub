@@ -2103,6 +2103,22 @@ initAuthentication();
 </style>
 
 
+
+<style id="nexo-mobile-final-fixes-20261208">
+@media(max-width:760px){
+  /* Mantém a linha de Acertos visível também na versão mobile. */
+  body.mobile-f #dashboardAccounts{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+  body.mobile-f #dashboardAccounts .final-account-row{display:flex!important;visibility:visible!important;min-height:58px!important;width:100%!important}
+  body.mobile-f #dashboardAccounts .final-account-row:nth-child(3){display:flex!important}
+  /* Centraliza o símbolo dentro do botão roxo, sem pseudoícones duplicados. */
+  body.mobile-f .mobile-nav button.mobile-nav-add{display:grid!important;place-items:center!important;padding:0!important;line-height:0!important;overflow:visible!important}
+  body.mobile-f .mobile-nav button.mobile-nav-add .mobile-plus-glyph{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;line-height:0!important;font-size:0!important}
+  body.mobile-f .mobile-nav button.mobile-nav-add .mobile-plus-glyph:before,
+  body.mobile-f .mobile-nav button.mobile-nav-add .mobile-plus-glyph:after{content:none!important;display:none!important}
+  body.mobile-f .mobile-nav button.mobile-nav-add .mobile-plus-glyph svg{display:block!important;width:25px!important;height:25px!important;margin:0!important;fill:none!important;stroke:#fff!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+}
+</style>
+
 </body>
 
 </html>
