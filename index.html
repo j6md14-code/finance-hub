@@ -1511,6 +1511,7 @@ function renderDashboard(){
   const rows=[
    {icon:'▣',label:'Pessoal',value:personal,page:'accounts',note:`${(data.accounts||[]).filter(a=>profile==='home'?a.profile==='home':a.profile===profile).length} conta(s)`},
    {icon:'⌂',label:'Nossa Casa',value:homeBalance,page:'home',note:'Despesas compartilhadas'},
+   {icon:'⇄',label:'Acertos (João e Laura)',value:finalSettlementPending(),page:'settlements',note:profile==='laura'?'Valores a receber':'Valores a pagar'},
   ];
   accountsEl.innerHTML=rows.map(r=>`<button type="button" class="final-account-row" onclick="navigate('${r.page}')"><span class="final-row-icon">${r.icon}</span><span class="final-row-name"><b>${r.label}</b><small>${r.note}</small></span><strong>${money(r.value)}</strong><i>›</i></button>`).join('');
  }
