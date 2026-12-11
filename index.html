@@ -1078,6 +1078,89 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
 </style>
 
 <style id="nexo-goals-page-css">.goal-type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 16px}.goal-type-card{display:grid;grid-template-columns:42px 1fr;column-gap:11px;align-items:start;text-align:left;padding:17px;background:#fff;border:1px solid #ebe9f4;border-radius:16px;cursor:pointer;min-height:140px}.goal-type-card:hover{border-color:#c9baf7;box-shadow:0 7px 20px rgba(75,45,160,.08)}.goal-type-icon{grid-row:span 3;width:42px;height:42px;border-radius:13px;background:#f0ecff;color:#5633c7;display:grid;place-items:center;font-size:22px;font-weight:800}.goal-type-card b{font-size:14px;color:#202039;margin:2px 0 4px}.goal-type-card small{font-size:11px;line-height:1.5;color:#7c8194}.goal-type-card i{font-style:normal;font-size:11px;font-weight:750;color:#5936c7;margin-top:10px}.goals-list{display:grid;gap:10px}.goal-progress-card{padding:15px;border:1px solid #eceaf3;border-radius:14px;background:#fff}.goal-progress-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.goal-progress-head b{font-size:14px;color:#202039}.goal-progress-head small{display:block;color:#82869a;font-size:11px;margin-top:4px}.goal-progress-pct{font-size:14px;font-weight:800;color:#5936c7;white-space:nowrap}.goal-progress-track{height:9px;background:#f0eef6;border-radius:99px;overflow:hidden;margin:13px 0 9px}.goal-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5b35d6,#9b83ed)}.goal-progress-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#7b8093;font-size:11px}.goal-progress-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:10px}.goal-progress-actions button{border:0;background:none;color:#5a37c7;font-size:11px;font-weight:750;cursor:pointer;padding:4px}.goal-complete-tag{font-size:10px;color:#16834a;background:#e9f8ef;padding:5px 8px;border-radius:99px;font-weight:750}@media(max-width:760px){.goal-type-grid{grid-template-columns:1fr;gap:9px}.goal-type-card{min-height:0;padding:13px;grid-template-columns:38px 1fr}.goal-type-icon{width:38px;height:38px}.goal-progress-card{padding:13px}.goal-progress-head b{font-size:13px}}</style>
+
+<style id="nexo-mobile-ux-refresh">
+/* NEXO — refinamento mobile: cartões claros e formulário sem rolagem interna */
+@media (max-width:760px){
+  #creditCards .card{
+    background:linear-gradient(145deg,#ffffff,#f8f9ff)!important;
+    color:#18223a!important;border:1px solid #e7eaf3!important;
+    border-radius:18px!important;box-shadow:0 5px 18px rgba(24,34,58,.07)!important;
+    padding:17px!important;min-width:0!important;
+  }
+  #creditCards .card h3{color:#18223a!important;font-size:16px!important;margin:12px 0 5px!important}
+  #creditCards .card .stat-top{color:#737b91!important;font-size:10px!important;font-weight:750!important;letter-spacing:.06em}
+  #creditCards .card .stat-value{color:#202b46!important;font-size:23px!important;font-weight:800!important}
+  #creditCards .card .stat-note{color:#727b91!important;font-size:11px!important;line-height:1.5!important}
+  #creditCards .card .progress{height:7px!important;background:#e9edf6!important;border-radius:20px!important}
+  #creditCards .card .progress span{background:linear-gradient(90deg,#6744df,#9279f4)!important}
+  #creditCards .card .nexo-icon{background:#eeeaff!important;color:#5b35dc!important}
+
+  #modal{
+    z-index:120!important;align-items:center!important;justify-content:center!important;
+    padding: max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))!important;
+    background:rgba(20,25,43,.48)!important;backdrop-filter:blur(5px)!important;
+    overflow:hidden!important;
+  }
+  #modal .modal-box{
+    width:min(100%,560px)!important;height:auto!important;
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)!important;
+    overflow:hidden!important;display:flex!important;flex-direction:column!important;
+    background:#fff!important;color:#20243a!important;border:1px solid #ececf3!important;
+    border-radius:22px!important;padding:17px!important;
+    box-shadow:0 22px 65px rgba(20,25,43,.2)!important;
+  }
+  #modal .modal-head{
+    flex:0 0 auto!important;min-height:36px!important;margin:0 0 10px!important;
+    padding:0 0 10px!important;border-bottom:1px solid #eff0f5!important;
+  }
+  #modal .modal-head h2{color:#1c2238!important;font-size:17px!important;font-weight:750!important}
+  #modal .close{width:32px!important;height:32px!important;border-radius:10px!important;background:#f3f4f8!important;color:#667087!important;font-size:22px!important}
+  #modal #modalForm{
+    min-height:0!important;display:flex!important;flex:1 1 auto!important;
+    flex-direction:column!important;overflow:hidden!important;
+  }
+  #modal #modalFields{
+    min-height:0!important;flex:1 1 auto!important;overflow:visible!important;
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-content:start!important;gap:9px 10px!important;
+  }
+  #modal #modalFields .field{min-width:0!important;gap:4px!important}
+  #modal #modalFields .field:first-child,
+  #modal #modalFields .field.full{grid-column:1/-1!important}
+  #modal #modalFields .field label{font-size:10px!important;font-weight:700!important;color:#687187!important}
+  #modal #modalFields .field input,
+  #modal #modalFields .field select,
+  #modal #modalFields .field textarea{
+    width:100%!important;min-width:0!important;height:43px!important;min-height:43px!important;
+    padding:9px 11px!important;border:1px solid #e3e6ef!important;border-radius:12px!important;
+    background:#fff!important;color:#20243a!important;font-size:14px!important;
+    box-shadow:0 1px 2px rgba(20,25,43,.025)!important;
+  }
+  #modal #modalFields .field textarea{height:64px!important;min-height:64px!important}
+  #modal #modalFields .field input:focus,
+  #modal #modalFields .field select:focus,
+  #modal #modalFields .field textarea:focus{outline:2px solid rgba(94,64,220,.15)!important;border-color:#8c78e8!important}
+  #modal .modal-actions{
+    flex:0 0 auto!important;display:grid!important;grid-template-columns:1fr 1fr!important;
+    gap:9px!important;margin:12px 0 0!important;padding:11px 0 0!important;
+    border-top:1px solid #eff0f5!important;background:#fff!important;
+  }
+  #modal .modal-actions .btn{
+    min-height:45px!important;border-radius:12px!important;font-size:14px!important;
+    font-weight:750!important;margin:0!important;
+  }
+  #modal .modal-actions .btn:not(.primary){background:#f3f4f8!important;color:#343b52!important;border:1px solid #e9eaf1!important}
+  #modal .modal-actions .btn.primary{background:linear-gradient(135deg,#5b35dc,#7954ed)!important;color:#fff!important;border:0!important;box-shadow:0 5px 13px rgba(91,53,220,.2)!important}
+}
+@media(max-width:380px){
+  #modal .modal-box{padding:13px!important;border-radius:18px!important}
+  #modal #modalFields{gap:7px 8px!important}
+  #modal #modalFields .field input,#modal #modalFields .field select{height:40px!important;min-height:40px!important;font-size:13px!important;padding:8px!important}
+  #modal .modal-actions{margin-top:9px!important;padding-top:9px!important}
+}
+</style>
+
 </head>
 <body class="mobile-f">
 <section class="auth-screen" id="authScreen">
