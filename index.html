@@ -1704,11 +1704,25 @@ let reportMonthOffset=0;
 function changeReportMonth(delta){reportMonthOffset+=Number(delta||0);renderReports()}
 function getMonthlyBillsForImage(){
  const now=new Date(),month=new Date(now.getFullYear(),now.getMonth()+reportMonthOffset,1),year=month.getFullYear(),mi=month.getMonth();
+ const monthKey=`${year}-${String(mi+1).padStart(2,'0')}`,pad=n=>String(n).padStart(2,'0');
+ // O relatório é do perfil selecionado: inclui despesas pessoais desse perfil e as despesas compartilhadas da casa.
  const profiles=profile==='home'?['home']:[profile,'home'];
- const rows=[],pad=n=>String(n).padStart(2,'0');
- (data.recurring||[]).filter(r=>profiles.includes(r.profile||profile)).forEach(r=>{const day=Math.max(1,Math.min(new Date(year,mi+1,0).getDate(),Number(r.due)||1));rows.push({name:r.desc||r.name||'Conta recorrente',value:Number(r.value||0),date:`${year}-${pad(mi+1)}-${pad(day)}`,status:String(r.status||'Pendente')})});
- (data.transactions||[]).filter(t=>profiles.includes(t.profile)&&t.type==='Despesa'&&String(t.date||'').slice(0,7)===`${year}-${pad(mi+1)}`).forEach(t=>rows.push({name:t.desc||t.category||'Despesa',value:Number(t.value||0),date:String(t.date).slice(0,10),status:String(t.status||'Pendente')}));
- rows.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'pt-BR'));return {month,rows};
+ const rows=[];
+ (data.recurring||[]).filter(r=>profiles.includes(r.profile||profile)).forEach(r=>{
+  const day=Math.max(1,Math.min(new Date(year,mi+1,0).getDate(),Number(r.due)||1));
+  rows.push({name:r.desc||r.name||'Conta recorrente',value:Number(r.value||0),date:`${year}-${pad(mi+1)}-${pad(day)}`,status:String(r.status||'Pendente'),source:r.profile==='home'?'Nossa Casa':'Pessoal'});
+ });
+ (data.transactions||[]).filter(t=>profiles.includes(t.profile)&&t.type==='Despesa'&&String(t.date||'').slice(0,7)===monthKey).forEach(t=>rows.push({name:t.desc||t.category||'Despesa',value:Number(t.value||0),date:String(t.date).slice(0,10),status:String(t.status||'Pendente'),source:t.profile==='home'?'Nossa Casa':'Pessoal'}));
+ // Acertos João/Laura também são compromissos vinculados ao perfil pessoal. No relatório entram somente as parcelas ainda devidas no mês escolhido.
+ if(profile!=='home'){
+  (data.settlements||[]).forEach(item=>settlementInstallmentSchedule(item).forEach((part,index)=>{
+   if(part.monthKey!==monthKey||part.remaining<=0)return;
+   const count=Math.max(1,Math.floor(Number(item.installments||1)));
+   rows.push({name:`Acerto com ${profile==='joao'?'Laura':'João'}: ${item.desc||'Compra'} (${index+1}/${count})`,value:part.remaining,date:`${part.date.getFullYear()}-${pad(part.date.getMonth()+1)}-${pad(part.date.getDate())}`,status:'Pendente',source:'Acertos'});
+  }));
+ }
+ rows.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'pt-BR'));
+ return {month,rows};
 }
 function generateAccountsImage(){
  const {month,rows}=getMonthlyBillsForImage(),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
