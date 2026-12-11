@@ -1724,10 +1724,12 @@ function getMonthlyBillsForImage(){
  rows.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'pt-BR'));
  return {month,rows};
 }
-function generateAccountsImage(){
+async function generateAccountsImage(){
+ try{
  const {month,rows}=getMonthlyBillsForImage(),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)throw new Error('Este navegador não conseguiu preparar a imagem.');
  const W=1080,top=500,rowH=82,H=Math.max(1450,top+Math.max(rows.length,1)*rowH+330);canvas.width=W;canvas.height=H;
- const round=(x,y,w,h,r,fill)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()};
+ const round=(x,y,w,h,r,fill)=>{ctx.beginPath();if(typeof ctx.roundRect==='function'){ctx.roundRect(x,y,w,h,r)}else{const rr=Math.min(r,w/2,h/2);ctx.moveTo(x+rr,y);ctx.arcTo(x+w,y,x+w,y+h,rr);ctx.arcTo(x+w,y+h,x,y+h,rr);ctx.arcTo(x,y+h,x,y,rr);ctx.arcTo(x,y,x+w,y,rr);ctx.closePath()}ctx.fillStyle=fill;ctx.fill()};
  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#101a32');bg.addColorStop(.55,'#172342');bg.addColorStop(1,'#11182e');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  ctx.globalAlpha=.18;ctx.fillStyle='#7654d9';ctx.beginPath();ctx.ellipse(930,110,390,230,-.3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#3c62b8';ctx.beginPath();ctx.ellipse(60,H-80,400,210,.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
  ctx.fillStyle='#fff';ctx.font='bold 54px Arial';ctx.fillText('NEXO',64,100);ctx.fillStyle='#b9a8ff';ctx.font='bold 20px Arial';ctx.fillText('ORGANIZAÇÃO FINANCEIRA',68,135);
@@ -1739,19 +1741,24 @@ function generateAccountsImage(){
  if(!rows.length){ctx.fillStyle='#77798b';ctx.font='24px Arial';ctx.fillText('Nenhuma conta ou despesa cadastrada neste mês.',86,ty+125)}
  rows.forEach((r,i)=>{const y=ty+rowH*(i+1);if(i%2===0){ctx.fillStyle='#efeff6';ctx.fillRect(72,y-25,W-144,rowH)}ctx.fillStyle='#20243b';ctx.font='bold 21px Arial';let name=r.name;while(ctx.measureText(name).width>410&&name.length>8)name=name.slice(0,-2)+'…';ctx.fillText(name,86,y+20);ctx.fillStyle='#30334a';ctx.font='20px Arial';ctx.fillText(fmt(r.value),550,y+20);ctx.fillText(new Date(r.date+'T12:00:00').toLocaleDateString('pt-BR'),700,y+20);const ok=/pago|paga|quitad|realizad/i.test(r.status);round(882,y-8,120,38,15,ok?'#d9f2e2':'#fff0d8');ctx.fillStyle=ok?'#16733d':'#98600a';ctx.font='bold 16px Arial';ctx.textAlign='center';ctx.fillText(ok?'PAGA':'PENDENTE',942,y+17);ctx.textAlign='left'});
  const fy=ty+Math.max(rows.length,1)*rowH+95;round(64,fy,W-128,82,20,'#5541a4');ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.fillText('TOTAL DO MÊS',92,fy+50);ctx.font='bold 30px Arial';ctx.textAlign='right';ctx.fillText(fmt(total),W-92,fy+53);ctx.textAlign='center';ctx.fillStyle='#b9b5d0';ctx.font='18px Arial';ctx.fillText('NEXO  •  CONTROLE FINANCEIRO',W/2,H-45);
- // Mostra a imagem diretamente na tela (inclusive em celulares), sem iniciar download automático.
- const imageUrl=canvas.toDataURL('image/png');
- const previous=document.getElementById('nexoAccountsImagePreview');if(previous)previous.remove();
- const overlay=document.createElement('div');overlay.id='nexoAccountsImagePreview';
+ // Blob + URL temporária são mais estáveis no Safari/iOS que um data URL grande.
+ const blob=await new Promise((resolve,reject)=>{
+   if(typeof canvas.toBlob==='function'){canvas.toBlob(b=>b?resolve(b):reject(new Error('Não foi possível finalizar a imagem.')),'image/png')}
+   else{try{const data=canvas.toDataURL('image/png');const raw=atob(data.split(',')[1]);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);resolve(new Blob([bytes],{type:'image/png'}))}catch(e){reject(e)}}
+ });
+ const imageUrl=URL.createObjectURL(blob);
+ const previous=document.getElementById('nexoAccountsImagePreview');if(previous){if(previous.dataset.imageUrl)URL.revokeObjectURL(previous.dataset.imageUrl);previous.remove()}
+ const overlay=document.createElement('div');overlay.id='nexoAccountsImagePreview';overlay.dataset.imageUrl=imageUrl;
  overlay.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(10,16,32,.88);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;overflow:auto;';
  const panel=document.createElement('div');panel.style.cssText='width:min(100%,560px);max-height:96dvh;background:#fff;border-radius:18px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 70px rgba(0,0,0,.35);';
  const head=document.createElement('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;color:#172342;font:700 16px Arial,sans-serif;padding:3px 2px;';head.innerHTML='<span>Imagem das minhas contas</span>';
- const close=document.createElement('button');close.type='button';close.textContent='Fechar';close.style.cssText='border:0;border-radius:10px;background:#eeeafc;color:#4932a2;padding:10px 14px;font-weight:700;';close.onclick=()=>overlay.remove();head.appendChild(close);
+ const close=document.createElement('button');close.type='button';close.textContent='Fechar';close.style.cssText='border:0;border-radius:10px;background:#eeeafc;color:#4932a2;padding:10px 14px;font-weight:700;';close.onclick=()=>{overlay.remove();URL.revokeObjectURL(imageUrl)};head.appendChild(close);
  const preview=document.createElement('img');preview.alt='Relatório mensal NEXO';preview.src=imageUrl;preview.style.cssText='display:block;width:100%;height:auto;max-height:calc(96dvh - 125px);object-fit:contain;border-radius:10px;background:#111a32;';
  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;';
  const share=document.createElement('button');share.type='button';share.textContent='Compartilhar imagem';share.style.cssText='border:0;border-radius:11px;background:#5b35d5;color:#fff;padding:12px 18px;font-weight:700;';
- share.onclick=async()=>{try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Não foi possível preparar a imagem.');const file=new File([blob],`nexo-contas-${month.getFullYear()}-${String(month.getMonth()+1).padStart(2,'0')}.png`,{type:'image/png'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:'Minhas contas do mês',text:'Relatório mensal NEXO'});}else{const w=window.open('','_blank');if(w){w.document.write(`<title>Imagem das minhas contas</title><img src="${imageUrl}" style="max-width:100%;height:auto">`);w.document.close();}else{preview.scrollIntoView({behavior:'smooth',block:'center'});}}}catch(err){if(err&&err.name!=='AbortError')alert('A imagem está exibida na tela. Use o menu de compartilhamento do navegador para enviá-la.');}};
- actions.appendChild(share);panel.append(head,preview,actions);overlay.appendChild(panel);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);
+ share.onclick=async()=>{try{const file=new File([blob],`nexo-contas-${month.getFullYear()}-${String(month.getMonth()+1).padStart(2,'0')}.png`,{type:'image/png'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:'Minhas contas do mês',text:'Relatório mensal NEXO'});}else{const w=window.open('','_blank');if(w){w.document.write(`<title>Imagem das minhas contas</title><img src="${imageUrl}" style="max-width:100%;height:auto">`);w.document.close();}else{preview.scrollIntoView({behavior:'smooth',block:'center'});}}}catch(err){if(err&&err.name!=='AbortError')alert('A imagem está exibida na tela. Use o menu de compartilhamento do navegador para enviá-la.');}};
+ actions.appendChild(share);panel.append(head,preview,actions);overlay.appendChild(panel);overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.remove();URL.revokeObjectURL(imageUrl)}});document.body.appendChild(overlay);
+ }catch(err){console.error('NEXO image generation:',err);alert('Não foi possível gerar a imagem neste navegador. Atualize a página e tente novamente.');}
 }
 function renderReports(){
  const now=new Date();const month=new Date(now.getFullYear(),now.getMonth()+reportMonthOffset,1);const start=new Date(month.getFullYear(),month.getMonth(),1);const end=new Date(month.getFullYear(),month.getMonth()+1,0);
