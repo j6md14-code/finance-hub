@@ -1198,6 +1198,7 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
   <div class="final-page-heading"><div><h1>Relatórios</h1><p>Visão consolidada das suas finanças.</p></div></div>
   <div class="final-month-switch"><button type="button" aria-label="Mês anterior" onclick="changeReportMonth(-1)">‹</button><strong id="finalReportMonth">Mês atual</strong><button type="button" aria-label="Próximo mês" onclick="changeReportMonth(1)">›</button></div>
   <section class="final-panel final-report-summary"><div id="reportSummary"></div></section>
+  <button type="button" class="final-primary-action" onclick="generateAccountsImage()"><span>▧</span> Gerar imagem das minhas contas</button>
   <button type="button" class="final-secondary-action" onclick="exportExcel()"><span>▤</span> Ver relatório completo</button>
   <details class="final-details"><summary>Indicadores adicionais</summary><div class="final-details-content final-panel" id="reportIndicators"></div></details>
 </section>
@@ -1516,9 +1517,21 @@ function renderDashboard(){
  const expenseEl=document.getElementById('finalMonthExpense');if(expenseEl)expenseEl.textContent=money(exp);
  const accountsEl=document.getElementById('dashboardAccounts');
  if(accountsEl){
+  // Minhas contas mostra despesas do período selecionado, não saldo bancário.
+  // Recorrências entram uma vez pelo vencimento; lançamentos entram pela data.
+  const inRange=(d)=>{const day=String(d||'').slice(0,10);return !!day&&day>=dashboardDateRange.start&&day<=dashboardDateRange.end};
+  const personalTx=(data.transactions||[]).filter(t=>(t.profile||profile)===profile&&t.type==='Despesa'&&inRange(t.date));
+  const homeTx=(data.transactions||[]).filter(t=>t.profile==='home'&&t.type==='Despesa'&&inRange(t.date));
+  const dueInRange=(r)=>{const due=Math.max(1,Math.min(31,Number(r.due)||1));const start=new Date(dashboardDateRange.start+'T12:00:00');const end=new Date(dashboardDateRange.end+'T12:00:00');let count=0;for(let y=start.getFullYear(),m=start.getMonth();y<end.getFullYear()||(y===end.getFullYear()&&m<=end.getMonth());){const last=new Date(y,m+1,0).getDate();const d=new Date(y,m,Math.min(due,last),12);if(d>=start&&d<=end)count++;m++;if(m>11){m=0;y++}}return count};
+  const personalRecurring=(data.recurring||[]).filter(r=>r.profile!=='home'&&(!r.profile||r.profile===profile));
+  const homeRecurring=(data.recurring||[]).filter(r=>r.profile==='home');
+  const personalRecurringTotal=personalRecurring.reduce((a,r)=>a+Number(r.value||0)*dueInRange(r),0);
+  const homeRecurringTotal=homeRecurring.reduce((a,r)=>a+Number(r.value||0)*dueInRange(r),0);
+  const personalMonthly=personalTx.reduce((a,t)=>a+Number(t.value||0),0)+personalRecurringTotal;
+  const homeMonthly=homeTx.reduce((a,t)=>a+Number(t.value||0),0)+homeRecurringTotal;
   const rows=[
-   {icon:'▣',label:'Pessoal',value:personal,page:'accounts',note:`${(data.accounts||[]).filter(a=>profile==='home'?a.profile==='home':a.profile===profile).length} conta(s)`},
-   {icon:'⌂',label:'Nossa Casa',value:homeBalance,page:'home',note:'Despesas compartilhadas'},
+   {icon:'▣',label:'Pessoal',value:personalMonthly,page:'accounts',note:`${personalTx.length+personalRecurring.length} despesa(s) no período`},
+   {icon:'⌂',label:'Nossa Casa',value:homeMonthly,page:'home',note:`${homeTx.length+homeRecurring.length} despesa(s) compartilhada(s)`},
    {icon:'⇄',label:'Acertos (João e Laura)',value:finalSettlementPending(),page:'settlements',note:profile==='laura'?'Valores a receber':'Valores a pagar'},
   ];
   accountsEl.innerHTML=rows.map(r=>`<button type="button" class="final-account-row" onclick="navigate('${r.page}')"><span class="final-row-icon">${r.icon}</span><span class="final-row-name"><b>${r.label}</b><small>${r.note}</small></span><strong>${money(r.value)}</strong><i>›</i></button>`).join('');
@@ -1689,6 +1702,31 @@ function renderSettlements(){
 
 let reportMonthOffset=0;
 function changeReportMonth(delta){reportMonthOffset+=Number(delta||0);renderReports()}
+function getMonthlyBillsForImage(){
+ const now=new Date(),month=new Date(now.getFullYear(),now.getMonth()+reportMonthOffset,1),year=month.getFullYear(),mi=month.getMonth();
+ const profiles=profile==='home'?['home']:[profile,'home'];
+ const rows=[],pad=n=>String(n).padStart(2,'0');
+ (data.recurring||[]).filter(r=>profiles.includes(r.profile||profile)).forEach(r=>{const day=Math.max(1,Math.min(new Date(year,mi+1,0).getDate(),Number(r.due)||1));rows.push({name:r.desc||r.name||'Conta recorrente',value:Number(r.value||0),date:`${year}-${pad(mi+1)}-${pad(day)}`,status:String(r.status||'Pendente')})});
+ (data.transactions||[]).filter(t=>profiles.includes(t.profile)&&t.type==='Despesa'&&String(t.date||'').slice(0,7)===`${year}-${pad(mi+1)}`).forEach(t=>rows.push({name:t.desc||t.category||'Despesa',value:Number(t.value||0),date:String(t.date).slice(0,10),status:String(t.status||'Pendente')}));
+ rows.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'pt-BR'));return {month,rows};
+}
+function generateAccountsImage(){
+ const {month,rows}=getMonthlyBillsForImage(),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const W=1080,top=500,rowH=82,H=Math.max(1450,top+Math.max(rows.length,1)*rowH+330);canvas.width=W;canvas.height=H;
+ const round=(x,y,w,h,r,fill)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()};
+ const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#101a32');bg.addColorStop(.55,'#172342');bg.addColorStop(1,'#11182e');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.globalAlpha=.18;ctx.fillStyle='#7654d9';ctx.beginPath();ctx.ellipse(930,110,390,230,-.3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#3c62b8';ctx.beginPath();ctx.ellipse(60,H-80,400,210,.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ ctx.fillStyle='#fff';ctx.font='bold 54px Arial';ctx.fillText('NEXO',64,100);ctx.fillStyle='#b9a8ff';ctx.font='bold 20px Arial';ctx.fillText('ORGANIZAÇÃO FINANCEIRA',68,135);
+ ctx.fillStyle='#fff';ctx.font='bold 44px Arial';ctx.fillText('Minhas Contas do Mês',64,230);ctx.fillStyle='#c5cbe0';ctx.font='24px Arial';ctx.fillText('Organização das contas e vencimentos',66,275);
+ const label=month.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});round(720,205,294,74,20,'#342d67');ctx.fillStyle='#fff';ctx.font='bold 25px Arial';ctx.textAlign='center';ctx.fillText(label.charAt(0).toUpperCase()+label.slice(1),867,252);ctx.textAlign='left';
+ const total=rows.reduce((a,r)=>a+r.value,0),paid=rows.filter(r=>/pago|paga|quitad|realizad/i.test(r.status)).reduce((a,r)=>a+r.value,0),pending=total-paid,fmt=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ [['TOTAL DE CONTAS',total,'#292c58'],['JÁ PAGAS',paid,'#183f43'],['PENDENTES',pending,'#4b3048']].forEach((c,i)=>{const x=64+i*324;round(x,330,300,132,22,c[2]);ctx.fillStyle='#c8cce0';ctx.font='bold 18px Arial';ctx.fillText(c[0],x+22,370);ctx.fillStyle='#fff';ctx.font='bold 30px Arial';ctx.fillText(fmt(c[1]),x+22,424)});
+ const ty=500;round(54,ty,W-108,Math.max(160,(rows.length+1)*rowH+30),22,'#f8f8fc');ctx.fillStyle='#5b5d73';ctx.font='bold 18px Arial';ctx.fillText('CONTA',86,ty+52);ctx.fillText('VALOR',550,ty+52);ctx.fillText('VENCIMENTO',700,ty+52);ctx.fillText('SITUAÇÃO',890,ty+52);
+ if(!rows.length){ctx.fillStyle='#77798b';ctx.font='24px Arial';ctx.fillText('Nenhuma conta ou despesa cadastrada neste mês.',86,ty+125)}
+ rows.forEach((r,i)=>{const y=ty+rowH*(i+1);if(i%2===0){ctx.fillStyle='#efeff6';ctx.fillRect(72,y-25,W-144,rowH)}ctx.fillStyle='#20243b';ctx.font='bold 21px Arial';let name=r.name;while(ctx.measureText(name).width>410&&name.length>8)name=name.slice(0,-2)+'…';ctx.fillText(name,86,y+20);ctx.fillStyle='#30334a';ctx.font='20px Arial';ctx.fillText(fmt(r.value),550,y+20);ctx.fillText(new Date(r.date+'T12:00:00').toLocaleDateString('pt-BR'),700,y+20);const ok=/pago|paga|quitad|realizad/i.test(r.status);round(882,y-8,120,38,15,ok?'#d9f2e2':'#fff0d8');ctx.fillStyle=ok?'#16733d':'#98600a';ctx.font='bold 16px Arial';ctx.textAlign='center';ctx.fillText(ok?'PAGA':'PENDENTE',942,y+17);ctx.textAlign='left'});
+ const fy=ty+Math.max(rows.length,1)*rowH+95;round(64,fy,W-128,82,20,'#5541a4');ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.fillText('TOTAL DO MÊS',92,fy+50);ctx.font='bold 30px Arial';ctx.textAlign='right';ctx.fillText(fmt(total),W-92,fy+53);ctx.textAlign='center';ctx.fillStyle='#b9b5d0';ctx.font='18px Arial';ctx.fillText('NEXO  •  CONTROLE FINANCEIRO',W/2,H-45);
+ const a=document.createElement('a');a.download=`nexo-contas-${month.getFullYear()}-${String(month.getMonth()+1).padStart(2,'0')}.png`;a.href=canvas.toDataURL('image/png');a.click();
+}
 function renderReports(){
  const now=new Date();const month=new Date(now.getFullYear(),now.getMonth()+reportMonthOffset,1);const start=new Date(month.getFullYear(),month.getMonth(),1);const end=new Date(month.getFullYear(),month.getMonth()+1,0);
  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
