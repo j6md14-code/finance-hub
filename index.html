@@ -1248,6 +1248,17 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
 }
 </style>
 
+
+<style id="nexo-hide-mobile-profile-shortcut">
+@media(max-width:700px){
+  /* Remove apenas o atalho do avatar no cabeçalho mobile.
+     O menu, suas ações e os recursos em Mais permanecem intactos. */
+  body.mobile-f .topbar-controls .avatar-menu-trigger,
+  body .topbar-controls .avatar-menu-trigger{display:none!important}
+  body.mobile-f .topbar-controls{grid-template-columns:auto!important;justify-content:end!important}
+}
+</style>
+
 </head>
 <body class="mobile-f">
 <section class="auth-screen" id="authScreen">
