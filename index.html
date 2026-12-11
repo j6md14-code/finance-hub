@@ -1624,19 +1624,59 @@ function changeSettlementMonth(delta){settlementMonthOffset+=Number(delta||0);re
 function selectedSettlementMonth(){const now=new Date();return new Date(now.getFullYear(),now.getMonth()+settlementMonthOffset,1,12)}
 function renderSettlements(){
  const rows=(data.settlements||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
- const total=sum(rows,x=>Number(x.value||0));const paid=sum(rows,x=>Number(x.paid||0));const pending=Math.max(0,total-paid);
- const selectedMonth=selectedSettlementMonth();const selectedYear=selectedMonth.getFullYear();const selectedMonthIndex=selectedMonth.getMonth();
+ const total=sum(rows,x=>Number(x.value||0));
+ const paid=sum(rows,x=>Number(x.paid||0));
+ const pending=Math.max(0,total-paid);
+ const selectedMonth=selectedSettlementMonth();
+ const selectedYear=selectedMonth.getFullYear();
+ const selectedMonthIndex=selectedMonth.getMonth();
  const monthDue=sum(rows,x=>settlementMonthDue(x,selectedYear,selectedMonthIndex));
- const monthName=selectedMonth.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});const monthNamePretty=monthName.charAt(0).toUpperCase()+monthName.slice(1);
- const monthNameEl=document.getElementById('finalSettlementMonthName');if(monthNameEl)monthNameEl.textContent=monthNamePretty;
+ const monthName=selectedMonth.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ const monthNamePretty=monthName.charAt(0).toUpperCase()+monthName.slice(1);
+ const monthNameEl=document.getElementById('finalSettlementMonthName');
+ if(monthNameEl)monthNameEl.textContent=monthNamePretty;
  const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=money(value)};
- setText('finalSettlementBalance',pending);setText('finalSettlementReceive',profile==='laura'?pending:0);setText('finalSettlementPay',profile==='laura'?0:pending);setText('finalSettlementMonthDue',monthDue);
- const label=document.getElementById('finalSettlementLabel');if(label)label.textContent=profile==='laura'?'Saldo total a receber de João':'Saldo total que devo à Laura';
- const monthLabel=document.getElementById('finalSettlementMonthLabel');if(monthLabel)monthLabel.textContent=profile==='laura'?'Total a receber em '+monthName:'Total que devo pagar em '+monthName;
+ setText('finalSettlementBalance',pending);
+ setText('finalSettlementReceive',profile==='laura'?pending:0);
+ setText('finalSettlementPay',profile==='laura'?0:pending);
+ setText('finalSettlementMonthDue',monthDue);
+ const label=document.getElementById('finalSettlementLabel');
+ if(label)label.textContent=profile==='laura'?'Saldo total a receber de João':'Saldo total que devo à Laura';
+ const monthLabel=document.getElementById('finalSettlementMonthLabel');
+ if(monthLabel)monthLabel.textContent=profile==='laura'?'Total a receber em '+monthName:'Total que devo pagar em '+monthName;
+
+ // Agrupa as parcelas ainda pendentes pelo dia de vencimento no mês selecionado.
+ const agendaParts=[];
+ rows.forEach(item=>{
+  settlementInstallmentSchedule(item).forEach((part,index)=>{
+   if(part.monthKey!==selectedYear+'-'+String(selectedMonthIndex+1).padStart(2,'0')||part.remaining<=0)return;
+   agendaParts.push({desc:item.desc||'Acerto',id:item.id,installment:index+1,count:Math.max(1,Math.floor(Number(item.installments||1))),amount:part.remaining,date:part.date});
+  });
+ });
+ agendaParts.sort((a,b)=>a.date-b.date);
+ const grouped={};
+ agendaParts.forEach(part=>{
+  const d=part.date;const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(!grouped[key])grouped[key]={date:d,items:[]};grouped[key].items.push(part);
+ });
+ const agendaTotal=agendaParts.reduce((t,p)=>t+p.amount,0);
+ const agendaHTML=Object.values(grouped).map(group=>{
+  const day=String(group.date.getDate()).padStart(2,'0');
+  const month=group.date.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
+  const itemsHTML=group.items.map(part=>`<div class="settlement-agenda-item"><div><b>${esc(part.desc)}</b><small>Parcela ${part.installment}/${part.count}</small></div><strong>${money(part.amount)}</strong></div>`).join('');
+  return `<div class="settlement-agenda-day"><div class="settlement-agenda-date"><strong>${day}</strong><small>${month}</small></div><div class="settlement-agenda-items">${itemsHTML}</div></div>`;
+ }).join('');
+ const agendaMarkup=`<section class="settlement-agenda" id="settlementPaymentAgenda"><div class="settlement-agenda-head"><h2>Agenda de pagamentos</h2></div><p class="settlement-agenda-subtitle">Suas parcelas organizadas por data de vencimento.</p>${agendaHTML||'<div class="settlement-agenda-empty">Nenhum pagamento previsto para este mês.</div>'}<div class="settlement-agenda-total"><span>Total a pagar em ${monthName}</span><strong>${money(agendaTotal)}</strong></div></section>`;
+ const monthlyCard=document.querySelector('.final-settlement-monthly');
+ const oldAgenda=document.getElementById('settlementPaymentAgenda');if(oldAgenda)oldAgenda.remove();
+ if(monthlyCard)monthlyCard.insertAdjacentHTML('afterend',agendaMarkup);
+
  const list=document.getElementById('finalSettlementList');
  if(list)list.innerHTML=rows.slice(0,5).map(x=>{const count=Math.max(1,Math.floor(Number(x.installments||1)));const part=settlementInstallmentSchedule(x);const partValue=part.length?part[0].amount:Number(x.value||0);const due=settlementMonthDue(x,selectedYear,selectedMonthIndex);const remaining=Math.max(0,Number(x.value||0)-Number(x.paid||0));return `<button type="button" class="final-update-row" onclick="editItem('settlements',${x.id})"><span class="final-update-icon is-income">⇄</span><span class="final-update-copy"><b>${esc(x.desc)}</b><small>${dateBR(x.date)} · ${esc(x.card||'Cartão')}<span class="settlement-row-details">Total: ${money(x.value)} · ${count}x de ${money(partValue)}</span><span class="settlement-row-month">Em ${monthName}: ${money(due)} · Saldo restante: ${money(remaining)}</span></small></span><strong class="${remaining>0?'final-positive':'final-muted'}">${money(remaining)}</strong></button>`}).join('')||'<div class="final-empty">Nenhum acerto registrado.</div>';
- const table=document.getElementById('settlementTable');if(table)table.innerHTML=rows.map(x=>{const count=Math.max(1,Math.floor(Number(x.installments||1)));const part=settlementInstallmentSchedule(x);const partValue=part.length?part[0].amount:Number(x.value||0);return `<tr data-edit-key="settlements:${x.id}" onclick="editItem('settlements',${x.id})"><td><strong>${esc(x.desc)}</strong></td><td>${dateBR(x.date)}</td><td>${esc(x.card||'')}</td><td>${money(x.value)}</td><td>${count}x</td><td>${money(partValue)}</td><td>${money(x.paid)}</td><td class="amount">${money(Math.max(0,x.value-x.paid))}</td><td><button class="btn small" onclick="event.stopPropagation();paySettlement(${x.id})">Registrar pagamento</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Nenhuma compra cadastrada.</td></tr>';
- const stats=document.getElementById('settlementStats');if(stats)stats.innerHTML=stat('Total das compras',total,'▤','Compras lançadas','blue')+stat('Já reembolsado',paid,'✓','Pagamentos registrados','green')+stat('Saldo pendente',pending,'◷','Em aberto','orange');
+ const table=document.getElementById('settlementTable');
+ if(table)table.innerHTML=rows.map(x=>{const count=Math.max(1,Math.floor(Number(x.installments||1)));const part=settlementInstallmentSchedule(x);const partValue=part.length?part[0].amount:Number(x.value||0);return `<tr data-edit-key="settlements:${x.id}" onclick="editItem('settlements',${x.id})"><td><strong>${esc(x.desc)}</strong></td><td>${dateBR(x.date)}</td><td>${esc(x.card||'')}</td><td>${money(x.value)}</td><td>${count}x</td><td>${money(partValue)}</td><td>${money(x.paid)}</td><td class="amount">${money(Math.max(0,x.value-x.paid))}</td><td><button class="btn small" onclick="event.stopPropagation();paySettlement(${x.id})">Registrar pagamento</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Nenhuma compra cadastrada.</td></tr>';
+ const stats=document.getElementById('settlementStats');
+ if(stats)stats.innerHTML=stat('Total das compras',total,'▤','Compras lançadas','blue')+stat('Já reembolsado',paid,'✓','Pagamentos registrados','green')+stat('Saldo pendente',pending,'◷','Em aberto','orange');
 }
 
 let reportMonthOffset=0;
@@ -2319,4 +2359,19 @@ body{background:var(--bg)!important;color:var(--text)!important;font-family:Inte
 
 <style id="nexo-final-nav-glyphs-v2">
 @media(max-width:760px){body.mobile-f:has(#dashboard) .mobile-nav button.mobile-nav-add .mobile-plus-glyph:after{content:"+";font-family:Arial,sans-serif;font-size:32px;font-weight:300;line-height:1;color:#fff}body.mobile-f:has(#dashboard) .mobile-nav button:last-child .mobile-more-glyph:after{content:"···";font-family:Arial,sans-serif;font-size:20px;letter-spacing:1px;color:currentColor;line-height:1}}
+
+/* Agenda mensal de pagamentos dos acertos */
+.settlement-agenda{background:#fff;border:1px solid #eceaf3;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 5px 18px rgba(35,25,75,.04)}
+.settlement-agenda-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px}
+.settlement-agenda-head h2{margin:0;font-size:18px;color:#17172b}
+.settlement-agenda-subtitle{color:#85899b;font-size:13px;margin:0 0 18px}
+.settlement-agenda-day{display:grid;grid-template-columns:58px minmax(0,1fr);gap:13px;padding:12px 0;border-bottom:1px solid #f0eef5}
+.settlement-agenda-date{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f0edff;color:#5b35dc;border-radius:12px;min-height:55px;font-weight:800}
+.settlement-agenda-date strong{font-size:21px;line-height:1.1}.settlement-agenda-date small{font-size:10px;text-transform:uppercase}
+.settlement-agenda-items{min-width:0}.settlement-agenda-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
+.settlement-agenda-item b{display:block;color:#25253a;font-size:13px}.settlement-agenda-item small{display:block;color:#85899b;font-size:11px;margin-top:3px}
+.settlement-agenda-item strong{color:#16834a;font-size:13px;white-space:nowrap}
+.settlement-agenda-total{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f3efff;border-radius:13px;padding:15px;margin-top:17px;color:#4f2bc5;font-weight:750}
+.settlement-agenda-total strong{font-size:18px}.settlement-agenda-empty{padding:25px 10px;text-align:center;color:#85899b;font-size:13px}
+@media(max-width:760px){.settlement-agenda{padding:15px;border-radius:16px}.settlement-agenda-head h2{font-size:16px}.settlement-agenda-day{grid-template-columns:49px minmax(0,1fr);gap:10px}.settlement-agenda-date{min-height:50px}.settlement-agenda-date strong{font-size:19px}.settlement-agenda-item b,.settlement-agenda-item strong{font-size:12px}.settlement-agenda-total{padding:13px;font-size:12px}.settlement-agenda-total strong{font-size:16px}}
 </style>
