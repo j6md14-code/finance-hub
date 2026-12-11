@@ -8,16 +8,10 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "./icon-180.png?v=2",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon.svg?v=2",
+      "src": "./icon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
