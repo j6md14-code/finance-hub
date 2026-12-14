@@ -3,8 +3,8 @@ self.addEventListener("push",event=>{
  const title=data.title||"NEXO";
  event.waitUntil(self.registration.showNotification(title,{
   body:data.body||"Você tem uma atualização financeira.",
-  icon:"./icon-180.png",
-  badge:"./icon-180.png",
+  icon:"./icon.svg",
+  badge:"./icon.svg",
   tag:data.tag||"nexo-update",
   data:{url:data.url||"./"},
   vibrate:[120,60,120],
