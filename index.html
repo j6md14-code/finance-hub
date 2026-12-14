@@ -1259,34 +1259,6 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
 }
 </style>
 
-<style id="nexo-notification-center">
-.nexo-notification-backdrop{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-start;justify-content:flex-end;padding:82px 28px 24px;background:rgba(17,24,39,.28);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.nexo-notification-panel{width:min(460px,100%);max-height:min(78vh,760px);overflow:auto;background:#fff;color:#1b2037;border:1px solid #e9e8f2;border-radius:24px;box-shadow:0 24px 80px rgba(26,24,60,.22);padding:24px;font-family:inherit;animation:nexoNoticeIn .18s ease-out}
-@keyframes nexoNoticeIn{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-.nexo-notification-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding-bottom:18px;border-bottom:1px solid #efedf5}
-.nexo-notification-eyebrow{font-size:10px;font-weight:800;letter-spacing:.12em;color:#6844df}
-.nexo-notification-head h2{font-size:23px;line-height:1.2;margin:6px 0;color:#171b32}
-.nexo-notification-head p,.nexo-notification-section-head p{font-size:12px;color:#858ba0;margin:0}
-.nexo-notification-close{width:36px;height:36px;border:1px solid #eceaf3;border-radius:12px;background:#f7f6fb;color:#697187;font-size:24px;line-height:1;cursor:pointer}
-.nexo-notification-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 0}
-.nexo-notification-summary>div{padding:14px;border:1px solid #eeedf5;border-radius:15px;background:#faf9fe;display:grid;gap:4px}
-.nexo-notification-summary span{font-size:11px;color:#777f96}.nexo-notification-summary b{font-size:23px;color:#5935d5}.nexo-notification-summary small{font-size:10px;color:#8a90a3}
-.nexo-notification-section{padding:17px 0;border-top:1px solid #efedf5}
-.nexo-notification-section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.nexo-notification-section-head h3{font-size:14px;margin:0 0 3px;color:#20243a}
-.nexo-notification-count{min-width:27px;height:27px;padding:0 8px;display:grid;place-items:center;border-radius:20px;background:#f0ebff;color:#5c38d6;font-size:11px;font-weight:800}
-.nexo-notice-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f1f0f6}
-.nexo-notice-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;font-size:18px;font-weight:800}
-.nexo-notice-icon.is-orange{background:#fff3e9;color:#e38a3e}.nexo-notice-icon.is-purple{background:#f1edff;color:#6440db}
-.nexo-notice-copy{min-width:0;flex:1;display:grid;gap:3px}.nexo-notice-copy b{font-size:12px;color:#242941;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nexo-notice-copy small{font-size:10px;color:#858ba0}
-.nexo-notice-value{font-size:12px;color:#188343;white-space:nowrap}
-.nexo-notice-empty{padding:13px;border-radius:12px;background:#f8f8fc;color:#81879a;font-size:12px}
-.nexo-notification-link{width:100%;margin-top:10px;padding:11px 13px;border:0;border-radius:11px;background:#f2efff;color:#5b36d6;font-size:12px;font-weight:750;text-align:left;display:flex;justify-content:space-between;cursor:pointer}
-.nexo-notification-link span{font-size:19px;line-height:12px}
-.nexo-notification-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:15px;border-top:1px solid #efedf5}
-.nexo-notification-footer span{font-size:10px;color:#8b90a2}.nexo-notification-footer button{border:0;border-radius:11px;padding:10px 16px;background:#5b35d5;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
-@media(max-width:700px){.nexo-notification-backdrop{align-items:flex-end;justify-content:center;padding:0;background:rgba(16,22,40,.38)}.nexo-notification-panel{width:100%;max-height:86dvh;border-radius:24px 24px 0 0;padding:21px 18px calc(18px + env(safe-area-inset-bottom));border-bottom:0}.nexo-notification-head h2{font-size:21px}.nexo-notification-summary{gap:8px}.nexo-notification-summary>div{padding:12px}.nexo-notification-footer{align-items:flex-start}.nexo-notification-footer span{max-width:190px;line-height:1.4}}
-</style>
 </head>
 <body class="mobile-f">
 <section class="auth-screen" id="authScreen">
@@ -1488,45 +1460,7 @@ const SUPABASE_URL="https://jtrzgwdtutoawqfgwezc.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_bTT3fE5WZdfg5RE0CB2Fkw_6nqVb3Pn";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-
-const NEXO_VAPID_PUBLIC_KEY="BOxcwoPuftP1jA5tIQs4olEelSulxvSwv7NSkd_yd1rn1aDoBtxlC493HmHpLhjwCp3GLiWCgEerqLU51sBP1aA";
-function nexoUrlBase64ToUint8Array(value){
- const padding='='.repeat((4-value.length%4)%4);
- const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
- const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
-}
-async function enableNexoPush(){
- if(!authenticatedUser)throw new Error('Entre na sua conta para ativar as notificações.');
- if(!('serviceWorker' in navigator)||!('PushManager' in window))throw new Error('Este navegador não oferece suporte a notificações Push. No iPhone, instale o NEXO pela opção Adicionar à Tela de Início no Safari.');
- if(!('Notification' in window))throw new Error('Notificações não são suportadas neste navegador.');
- const permission=await Notification.requestPermission();
- if(permission!=='granted')throw new Error('A permissão de notificações não foi concedida nas configurações do aparelho.');
- const registration=await navigator.serviceWorker.register('./sw.js');
- await navigator.serviceWorker.ready;
- let subscription=await registration.pushManager.getSubscription();
- if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:nexoUrlBase64ToUint8Array(NEXO_VAPID_PUBLIC_KEY)});
- const {error}=await supabaseClient.from('nexo_push_subscriptions').upsert({
-  user_id:authenticatedUser.id,endpoint:subscription.endpoint,subscription:subscription.toJSON(),
-  device_label:/iPhone|iPad/.test(navigator.userAgent)?'Apple iPhone/iPad':/Android/.test(navigator.userAgent)?'Android':'Navegador desktop',
-  enabled:true,updated_at:new Date().toISOString()
- },{onConflict:'user_id,endpoint'});
- if(error)throw new Error('Não foi possível registrar este aparelho: '+error.message);
- const {data:sessionData}=await supabaseClient.auth.getSession();
- const {data:sent,error:sendError}=await supabaseClient.functions.invoke('nexo-push-send',{
-  body:{title:'NEXO conectado!',body:'As notificações deste aparelho estão ativadas. Você receberá os próximos avisos financeiros.',url:'./',tag:'nexo-push-test'},
-  headers:{Authorization:'Bearer '+sessionData.session.access_token}
- });
- if(sendError)throw new Error('Aparelho cadastrado, mas não foi possível enviar o teste: '+sendError.message);
- if(!sent?.sent)throw new Error('Aparelho cadastrado, mas o envio de teste não foi confirmado.');
- alert('Notificações ativadas! Você recebeu (ou receberá em instantes) uma notificação de teste do NEXO.');
-}
-async function disableNexoPush(){
- const registration=await navigator.serviceWorker.getRegistration('./');
- const subscription=registration&&await registration.pushManager.getSubscription();
- if(subscription){await supabaseClient.from('nexo_push_subscriptions').delete().eq('endpoint',subscription.endpoint);await subscription.unsubscribe();}
- alert('Notificações desativadas neste aparelho.');
-}
-\nconst NEXO_ICON_PATHS={
+const NEXO_ICON_PATHS={
  dashboard:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
  transactions:'<path d="M8 5h12M8 10h12M8 15h12M8 20h12"/><path d="m3.5 5 .8.8 1.5-1.7M3.5 10l.8.8 1.5-1.7M3.5 15l.8.8 1.5-1.7M3.5 20l.8.8 1.5-1.7"/>',
  accounts:'<path d="M3 9 12 4l9 5M4 20h16M6 10v8M10 10v8M14 10v8M18 10v8M3 21h18"/>',
@@ -1694,43 +1628,17 @@ function toggleMobileMore(force){if(force===false)return;navigate('more')}
 function updateNotificationBadge(){
  const btn=document.getElementById('notificationTrigger');if(!btn)return;
  const pendingTx=visibleTransactions().filter(t=>t.status==='Pendente').length;
- // Contas recorrentes cadastradas não são, por si só, alertas; o indicador destaca lançamentos ainda em aberto.
- btn.classList.toggle('has-alert',pendingTx>0);
+ const pendingBills=(data.recurring||[]).filter(r=>r.profile===profile||(!r.profile&&profile==='joao')).length;
+ btn.classList.toggle('has-alert',pendingTx+pendingBills>0);
 }
-function closeNotificationCenter(){
- const panel=document.getElementById('nexoNotificationCenter');
- if(panel)panel.remove();
- document.removeEventListener('keydown',nexoNotificationEscape);
-}
-function nexoNotificationEscape(event){if(event.key==='Escape')closeNotificationCenter()}
-function openNotificationDestination(page){closeNotificationCenter();navigate(page)}
 function showNotifications(){
- closeNotificationCenter();
- const pending=visibleTransactions().filter(t=>t.status==='Pendente').sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
- // Inclui recorrências do perfil atual e também as despesas compartilhadas da Nossa Casa.
- const ownRecurring=(data.recurring||[]).filter(r=>r.profile===profile||(!r.profile&&profile==='joao'));
- const homeRecurring=profile==='home'?[]:(data.recurring||[]).filter(r=>r.profile==='home');
- const recurring=[...new Map([...ownRecurring,...homeRecurring].map(r=>[String(r.id||r.desc),r])).values()];
- const formatDate=value=>{
-  if(!value)return 'Data não informada';
-  const d=new Date(String(value).slice(0,10)+'T12:00:00');
-  return Number.isNaN(d.getTime())?'Data não informada':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
- };
- const nextDue=day=>{
-  const now=new Date(),n=Math.max(1,Math.min(31,Number(day)||1));
-  let d=new Date(now.getFullYear(),now.getMonth(),Math.min(n,new Date(now.getFullYear(),now.getMonth()+1,0).getDate()));
-  if(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d=new Date(now.getFullYear(),now.getMonth()+1,Math.min(n,new Date(now.getFullYear(),now.getMonth()+2,0).getDate()));
-  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
- };
- const pendingTotal=sum(pending,t=>Number(t.value||0)),totalRecurring=sum(recurring,r=>Number(r.value||0));
- const txHtml=pending.length?pending.slice(0,6).map(t=>'<article class="nexo-notice-item"><span class="nexo-notice-icon is-orange">↗</span><div class="nexo-notice-copy"><b>'+esc(t.desc||t.description||'Lançamento pendente')+'</b><small>'+esc(t.category||'Sem categoria')+' · '+formatDate(t.date)+'</small></div><strong class="nexo-notice-value">'+money(t.value||0)+'</strong></article>').join(''):'<div class="nexo-notice-empty">Nenhum lançamento pendente. Tudo em dia por aqui.</div>';
- const recurringHtml=recurring.length?recurring.slice(0,6).map(r=>'<article class="nexo-notice-item"><span class="nexo-notice-icon is-purple">↻</span><div class="nexo-notice-copy"><b>'+esc(r.desc||'Conta recorrente')+'</b><small>'+esc(r.category||'Despesa fixa')+' · Vencimento dia '+esc(r.due||'—')+' ('+nextDue(r.due)+')</small></div><strong class="nexo-notice-value">'+money(r.value||0)+'</strong></article>').join(''):'<div class="nexo-notice-empty">Nenhuma conta recorrente cadastrada neste perfil.</div>';
- const root=document.createElement('div');root.id='nexoNotificationCenter';root.className='nexo-notification-backdrop';
- root.innerHTML='<section class="nexo-notification-panel" role="dialog" aria-modal="true" aria-labelledby="nexoNotificationTitle"><header class="nexo-notification-head"><div><span class="nexo-notification-eyebrow">CENTRAL DE AVISOS</span><h2 id="nexoNotificationTitle">Notificações</h2><p>Um resumo do que merece sua atenção.</p></div><button type="button" class="nexo-notification-close" aria-label="Fechar" onclick="closeNotificationCenter()">×</button></header><div class="nexo-notification-summary"><div><span>Lançamentos pendentes</span><b>'+pending.length+'</b><small>'+money(pendingTotal)+' para conferir</small></div><div><span>Contas recorrentes</span><b>'+recurring.length+'</b><small>'+money(totalRecurring)+' cadastrados</small></div></div><div class="nexo-notification-section"><div class="nexo-notification-section-head"><div><h3>Precisam de atenção</h3><p>Lançamentos marcados como pendentes; nem todos estão atrasados.</p></div><span class="nexo-notification-count">'+pending.length+'</span></div>'+txHtml+'<button class="nexo-notification-link" type="button" data-notice-page="transactions">Ver lançamentos <span>›</span></button></div><div class="nexo-notification-section"><div class="nexo-notification-section-head"><div><h3>Contas recorrentes</h3><p>Compromissos fixos cadastrados</p></div><span class="nexo-notification-count">'+recurring.length+'</span></div>'+recurringHtml+'<button class="nexo-notification-link" type="button" data-notice-page="recurring">Ver contas recorrentes <span>›</span></button></div><footer class="nexo-notification-footer"><span>Ative os avisos neste aparelho para receber alertas fora do aplicativo.</span><button type="button" onclick="closeNotificationCenter()">Fechar</button></footer><button type="button" class="nexo-notification-link" style="justify-content:center;margin-top:12px" onclick="enableNexoPush()">Ativar notificações neste celular</button></section>';
- root.querySelectorAll('[data-notice-page]').forEach(button=>button.addEventListener('click',()=>openNotificationDestination(button.dataset.noticePage)));
- root.addEventListener('click',event=>{if(event.target===root)closeNotificationCenter()});
- document.body.appendChild(root);document.addEventListener('keydown',nexoNotificationEscape);
- const close=root.querySelector('.nexo-notification-close');if(close)close.focus();
+ const pending=visibleTransactions().filter(t=>t.status==='Pendente');
+ const pendingRecurring=(data.recurring||[]).filter(r=>r.profile===profile||(!r.profile&&profile==='joao'));
+ const messages=[];
+ if(pending.length)messages.push(`${pending.length} lançamento(s) pendente(s): ${money(sum(pending,t=>t.value))}`);
+ if(pendingRecurring.length)messages.push(`${pendingRecurring.length} conta(s) recorrente(s) cadastrada(s) para acompanhar`);
+ if(!messages.length)messages.push('Você não tem notificações pendentes neste ambiente.');
+ alert(messages.join('\\n'));
 }
 async function logoutDemo(){if(!confirm('Deseja sair da sua conta?'))return;const {error}=await supabaseClient.auth.signOut();if(error){alert('Não foi possível encerrar a sessão: '+error.message);return;}authenticatedUser=null;sessionRole=null;nexoCloudReady=false;data=emptyNexoData();document.body.classList.remove('authenticated');updateMobileFab();document.getElementById('authPassword').value='';document.getElementById('authEmail').value='';document.getElementById('authError').classList.remove('show');}
 function pageName(id){return ({dashboard:'Início',transactions:'Lançamentos',accounts:'Contas',home:'Nossa Casa',settlements:'Acertos com João e Laura',goals:'Metas',reports:'Relatórios',more:'Mais'})[id]||'NEXO'}
