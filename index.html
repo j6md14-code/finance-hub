@@ -1983,11 +1983,15 @@ function setConsolidatedSubpage(parentId,targetId){
 }
 setupConsolidatedSections();
 function navigate(id){
+ const requested=id;
+ const parentMap={business:'transactions',law:'transactions',goals:'planning',reports:'assistant'};
+ id=parentMap[id]||id;
  const section=document.getElementById(id);
  if(!section||!section.classList.contains('section')){console.error('NEXO: tela não encontrada:',id);return false}
  const allowedPages=['dashboard','transactions','accounts','cards','recurring','planning','assets','home','settlements','assistant','settings','more'];
  if(!allowedPages.includes(id))return false;
  currentPage=id;
+ setConsolidatedSubpage(id,requested);
  document.body.classList.toggle('mobile-page-transactions',id==='transactions');
  document.body.classList.toggle('mobile-page-more',id==='more');
  document.querySelectorAll('.section').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-hidden','true')});
