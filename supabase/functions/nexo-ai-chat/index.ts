@@ -40,7 +40,9 @@ Deno.serve(async(req)=>{
     const apiKey=Deno.env.get("OPENAI_API_KEY");
     if(!apiKey)return json({error:"A integração está pronta, mas falta configurar o segredo OPENAI_API_KEY nas Edge Function Secrets do Supabase."},503);
     const ai=await createNexoResponse(apiKey,question,context.facts,context.candidates,history);
-    const response={schemaVersion:"1.0",intent:ai.intent,text:ai.text,components:buildComponents(ai.componentTypes,context)};
+    const components=buildComponents(ai.componentTypes,context);
+    for(const component of components){if(component.type==="diagnosis"&&ai.diagnosis)component.text=ai.diagnosis;if(component.type==="recommendation"&&ai.recommendation)component.text=ai.recommendation;}
+    const response={schemaVersion:"1.0",intent:ai.intent,text:ai.text,components};
     const {error:saveError}=await userClient.from("nexo_ai_messages").insert({conversation_id:conversationId,role:"assistant",content:ai.text,response_json:response});
     await userClient.from("nexo_ai_conversations").update({updated_at:new Date().toISOString()}).eq("id",conversationId);
     if(saveError)return json({error:"A resposta foi gerada, mas não foi possível salvar o histórico."},500);
