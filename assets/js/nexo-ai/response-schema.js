@@ -1,5 +1,5 @@
 (function(){
-  const TYPES=new Set(["metric_grid","chart","progress","schedule","diagnosis","recommendation","projection"]);
+  const TYPES=new Set(["metric_grid","chart","progress","schedule","diagnosis","recommendation","projection","transaction_list"]);
   const CHARTS=new Set(["bar","line","doughnut"]);
   const numeric=v=>typeof v==="number"&&Number.isFinite(v);
   function validate(payload){
@@ -10,6 +10,7 @@
       if(c.type==="chart")return CHARTS.has(c.chartType)&&Array.isArray(c.data)&&c.data.length<=12&&c.data.every(x=>x&&typeof x.label==="string"&&(numeric(x.value)||numeric(x.income)||numeric(x.expense)));
       if(c.type==="progress")return Array.isArray(c.items)&&c.items.length<=5&&c.items.every(x=>x&&typeof x.label==="string"&&numeric(x.percent));
       if(c.type==="schedule")return Array.isArray(c.items)&&c.items.length<=10&&c.items.every(x=>x&&typeof x.date==="string"&&typeof x.label==="string"&&numeric(x.value));
+      if(c.type==="transaction_list")return typeof c.title==="string"&&Array.isArray(c.items)&&c.items.length<=100&&c.items.every(x=>x&&typeof x.date==="string"&&typeof x.description==="string"&&typeof x.category==="string"&&numeric(x.value));
       return typeof c.text==="string";
     });
   }
