@@ -1979,6 +1979,12 @@ function setConsolidatedSubpage(parentId,targetId){
   if(id!==parentId)node.style.display=active?'block':'none';
   const tab=parent.querySelector('[data-nexo-target="'+id+'"]');if(tab){tab.classList.toggle('active',active);tab.setAttribute('aria-selected',active?'true':'false')}
  });
+ Array.from(parent.children).forEach(child=>{
+  if(child.classList.contains('nexo-section-tabs')||child.id===targetId)return;
+  if(ids.includes(child.id))return;
+  if(child.classList.contains('page-head')){child.style.display=targetId===parentId?'':'none';return}
+  child.style.display=targetId===parentId?'':'none';
+ });
  parent.dataset.nexoActive=targetId;
 }
 setupConsolidatedSections();
