@@ -36,7 +36,15 @@
         c.rows=(Array.isArray(c.rows)?c.rows:[]).filter(x=>x&&num(x.value)!==null).slice(0,100).map(x=>({...x,value:num(x.value),title:text(x.title||x.description||"Registro financeiro"),subtitle:text(x.subtitle),date:text(x.date),status:text(x.status),note:text(x.note)}));
         c.categories=(Array.isArray(c.categories)?c.categories:[]).filter(x=>x&&text(x.label).trim()&&num(x.value)!==null).slice(0,12).map(x=>({...x,label:text(x.label),value:num(x.value)}));
         c.emptyMessage=text(c.emptyMessage||"Não há registros disponíveis para este perfil.");
-        if(!c.metrics.length&&!c.rows.length&&!c.categories.length)continue;
+        c.panels=(Array.isArray(c.panels)?c.panels:[]).slice(0,6).map(p=>({
+          ...p,id:text(p.id),title:text(p.title||"Resumo financeiro"),subtitle:text(p.subtitle),
+          icon:text(p.icon||"✦"),
+          metrics:(Array.isArray(p.metrics)?p.metrics:[]).filter(x=>x&&text(x.label).trim()&&num(x.value)!==null).slice(0,3).map(x=>({...x,label:text(x.label),value:num(x.value)})),
+          categories:(Array.isArray(p.categories)?p.categories:[]).filter(x=>x&&text(x.label).trim()&&num(x.value)!==null).slice(0,8).map(x=>({...x,label:text(x.label),value:num(x.value)})),
+          rows:(Array.isArray(p.rows)?p.rows:[]).filter(x=>x&&num(x.value)!==null).slice(0,100).map(x=>({...x,value:num(x.value),title:text(x.title||x.description||"Registro financeiro"),subtitle:text(x.subtitle),date:text(x.date),status:text(x.status),note:text(x.note)})),
+          emptyMessage:text(p.emptyMessage||"Nenhum registro cadastrado.")
+        }));
+        if(!c.metrics.length&&!c.rows.length&&!c.categories.length&&!c.panels.length)continue;
       }else{
         c.text=text(c.text||c.description||c.message);
         if(!c.text)continue;
