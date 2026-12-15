@@ -1,0 +1,318 @@
+.nexo-ai-history{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:12px 0;flex-wrap:wrap}.nexo-ai-history label{display:flex;align-items:center;gap:8px;color:var(--muted,#78839a);font-size:12px;min-width:0}.nexo-ai-history select{max-width:230px;min-width:140px;border:1px solid var(--line,#dfe5ee);border-radius:10px;padding:8px 10px;background:var(--card,#fff);color:inherit}.nexo-ai-new-chat{border:1px solid var(--line,#dfe5ee);border-radius:10px;padding:8px 12px;background:transparent;color:inherit;font-size:12px;font-weight:700;cursor:pointer}.nexo-chat-message.assistant{display:flex;flex-direction:column;gap:10px}.nexo-ai-answer-text{line-height:1.65;white-space:pre-wrap}.nexo-ai-muted{color:var(--muted,#77839a);font-size:12px}.nexo-ai-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:5px 0}.nexo-ai-metric{min-width:0;border:1px solid var(--line,#e4e9f1);border-radius:13px;padding:12px;background:var(--card,#fff);display:flex;flex-direction:column;gap:6px}.nexo-ai-metric strong{font-size:clamp(16px,2.8vw,21px);letter-spacing:-.5px;overflow-wrap:anywhere}.nexo-ai-chart{border:1px solid var(--line,#e4e9f1);border-radius:14px;padding:12px;margin:5px 0;min-width:0;overflow:hidden;background:var(--card,#fff)}.nexo-ai-chart-title{display:block;font-size:13px;margin:0 0 10px}.nexo-ai-chart svg{display:block;width:100%;height:auto;max-height:280px;overflow:visible}.nexo-ai-progress-list,.nexo-ai-schedule{display:flex;flex-direction:column;gap:13px;border:1px solid var(--line,#e4e9f1);border-radius:14px;padding:13px;margin:5px 0;background:var(--card,#fff)}.nexo-ai-progress-head{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:7px}.nexo-ai-track{height:8px;border-radius:99px;background:var(--line,#e9edf4);overflow:hidden}.nexo-ai-track span{display:block;height:100%;border-radius:inherit;background:var(--nexo-ai-accent,#6485ec)}.nexo-ai-progress-item small{display:block;margin-top:6px}.nexo-ai-schedule-row{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px}.nexo-ai-date{color:var(--muted,#77839a);font-variant-numeric:tabular-nums}.nexo-ai-schedule-name{min-width:0;overflow-wrap:anywhere}.nexo-ai-note{border:1px solid var(--line,#e4e9f1);border-radius:13px;padding:12px 14px;margin:5px 0;background:var(--card,#fff)}.nexo-ai-note p{margin:6px 0 0;font-size:13px;line-height:1.55}.nexo-ai-diagnosis{border-left:3px solid #6485ec}.nexo-ai-recommendation{border-left:3px solid #36a989}.nexo-ai-projection{border-left:3px solid #a58be8}.nexo-chat-message.assistant .nexo-ai-metric,.nexo-chat-message.assistant .nexo-ai-chart,.nexo-chat-message.assistant .nexo-ai-progress-list,.nexo-chat-message.assistant .nexo-ai-schedule,.nexo-chat-message.assistant .nexo-ai-note{max-width:100%}#chatInput:disabled{opacity:.65;cursor:wait} @media(max-width:600px){.nexo-ai-metrics{gap:7px}.nexo-ai-metric{padding:10px;border-radius:11px}.nexo-ai-schedule-row{grid-template-columns:74px minmax(0,1fr);gap:6px}.nexo-ai-schedule-row b{grid-column:2}.nexo-ai-history select{max-width:190px}.nexo-ai-chart{padding:8px}.nexo-ai-chart svg{max-height:220px}}.nexo-ai-chart{--nexo-ai-accent:#6d8df5}.nexo-ai-chart-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin-top:10px}.nexo-ai-chart-legend-item{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:7px;align-items:center;font-size:11px;min-width:0}.nexo-ai-chart-legend-item>span:first-child{width:8px;height:8px;border-radius:50%}.nexo-ai-chart-legend-item>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted,#77839a)}.nexo-ai-chart-legend-item b{font-size:11px}@media(max-width:420px){.nexo-ai-chart-legend{grid-template-columns:1fr}}
+.nexo-ai-chart-open{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;padding:10px 12px;border:1px solid var(--line,#dfe5ee);border-radius:10px;background:rgba(100,133,236,.08);color:var(--nexo-ai-accent,#6485ec);font-size:12px;font-weight:700;cursor:pointer}
+.nexo-ai-chart-open:hover{background:rgba(100,133,236,.16)}
+.nexo-chart-lightbox{display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,9,18,.78);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+.nexo-chart-lightbox.open{display:flex}
+.nexo-chart-lightbox-panel{width:min(980px,100%);max-height:min(92dvh,900px);overflow:auto;border:1px solid #344967;border-radius:20px;background:#101b2d;color:#edf3ff;padding:20px;box-shadow:0 25px 90px #000b}
+.nexo-chart-lightbox-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px}
+.nexo-chart-lightbox-title{font-size:18px}
+.nexo-chart-lightbox-close{border:1px solid #3a4f6d;border-radius:10px;padding:9px 13px;background:#1b2b43;color:#fff;cursor:pointer}
+.nexo-chart-lightbox-visual{padding:12px;border:1px solid #2d405b;border-radius:14px;background:#0b1525}
+.nexo-chart-lightbox-visual svg{display:block;width:100%;height:auto;max-height:55dvh}
+.nexo-chart-lightbox-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.nexo-chart-lightbox-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #2d405b;border-radius:11px;background:#15243a;font-size:12px}
+.nexo-chart-lightbox-row span{color:#aebdd2;overflow-wrap:anywhere}.nexo-chart-lightbox-row b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.nexo-chart-lightbox{padding:8px;align-items:flex-end}.nexo-chart-lightbox-panel{max-height:90dvh;border-radius:19px 19px 10px 10px;padding:14px}.nexo-chart-lightbox-title{font-size:15px}.nexo-chart-lightbox-table{grid-template-columns:1fr}.nexo-chart-lightbox-visual{padding:5px}}
+
+/* NEXO AI — layout responsivo de respostas */
+.nexo-ai-answer-text{display:block;line-height:1.7;overflow-wrap:anywhere}
+.nexo-ai-answer-text strong{font-weight:800;color:#252d42}
+.nexo-chat-log{scroll-behavior:smooth;overscroll-behavior:contain;scrollbar-gutter:stable}
+.nexo-chat-message.assistant{width:min(100%,920px);max-width:100%;box-sizing:border-box}
+.nexo-chat-message.user{max-width:88%;width:fit-content}
+.nexo-ai-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nexo-ai-metric{min-width:0}
+.nexo-ai-metric strong{font-variant-numeric:tabular-nums}
+.nexo-ai-chart{width:100%;box-sizing:border-box}
+@media(max-width:700px){
+  .nexo-chat-card{padding:14px!important;border-radius:18px!important}
+  .nexo-chat-log{min-height:390px!important;max-height:min(62dvh,620px)!important;padding:11px;margin:12px 0 10px;gap:12px;border-radius:15px}
+  .nexo-chat-message{font-size:14px;line-height:1.65;padding:12px;width:100%;max-width:100%;box-sizing:border-box}
+  .nexo-chat-message.user{width:fit-content;max-width:92%;align-self:flex-end}
+  .nexo-chat-message.assistant{align-self:stretch}
+  .nexo-chat-form{position:sticky;bottom:0;z-index:5;padding:8px 0 5px;background:linear-gradient(180deg,rgba(248,249,255,.92),#f8f9ff 35%);align-items:stretch}
+  .nexo-chat-form input{height:50px;min-height:50px;font-size:16px;padding:0 13px}
+  .nexo-chat-form button{height:50px;min-width:82px;font-size:13px}
+  .nexo-chat-disclaimer{font-size:10px;line-height:1.45;margin-top:5px}
+  .nexo-ai-answer-text{font-size:14px;line-height:1.75}
+  .nexo-ai-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .nexo-ai-metric{padding:11px;border-radius:12px;gap:5px}
+  .nexo-ai-metric strong{font-size:clamp(15px,4.5vw,19px);overflow-wrap:anywhere}
+  .nexo-ai-metric .nexo-ai-muted{font-size:11px;line-height:1.35}
+  .nexo-ai-chart{padding:10px;margin:8px 0}
+  .nexo-ai-chart-title{font-size:13px;line-height:1.4}
+  .nexo-ai-chart svg{max-height:none}
+  .nexo-ai-chart-open{min-height:42px;font-size:13px}
+  .nexo-ai-progress-list,.nexo-ai-schedule,.nexo-ai-note{padding:12px;margin:8px 0}
+  .nexo-ai-schedule-row{grid-template-columns:78px minmax(0,1fr);gap:7px}
+  .nexo-ai-schedule-row b{grid-column:2;font-size:13px}
+  .nexo-ai-note p{font-size:13px;line-height:1.65}
+}
+@media(max-width:380px){
+  .nexo-ai-metrics{grid-template-columns:1fr}
+  .nexo-chat-log{min-height:360px!important;max-height:60dvh!important}
+  .nexo-chat-form button{min-width:72px;padding:0 9px}
+}
+
+/* Visão geral das respostas — preview compacto + leitura em tela cheia */
+.nexo-chat-log{min-height:440px;max-height:min(68vh,760px);padding:16px;gap:14px}
+.nexo-chat-message.assistant{position:relative;max-height:480px;overflow:hidden;padding-bottom:52px}
+.nexo-chat-message.assistant:has(.nexo-answer-expand)::after{content:"";position:absolute;left:0;right:0;bottom:42px;height:62px;background:linear-gradient(180deg,transparent,var(--card,#fff) 88%);pointer-events:none}
+.nexo-answer-expand{position:absolute;bottom:10px;left:12px;z-index:2;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:7px 12px;border:1px solid var(--line,#dfe5ee);border-radius:10px;background:var(--card,#fff);color:#6245cf;font-size:12px;font-weight:750;cursor:pointer;box-shadow:0 3px 12px rgba(30,25,70,.08)}
+.nexo-answer-expand span{font-size:17px;line-height:1}
+.nexo-answer-overview{display:none;position:fixed;inset:0;z-index:10050;background:rgba(5,10,22,.82);backdrop-filter:blur(9px);padding:clamp(8px,2vw,24px);align-items:center;justify-content:center}
+.nexo-answer-overview.open{display:flex}
+.nexo-answer-overview-panel{display:flex;flex-direction:column;width:min(1180px,100%);height:min(94dvh,1000px);overflow:hidden;border:1px solid #dfe4ef;border-radius:20px;background:#f7f8fc;color:#20263a;box-shadow:0 28px 100px #0008}
+.nexo-answer-overview-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#fff;border-bottom:1px solid #e4e7ef}
+.nexo-answer-overview-head b{font-size:14px}
+.nexo-answer-overview-close{border:0;border-radius:10px;padding:9px 14px;background:#6245cf;color:white;font-weight:700;cursor:pointer}
+.nexo-answer-overview-content{overflow:auto;overscroll-behavior:contain;padding:clamp(12px,2.5vw,28px)}
+.nexo-answer-overview-copy{display:flex!important;flex-direction:column;gap:15px;width:100%!important;max-width:100%!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:clamp(14px,2vw,24px)!important;border:1px solid #e1e5ee!important;border-radius:16px!important;background:#fff!important;color:#20263a!important;box-shadow:0 5px 22px rgba(25,35,60,.05)}
+.nexo-answer-overview-copy::after{display:none!important}
+.nexo-answer-overview-copy .nexo-ai-answer-text{font-size:15px;line-height:1.8;color:#30384b}
+.nexo-answer-overview-copy .nexo-ai-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nexo-answer-overview-copy .nexo-ai-metric{padding:16px}
+.nexo-answer-overview-copy .nexo-ai-chart{padding:18px}
+.nexo-answer-overview-copy .nexo-ai-chart svg{max-height:420px}
+.nexo-answer-overview-copy .nexo-ai-progress-list,.nexo-answer-overview-copy .nexo-ai-schedule,.nexo-answer-overview-copy .nexo-ai-note{padding:16px}
+body.nexo-answer-overview-open{overflow:hidden}
+@media(max-width:700px){
+ .nexo-chat-log{min-height:360px!important;max-height:58dvh!important;padding:10px!important}
+ .nexo-chat-message.assistant{max-height:390px;padding-bottom:50px}
+ .nexo-answer-overview{padding:0}
+ .nexo-answer-overview-panel{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+ .nexo-answer-overview-head{padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+ .nexo-answer-overview-content{padding:10px}
+ .nexo-answer-overview-copy{padding:13px!important;border-radius:13px!important;gap:12px}
+ .nexo-answer-overview-copy .nexo-ai-answer-text{font-size:14px;line-height:1.75}
+ .nexo-answer-overview-copy .nexo-ai-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .nexo-answer-overview-copy .nexo-ai-metric{padding:11px}
+ .nexo-answer-overview-copy .nexo-ai-chart{padding:10px}
+ .nexo-answer-overview-copy .nexo-ai-chart svg{max-height:none}
+ .nexo-answer-overview-copy .nexo-ai-progress-list,.nexo-answer-overview-copy .nexo-ai-schedule,.nexo-answer-overview-copy .nexo-ai-note{padding:12px}
+}
+@media(max-width:380px){.nexo-answer-overview-copy .nexo-ai-metrics{grid-template-columns:1fr}}
+
+
+/* NEXO AI — gráficos ampliados com rótulos completos */
+.nexo-ai-chart-legend-item{align-items:start}
+.nexo-ai-chart-legend-item>span:nth-child(2){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.4}
+.nexo-chart-lightbox-panel{width:min(1120px,100%);max-height:min(94dvh,1000px);overscroll-behavior:contain}
+.nexo-chart-lightbox-visual{display:flex;align-items:center;justify-content:center;min-height:220px}
+.nexo-chart-lightbox-visual svg{width:100%;height:auto;max-height:58dvh;overflow:visible}
+.nexo-chart-lightbox-table{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.nexo-chart-lightbox-row{min-width:0;align-items:flex-start}
+.nexo-chart-lightbox-row span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.nexo-chart-lightbox-row b{flex:0 0 auto;max-width:58%;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+body.nexo-chart-lightbox-open{overflow:hidden}
+@media(max-width:600px){
+ .nexo-chart-lightbox{padding:0;align-items:stretch}
+ .nexo-chart-lightbox-panel{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:14px;box-sizing:border-box}
+ .nexo-chart-lightbox-visual{min-height:180px;padding:8px}
+ .nexo-chart-lightbox-visual svg{max-height:42dvh}
+ .nexo-chart-lightbox-table{grid-template-columns:1fr;gap:7px}
+ .nexo-chart-lightbox-row{padding:11px}
+ .nexo-chart-lightbox-row b{max-width:55%}
+}
+
+
+/* NEXO AI — resposta compacta sem sobrepor o texto */
+.nexo-chat-message.assistant{max-height:none!important;overflow:visible!important;padding-bottom:12px!important;gap:10px!important}
+.nexo-chat-message.assistant:has(.nexo-answer-expand)::after{display:none!important}
+.nexo-answer-content{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:hidden;position:relative;mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%)}
+.nexo-answer-expand{position:static!important;align-self:flex-start;flex:0 0 auto;margin:2px 0 0!important;z-index:1}
+.nexo-answer-overview-copy .nexo-answer-content{max-height:none!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}
+.nexo-answer-overview-copy .nexo-answer-expand{display:none!important}
+
+/* NEXO AI — relatórios incorporados na mesma página do chat */
+#assistant>.page-head{margin-bottom:14px}
+#assistant #reports{display:block!important;width:100%;max-width:100%;margin:18px 0 0;padding:0;background:transparent}
+#assistant #reports .final-page-heading{margin:0 0 12px}
+#assistant #reports .final-page-heading h2{font-size:21px;margin:0 0 4px}
+.nexo-report-export-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.nexo-report-export-actions .btn{min-height:42px}
+#assistant #reports .final-month-switch{margin-top:10px}
+@media(max-width:700px){
+ .nexo-answer-content{max-height:270px}
+ .nexo-chat-message.assistant{padding-bottom:11px!important}
+ .nexo-answer-expand{min-height:38px;padding:8px 12px}
+ .nexo-report-export-actions{display:grid;grid-template-columns:1fr;gap:8px}
+ .nexo-report-export-actions .btn{width:100%;justify-content:center}
+ #assistant #reports .final-page-heading h2{font-size:19px}
+}
+
+
+/* NEXO AI: rolagem visível, expansão abaixo do texto e lista completa */
+.nexo-chat-log{height:min(480px,56vh)!important;min-height:260px!important;max-height:min(480px,56vh)!important;overflow-y:scroll!important;overflow-x:hidden!important;scrollbar-width:thin!important;scrollbar-color:#8d82c6 #e9eaf2!important}
+.nexo-chat-log::-webkit-scrollbar{width:10px!important}
+.nexo-chat-log::-webkit-scrollbar-track{background:#e9eaf2!important;border-radius:99px!important}
+.nexo-chat-log::-webkit-scrollbar-thumb{background:#8d82c6!important;border:2px solid #e9eaf2!important;border-radius:99px!important}
+.nexo-chat-message.assistant{position:relative!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:12px 14px!important;display:flex!important;flex-direction:column!important;gap:8px!important}
+.nexo-chat-message.assistant:has(.nexo-answer-expand)::after{display:none!important;content:none!important}
+.nexo-answer-content{display:flex!important;flex-direction:column!important;gap:10px!important;max-height:300px!important;overflow:hidden!important;mask-image:linear-gradient(to bottom,#000 0%,#000 88%,transparent 100%)!important;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 88%,transparent 100%)!important}
+.nexo-answer-expand{position:static!important;inset:auto!important;display:inline-flex!important;align-self:flex-start!important;flex:0 0 auto!important;margin:8px 0 0!important;z-index:auto!important}
+.nexo-answer-overview-copy .nexo-answer-content{max-height:none!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}
+.nexo-answer-overview-copy .nexo-answer-expand,.nexo-answer-overview-copy .nexo-ai-chart-open{display:none!important}
+.nexo-ai-transaction-list{display:flex;flex-direction:column;gap:0;border:1px solid #e4e7f0;border-radius:14px;overflow:hidden;background:#fff;margin:6px 0}
+.nexo-ai-transaction-list-head{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:13px 14px;background:#f7f6fc;border-bottom:1px solid #e8e9f0}
+.nexo-ai-transaction-list-head>b{font-size:13px}.nexo-ai-transaction-list-head>strong{font-size:15px;color:#5d46bd}.nexo-ai-transaction-list-head>small{grid-column:1/-1}
+.nexo-ai-transaction-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #eff0f5}
+.nexo-ai-transaction-row:last-of-type{border-bottom:0}
+.nexo-ai-transaction-main,.nexo-ai-transaction-side{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nexo-ai-transaction-main>b{font-size:12px;overflow-wrap:anywhere}
+.nexo-ai-transaction-main>span,.nexo-ai-transaction-side>small{font-size:10px}
+.nexo-ai-transaction-side{text-align:right;flex:0 0 auto}.nexo-ai-transaction-side>strong{font-size:12px;white-space:nowrap}
+@media(max-width:700px){.nexo-chat-log{height:min(440px,55dvh)!important;min-height:220px!important;max-height:min(440px,55dvh)!important;overflow-y:scroll!important}.nexo-chat-log::-webkit-scrollbar{width:8px!important}.nexo-answer-content{max-height:230px!important}.nexo-chat-message.assistant{padding:11px!important}.nexo-ai-transaction-row{padding:10px;gap:8px}.nexo-ai-transaction-main>b{font-size:11px}.nexo-ai-transaction-side>strong{font-size:11px}}
+
+
+/* NEXO AI — apresentação premium e consistente da resposta completa */
+.nexo-answer-overview-panel{background:#f5f6fb!important;border-color:#e3e6f0!important}
+.nexo-answer-overview-head{padding:16px 22px!important;box-shadow:0 2px 10px rgba(25,35,60,.04)}
+.nexo-answer-overview-head b{font-size:15px!important;letter-spacing:-.2px}
+.nexo-answer-overview-content{padding:clamp(14px,2.4vw,30px)!important;background:#f5f6fb!important}
+.nexo-answer-overview-copy{display:flex!important;flex-direction:column!important;gap:18px!important;width:100%!important;max-width:1080px!important;margin:0 auto!important;padding:clamp(18px,2.4vw,30px)!important;border:1px solid #e5e8f1!important;border-radius:20px!important;background:#fff!important;box-shadow:0 8px 30px rgba(31,39,68,.06)!important}
+.nexo-answer-overview-copy> b{font-size:12px!important;letter-spacing:.04em!important;color:#6c56c5!important;margin:0!important}
+.nexo-answer-overview-copy .nexo-answer-content{display:flex!important;flex-direction:column!important;gap:18px!important;width:100%!important;max-height:none!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}
+.nexo-answer-overview-copy .nexo-ai-answer-text{display:block!important;color:#30384c!important;font-size:15px!important;line-height:1.85!important;overflow-wrap:anywhere!important}
+.nexo-answer-overview-copy .nexo-ai-answer-text strong{color:#20283b!important;font-weight:800!important}
+.nexo-answer-overview-copy .nexo-ai-metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin:2px 0!important}
+.nexo-answer-overview-copy .nexo-ai-metric{min-height:96px!important;justify-content:center!important;padding:16px!important;border:1px solid #e8e9f2!important;border-radius:15px!important;background:linear-gradient(145deg,#fff,#fafaff)!important;box-shadow:0 3px 12px rgba(34,39,68,.035)!important}
+.nexo-answer-overview-copy .nexo-ai-metric .nexo-ai-muted{font-size:12px!important;line-height:1.4!important;color:#747c90!important}
+.nexo-answer-overview-copy .nexo-ai-metric strong{font-size:clamp(17px,2vw,23px)!important;color:#262d43!important;line-height:1.25!important}
+.nexo-answer-overview-copy .nexo-ai-chart{width:100%!important;box-sizing:border-box!important;margin:0!important;padding:18px!important;border:1px solid #e7e9f2!important;border-radius:16px!important;background:#fff!important;box-shadow:0 3px 14px rgba(34,39,68,.035)!important}
+.nexo-answer-overview-copy .nexo-ai-chart-title{font-size:15px!important;font-weight:800!important;color:#30384c!important;margin:0 0 14px!important}
+.nexo-answer-overview-copy .nexo-ai-chart svg{width:100%!important;max-height:390px!important}
+.nexo-answer-overview-copy .nexo-ai-chart-legend{gap:10px 18px!important;margin-top:15px!important}
+.nexo-answer-overview-copy .nexo-ai-chart-legend-item{font-size:12px!important;line-height:1.5!important}
+.nexo-answer-overview-copy .nexo-ai-progress-list,.nexo-answer-overview-copy .nexo-ai-schedule,.nexo-answer-overview-copy .nexo-ai-note{width:100%!important;box-sizing:border-box!important;margin:0!important;padding:17px!important;border:1px solid #e7e9f2!important;border-radius:15px!important;background:#fff!important;box-shadow:0 3px 14px rgba(34,39,68,.03)!important}
+.nexo-answer-overview-copy .nexo-ai-progress-head{font-size:13px!important;line-height:1.5!important}
+.nexo-answer-overview-copy .nexo-ai-track{height:10px!important;background:#eceef5!important}
+.nexo-answer-overview-copy .nexo-ai-track span{background:linear-gradient(90deg,#7156dc,#8b78ed)!important}
+.nexo-answer-overview-copy .nexo-ai-schedule-row{grid-template-columns:100px minmax(0,1fr) minmax(110px,auto)!important;gap:14px!important;padding:9px 0!important;border-bottom:1px solid #f0f1f6!important;font-size:13px!important}
+.nexo-answer-overview-copy .nexo-ai-schedule-row:last-child{border-bottom:0!important}
+.nexo-answer-overview-copy .nexo-ai-schedule-row b{font-size:13px!important;color:#30384c!important}
+.nexo-answer-overview-copy .nexo-ai-note{border-left:4px solid #7257d8!important;background:#faf9ff!important}
+.nexo-answer-overview-copy .nexo-ai-diagnosis{border-left-color:#6485ec!important}
+.nexo-answer-overview-copy .nexo-ai-recommendation{border-left-color:#36a989!important;background:#f7fcfa!important}
+.nexo-answer-overview-copy .nexo-ai-projection{border-left-color:#a58be8!important}
+.nexo-answer-overview-copy .nexo-ai-note>b{font-size:14px!important;color:#30384c!important}
+.nexo-answer-overview-copy .nexo-ai-note p{font-size:14px!important;line-height:1.75!important;color:#50596d!important}
+.nexo-answer-overview-copy .nexo-ai-transaction-list{width:100%!important;margin:0!important;border:1px solid #e6e8f0!important;border-radius:15px!important;overflow:hidden!important;box-shadow:0 3px 14px rgba(34,39,68,.035)!important}
+.nexo-answer-overview-copy .nexo-ai-transaction-list-head{padding:16px 18px!important;background:#f7f6fc!important;gap:6px 14px!important}
+.nexo-answer-overview-copy .nexo-ai-transaction-list-head>b{font-size:14px!important;color:#30384c!important}
+.nexo-answer-overview-copy .nexo-ai-transaction-list-head>strong{font-size:17px!important;color:#6147c5!important}
+.nexo-answer-overview-copy .nexo-ai-transaction-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;padding:13px 17px!important}
+.nexo-answer-overview-copy .nexo-ai-transaction-main{gap:5px!important}
+.nexo-answer-overview-copy .nexo-ai-transaction-main>b{font-size:13px!important;line-height:1.45!important;color:#30384c!important}
+.nexo-answer-overview-copy .nexo-ai-transaction-main>span{font-size:11px!important;line-height:1.45!important}
+.nexo-answer-overview-copy .nexo-ai-transaction-side>strong{font-size:13px!important;color:#30384c!important}
+.nexo-answer-overview-copy .nexo-ai-transaction-side>small{font-size:11px!important}
+.nexo-answer-overview-copy .nexo-ai-chart-open,.nexo-answer-overview-copy .nexo-answer-expand{display:none!important}
+@media(max-width:760px){
+ .nexo-answer-overview-panel{height:100dvh!important;max-height:100dvh!important;border-radius:0!important}
+ .nexo-answer-overview-head{padding:12px 14px!important;padding-top:max(12px,env(safe-area-inset-top))!important}
+ .nexo-answer-overview-content{padding:10px!important}
+ .nexo-answer-overview-copy{gap:13px!important;padding:14px!important;border-radius:15px!important}
+ .nexo-answer-overview-copy .nexo-ai-answer-text{font-size:14px!important;line-height:1.75!important}
+ .nexo-answer-overview-copy .nexo-ai-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .nexo-answer-overview-copy .nexo-ai-metric{min-height:82px!important;padding:12px!important}
+ .nexo-answer-overview-copy .nexo-ai-metric strong{font-size:17px!important}
+ .nexo-answer-overview-copy .nexo-ai-chart{padding:12px!important;border-radius:13px!important}
+ .nexo-answer-overview-copy .nexo-ai-chart svg{max-height:none!important}
+ .nexo-answer-overview-copy .nexo-ai-chart-legend{grid-template-columns:1fr!important}
+ .nexo-answer-overview-copy .nexo-ai-progress-list,.nexo-answer-overview-copy .nexo-ai-schedule,.nexo-answer-overview-copy .nexo-ai-note{padding:13px!important}
+ .nexo-answer-overview-copy .nexo-ai-schedule-row{grid-template-columns:76px minmax(0,1fr)!important;gap:6px 10px!important}
+ .nexo-answer-overview-copy .nexo-ai-schedule-row b{grid-column:2!important}
+ .nexo-answer-overview-copy .nexo-ai-transaction-row{padding:11px 12px!important;gap:8px!important}
+ .nexo-answer-overview-copy .nexo-ai-transaction-main>b{font-size:12px!important}
+ .nexo-answer-overview-copy .nexo-ai-transaction-side>strong{font-size:12px!important}
+}
+@media(max-width:380px){
+ .nexo-answer-overview-copy .nexo-ai-metrics{grid-template-columns:1fr!important}
+}
+
+
+/* NEXO AI — seis modelos de respostas com identidade visual do painel */
+.nexo-ai-dashboard-overview{width:100%;display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid #e2e5f0;border-radius:18px;background:linear-gradient(145deg,#fff,#fbfaff);box-shadow:0 5px 18px rgba(37,34,78,.045);color:#252b40;min-width:0}
+.nexo-ai-overview-head{display:flex;align-items:center;gap:12px}
+.nexo-ai-overview-identity{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:15px;background:#f0eaff;color:#6844d6;flex:0 0 auto}
+.nexo-ai-overview-icon{font-size:23px;font-weight:800}
+.nexo-ai-overview-heading{display:flex;flex-direction:column;gap:3px;min-width:0}
+.nexo-ai-overview-heading b{font-size:17px;line-height:1.2;color:#20263b}
+.nexo-ai-overview-heading small{font-size:12px;line-height:1.45;color:#71798d}
+.nexo-ai-overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.nexo-ai-overview-metric{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;min-height:70px;padding:11px 12px;border-radius:13px;background:#f0eaff}
+.nexo-ai-overview-metric:nth-child(2){background:#edf2fc}.nexo-ai-overview-metric:nth-child(3){background:#eaf8f3}.nexo-ai-overview-metric.is-danger:nth-child(3){background:#fff0f1}
+.nexo-ai-overview-metric small{font-size:10px;color:#666d82;line-height:1.35}.nexo-ai-overview-metric strong{font-size:clamp(14px,2vw,19px);line-height:1.25;color:#2e245d;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.nexo-ai-overview-metric.is-danger strong{color:#a62e3b}
+.nexo-ai-overview-section-title{display:block;margin:0 0 9px;font-size:12px;color:#454d64}
+.nexo-ai-overview-donut-wrap{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1.3fr);align-items:center;gap:15px}
+.nexo-ai-overview-donut{width:min(100%,150px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto;position:relative}
+.nexo-ai-overview-donut-center{width:62%;height:62%;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 9px rgba(25,30,60,.08);text-align:center;padding:4px}
+.nexo-ai-overview-donut-center b{font-size:12px;line-height:1.25;overflow-wrap:anywhere}.nexo-ai-overview-donut-center small{font-size:9px;color:#737b8d}
+.nexo-ai-overview-legend{display:flex;flex-direction:column;gap:8px;min-width:0}
+.nexo-ai-overview-legend-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:11px;border-bottom:1px solid #eceef5;padding-bottom:6px;min-width:0}
+.nexo-ai-overview-legend-row i{width:8px;height:8px;border-radius:50%}.nexo-ai-overview-legend-row span{overflow-wrap:anywhere;color:#454d62}.nexo-ai-overview-legend-row b{font-size:11px;white-space:nowrap;color:#292f45}
+.nexo-ai-overview-table{width:100%;border:1px solid #e8eaf2;border-radius:12px;overflow:hidden;background:#fff}
+.nexo-ai-overview-table-head,.nexo-ai-overview-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(85px,.7fr) minmax(100px,.8fr);gap:9px;align-items:center;padding:9px 11px}
+.nexo-ai-overview-table-head{background:#f0eff8;color:#666d80;font-size:10px;font-weight:800}
+.nexo-ai-overview-row{border-top:1px solid #eff0f5}.nexo-ai-overview-row:nth-child(even){background:#fafaff}
+.nexo-ai-overview-row-main{display:flex;flex-direction:column;gap:3px;min-width:0}.nexo-ai-overview-row-main strong{font-size:11px;line-height:1.4;color:#2e3449;overflow-wrap:anywhere}.nexo-ai-overview-row-main small{font-size:9px;line-height:1.35;color:#7c8496;overflow-wrap:anywhere}
+.nexo-ai-overview-row-value{font-size:11px;color:#30364c;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nexo-ai-overview-row-meta{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.nexo-ai-overview-row-meta>span{font-size:10px;color:#6f7789;white-space:nowrap}
+.nexo-ai-overview-status{font-size:9px;font-style:normal;font-weight:750;padding:4px 8px;border-radius:20px;background:#f2f3f8;color:#626b7e}.nexo-ai-overview-status.is-paid{background:#e2f6ec;color:#18794e}.nexo-ai-overview-status.is-pending{background:#fff1d7;color:#94600b}
+.nexo-ai-overview-empty{padding:18px;text-align:center;color:#7a8193;font-size:12px;background:#fafaff;border-radius:12px}
+.nexo-answer-overview-copy .nexo-ai-dashboard-overview{max-width:100%;padding:22px;border-radius:18px;gap:17px;box-shadow:none}
+.nexo-answer-overview-copy .nexo-ai-overview-heading b{font-size:21px}.nexo-answer-overview-copy .nexo-ai-overview-metric{min-height:88px;padding:15px}.nexo-answer-overview-copy .nexo-ai-overview-metric strong{font-size:21px}
+.nexo-answer-overview-copy .nexo-ai-overview-donut{width:min(100%,190px)}.nexo-answer-overview-copy .nexo-ai-overview-row{padding:12px 14px}
+.nexo-answer-overview-copy .nexo-ai-overview-row-main strong,.nexo-answer-overview-copy .nexo-ai-overview-row-value{font-size:13px}
+@media(max-width:700px){
+ .nexo-ai-dashboard-overview{padding:12px;border-radius:15px;gap:11px}.nexo-ai-overview-head{gap:9px}.nexo-ai-overview-identity{width:39px;height:39px;border-radius:12px}.nexo-ai-overview-icon{font-size:20px}
+ .nexo-ai-overview-heading b{font-size:15px}.nexo-ai-overview-heading small{font-size:10px}.nexo-ai-overview-metrics{gap:6px}.nexo-ai-overview-metric{min-height:65px;padding:8px;border-radius:10px}
+ .nexo-ai-overview-metric small{font-size:9px}.nexo-ai-overview-metric strong{font-size:13px}.nexo-ai-overview-donut-wrap{grid-template-columns:minmax(82px,.65fr) minmax(0,1.35fr);gap:9px}
+ .nexo-ai-overview-donut{width:min(100%,112px)}.nexo-ai-overview-donut-center b{font-size:10px}.nexo-ai-overview-legend{gap:6px}
+ .nexo-ai-overview-legend-row{font-size:10px;gap:5px}.nexo-ai-overview-legend-row b{font-size:10px}
+ .nexo-ai-overview-table-head,.nexo-ai-overview-row{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:8px}
+ .nexo-ai-overview-table-head span:nth-child(3){display:none}.nexo-ai-overview-row-meta{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}
+ .nexo-ai-overview-row-main strong{font-size:10px}.nexo-ai-overview-row-value{font-size:10px}
+ .nexo-answer-overview-copy .nexo-ai-dashboard-overview{padding:14px}.nexo-answer-overview-copy .nexo-ai-overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.nexo-answer-overview-copy .nexo-ai-overview-metric strong{font-size:17px}
+}
+
+
+/* NEXO AI — grade dos seis modelos aprovados */
+.nexo-ai-six-panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;min-width:0;margin:8px 0}
+.nexo-ai-panel-card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:13px;border:1px solid #e2e5f0;border-radius:16px;background:linear-gradient(145deg,#fff,#fbfaff);color:#252b40;box-shadow:0 5px 18px rgba(37,34,78,.045)}
+.nexo-ai-panel-head{display:flex;align-items:center;gap:9px;min-width:0}
+.nexo-ai-panel-identity{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:12px;background:#f0eaff;color:#6844d6;font-size:21px;font-weight:800}
+.nexo-ai-panel-heading{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nexo-ai-panel-heading b{font-size:15px;line-height:1.2;color:#20263b}
+.nexo-ai-panel-heading small{font-size:10px;line-height:1.35;color:#71798d}
+.nexo-ai-panel-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.nexo-ai-panel-metric{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:55px;padding:8px;border-radius:10px;background:#f0eaff}
+.nexo-ai-panel-metric:nth-child(2){background:#edf2fc}.nexo-ai-panel-metric:nth-child(3){background:#eaf8f3}.nexo-ai-panel-metric.is-danger:nth-child(3){background:#fff0f1}
+.nexo-ai-panel-metric small{font-size:9px;line-height:1.25;color:#666d82}
+.nexo-ai-panel-metric strong{font-size:clamp(12px,1.4vw,16px);line-height:1.2;color:#2e245d;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nexo-ai-panel-metric.is-danger strong{color:#a62e3b}
+.nexo-ai-panel-category-area{display:grid;grid-template-columns:minmax(76px,.65fr) minmax(0,1.35fr);align-items:center;gap:9px;min-width:0}
+.nexo-ai-panel-donut{display:grid;place-items:center;width:min(100%,112px);aspect-ratio:1;margin:auto;border-radius:50%}
+.nexo-ai-panel-donut-center{display:flex;flex-direction:column;align-items:center;justify-content:center;width:62%;height:62%;padding:3px;border-radius:50%;background:#fff;text-align:center;box-shadow:0 2px 8px #20263b12}
+.nexo-ai-panel-donut-center b{font-size:10px;line-height:1.2;overflow-wrap:anywhere}.nexo-ai-panel-donut-center small{font-size:8px;color:#737b8d}
+.nexo-ai-panel-legend{display:flex;flex-direction:column;gap:5px;min-width:0}
+.nexo-ai-panel-legend-row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:5px;padding-bottom:4px;border-bottom:1px solid #eceef5;font-size:9px;min-width:0}
+.nexo-ai-panel-legend-row i{width:7px;height:7px;border-radius:50%}.nexo-ai-panel-legend-row span{color:#454d62;overflow-wrap:anywhere}.nexo-ai-panel-legend-row b{font-size:9px;color:#292f45;white-space:nowrap}
+.nexo-ai-panel-rows{display:flex;flex-direction:column;min-width:0;border-top:1px solid #eceef5}
+.nexo-ai-panel-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eff0f5;min-width:0}
+.nexo-ai-panel-row-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nexo-ai-panel-row-main>b{font-size:10px;line-height:1.3;color:#2e3449;overflow-wrap:anywhere}
+.nexo-ai-panel-row-main>small{font-size:9px;line-height:1.3;color:#7c8496;overflow-wrap:anywhere}
+.nexo-ai-panel-row-side{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
+.nexo-ai-panel-row-side>strong{font-size:10px;color:#30364c;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nexo-ai-panel-row-side>small{font-size:9px;color:#7c8496}
+.nexo-ai-panel-status{font-size:8px;font-style:normal;font-weight:750;padding:3px 6px;border-radius:20px;background:#f2f3f8;color:#626b7e;white-space:nowrap}
+.nexo-ai-panel-status.is-paid{background:#e2f6ec;color:#18794e}.nexo-ai-panel-status.is-pending{background:#fff1d7;color:#94600b}
+.nexo-ai-panel-more{padding:6px 0 2px;color:#7c8496;font-size:9px}
+.nexo-ai-panel-empty{padding:12px;text-align:center;background:#fafaff;border-radius:10px;color:#7a8193;font-size:10px}
+.nexo-ai-panel-expand{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:31px;margin-top:auto;padding:6px 9px;border:1px solid #e2def6;border-radius:10px;background:#faf9ff;color:#6245cf;font-size:10px;font-weight:800;cursor:pointer}
+.nexo-ai-panel-expand:hover{background:#f0eaff;border-color:#cfc4f5}
+.nexo-answer-overview-copy.nexo-ai-panel-card{display:flex!important;max-width:100%!important;width:100%!important;max-height:none!important;overflow:visible!important;padding:20px!important;gap:15px!important;border:1px solid #e1e5ee!important;border-radius:16px!important;background:#fff!important;color:#20263a!important}
+.nexo-answer-overview-copy .nexo-ai-panel-heading b{font-size:21px}.nexo-answer-overview-copy .nexo-ai-panel-metric{min-height:78px;padding:13px}.nexo-answer-overview-copy .nexo-ai-panel-metric small{font-size:11px}.nexo-answer-overview-copy .nexo-ai-panel-metric strong{font-size:19px}.nexo-answer-overview-copy .nexo-ai-panel-row{padding:11px 0}.nexo-answer-overview-copy .nexo-ai-panel-row-main>b,.nexo-answer-overview-copy .nexo-ai-panel-row-side>strong{font-size:13px}.nexo-answer-overview-copy .nexo-ai-panel-row-main>small{font-size:11px}
+@media(max-width:700px){.nexo-ai-six-panel-grid{grid-template-columns:1fr;gap:10px}.nexo-ai-panel-card{padding:12px;border-radius:14px;gap:9px}.nexo-ai-panel-heading b{font-size:15px}.nexo-ai-panel-metric{min-height:56px}.nexo-ai-panel-metric strong{font-size:13px}.nexo-ai-panel-donut{width:min(100%,105px)}.nexo-answer-overview-copy.nexo-ai-panel-card{padding:15px!important}.nexo-answer-overview-copy .nexo-ai-panel-metric strong{font-size:17px}}
