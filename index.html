@@ -1342,6 +1342,12 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
 
 #txRecurringTable tr,#recTable tr,#homeRecurringTable tr{vertical-align:middle}
 @media(max-width:700px){body.mobile-f #homeRecurringTable tr{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.mobile-f #homeRecurringTable td:last-child{grid-column:1/-1!important;align-items:flex-start!important}body.mobile-f #homeRecurringTable .recurring-paid-action{width:auto!important;min-height:36px!important}}
+</style><style id="settlement-agenda-payment-css">
+.settlement-agenda-item{flex-wrap:wrap}
+.settlement-agenda-copy{flex:1 1 150px;min-width:0}
+.settlement-agenda-item .recurring-paid-action{flex:0 0 auto;min-width:112px}
+.settlement-agenda-item .settlement-paid-amount{color:#16834a}
+@media(max-width:760px){.settlement-agenda-item{gap:8px}.settlement-agenda-item .settlement-agenda-copy{flex-basis:100%}.settlement-agenda-item .recurring-paid-action{min-height:34px!important}}
 </style></head>
 <body class="mobile-f">
 <section class="auth-screen" id="authScreen">
@@ -1951,7 +1957,9 @@ function settlementInstallmentSchedule(item){
   const amountCents=i===count-1?totalCents-baseCents*(count-1):baseCents;
   const dueDate=new Date(firstDate.getFullYear(),firstDate.getMonth()+i,firstDate.getDate(),12);
   const paidHere=Math.min(amountCents,paidLeft);paidLeft-=paidHere;
-  schedule.push({amount:amountCents/100,remaining:(amountCents-paidHere)/100,date:dueDate,monthKey:dueDate.getFullYear()+'-'+String(dueDate.getMonth()+1).padStart(2,'0')});
+  const monthKey=dueDate.getFullYear()+'-'+String(dueDate.getMonth()+1).padStart(2,'0');
+  const manuallyPaid=!!(item.paidInstallments&&item.paidInstallments[i]);
+  schedule.push({amount:amountCents/100,remaining:manuallyPaid?0:(amountCents-paidHere)/100,date:dueDate,monthKey,paid:manuallyPaid||(amountCents-paidHere)<=0,installmentIndex:i});
  }
  return schedule;
 }
@@ -1959,14 +1967,20 @@ function settlementMonthDue(item,year=new Date().getFullYear(),month=new Date().
  const key=year+'-'+String(month+1).padStart(2,'0');
  return settlementInstallmentSchedule(item).filter(part=>part.monthKey===key).reduce((total,part)=>total+part.remaining,0);
 }
+function toggleSettlementInstallment(id,index){
+ const item=(data.settlements||[]).find(x=>String(x.id)===String(id));if(!item)return;
+ if(!item.paidInstallments||typeof item.paidInstallments!=='object')item.paidInstallments={};
+ if(item.paidInstallments[index])delete item.paidInstallments[index];else item.paidInstallments[index]=true;
+ persist();renderAll();
+}
 let settlementMonthOffset=0;
 function changeSettlementMonth(delta){settlementMonthOffset+=Number(delta||0);renderSettlements()}
 function selectedSettlementMonth(){const now=new Date();return new Date(now.getFullYear(),now.getMonth()+settlementMonthOffset,1,12)}
 function renderSettlements(){
  const rows=(data.settlements||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const total=sum(rows,x=>Number(x.value||0));
- const paid=sum(rows,x=>Number(x.paid||0));
- const pending=Math.max(0,total-paid);
+ const pending=sum(rows,x=>settlementInstallmentSchedule(x).reduce((v,part)=>v+part.remaining,0));
+ const paid=Math.max(0,total-pending);
  const selectedMonth=selectedSettlementMonth();
  const selectedYear=selectedMonth.getFullYear();
  const selectedMonthIndex=selectedMonth.getMonth();
@@ -1989,8 +2003,8 @@ function renderSettlements(){
  const agendaParts=[];
  rows.forEach(item=>{
   settlementInstallmentSchedule(item).forEach((part,index)=>{
-   if(part.monthKey!==selectedYear+'-'+String(selectedMonthIndex+1).padStart(2,'0')||part.remaining<=0)return;
-   agendaParts.push({desc:item.desc||'Acerto',id:item.id,installment:index+1,count:Math.max(1,Math.floor(Number(item.installments||1))),amount:part.remaining,date:part.date});
+   if(part.monthKey!==selectedYear+'-'+String(selectedMonthIndex+1).padStart(2,'0'))return;
+   agendaParts.push({desc:item.desc||'Acerto',id:item.id,installment:index+1,index,count:Math.max(1,Math.floor(Number(item.installments||1))),amount:part.remaining>0?part.remaining:part.amount,date:part.date,paid:part.paid||part.remaining<=0});
   });
  });
  agendaParts.sort((a,b)=>a.date-b.date);
@@ -2003,7 +2017,7 @@ function renderSettlements(){
  const agendaHTML=Object.values(grouped).map(group=>{
   const day=String(group.date.getDate()).padStart(2,'0');
   const month=group.date.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
-  const itemsHTML=group.items.map(part=>`<div class="settlement-agenda-item"><div><b>${esc(part.desc)}</b><small>Parcela ${part.installment}/${part.count}</small></div><strong>${money(part.amount)}</strong></div>`).join('');
+  const itemsHTML=group.items.map(part=>`<div class="settlement-agenda-item"><div class="settlement-agenda-copy"><b>${esc(part.desc)}</b><small>Parcela ${part.installment}/${part.count}</small></div><strong class="${part.paid?'settlement-paid-amount':''}">${money(part.amount)}</strong><button type="button" class="tx-paid-action recurring-paid-action ${part.paid?'is-paid':''}" onclick="event.stopPropagation();toggleSettlementInstallment('${String(part.id)}',${part.index})">${part.paid?'✓ Pago':'Marcar pago'}</button></div>`);
   return `<div class="settlement-agenda-day"><div class="settlement-agenda-date"><strong>${day}</strong><small>${month}</small></div><div class="settlement-agenda-items">${itemsHTML}</div></div>`;
  }).join('');
  const agendaMarkup=`<section class="settlement-agenda" id="settlementPaymentAgenda"><div class="settlement-agenda-head"><h2>Agenda de pagamentos</h2></div><p class="settlement-agenda-subtitle">Suas parcelas organizadas por data de vencimento.</p>${agendaHTML||'<div class="settlement-agenda-empty">Nenhum pagamento previsto para este mês.</div>'}<div class="settlement-agenda-total"><span>Total a pagar em ${monthName}</span><strong>${money(agendaTotal)}</strong></div></section>`;
