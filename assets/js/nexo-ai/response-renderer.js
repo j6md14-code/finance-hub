@@ -82,7 +82,8 @@
       .nexo-export-single-page .nexo-ai-transaction-row{padding:8px 12px!important}
       .nexo-export-single-page .nexo-ai-transaction-side>strong{white-space:nowrap!important}
       .nexo-export-single-page .nexo-ai-metric strong{white-space:nowrap!important;overflow-wrap:normal!important;font-variant-numeric:tabular-nums!important}
-      .nexo-export-single-page .nexo-ai-six-panel-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+      .nexo-export-single-page .nexo-ai-six-panel-grid{display:grid!important;width:100%!important;max-width:none!important;min-width:0!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;grid-column:1/-1!important;justify-self:stretch!important}
+      .nexo-export-single-page .nexo-ai-panel-card{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;grid-column:1/-1!important;justify-self:stretch!important;box-sizing:border-box!important}
       .nexo-export-single-page .nexo-ai-panel-card{padding:11px!important;gap:8px!important}
     `;
     const clone=answer.cloneNode(true);
