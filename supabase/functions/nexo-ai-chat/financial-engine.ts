@@ -71,11 +71,11 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
   const list=(v:any)=>Array.isArray(v)?v:[];
   const money=(v:number)=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const out:any[]=[];
+  if(list(types).includes("transaction_list")&&(listKind==="expenses"||listKind==="income")){
+    const source=listKind==="expenses"?list(facts.expenseItems):list(facts.incomeItems);
+    if(source.length)out.push({type:"transaction_list",title:listKind==="expenses"?"Despesas registradas no mês":"Receitas registradas no mês",kind:listKind,total:listKind==="expenses"?Number(metrics.expense)||0:Number(metrics.income)||0,count:source.length,items:source.slice(0,100),remainingCount:Math.max(0,source.length-100)});
+  }
   for(const type of list(types)){
-    if(type==="transaction_list"&&(listKind==="expenses"||listKind==="income")){
-      const source=listKind==="expenses"?list(facts.expenseItems):list(facts.incomeItems);
-      if(source.length)out.push({type:"transaction_list",title:listKind==="expenses"?"Despesas registradas no mês":"Receitas registradas no mês",kind:listKind,total:listKind==="expenses"?Number(metrics.expense)||0:Number(metrics.income)||0,count:source.length,items:source.slice(0,100),remainingCount:Math.max(0,source.length-100)});
-    }
     if(type==="metric_grid"&&facts.hasFinancialHistory)out.push({type:"metric_grid",items:[
       {label:"Receitas no mês",value:Number(metrics.income)||0},
       {label:"Despesas no mês",value:Number(metrics.expense)||0},
@@ -90,7 +90,7 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
       if(Number(metrics.pendingTransactionCount)>0)items.push({label:"Lançamentos pendentes",value:Number(metrics.pendingTransactionValue)||0,note:metrics.pendingTransactionCount+" registro(s)"});
       if(items.length)out.push({type:"metric_grid",items:items.slice(0,4)});
     }
-    if(type==="category_chart"&&list(facts.categories).length)out.push({type:"chart",chartType:"doughnut",title:"Despesas por categoria · mês atual",data:list(facts.categories).map((x:any)=>({label:String(x.label||"Categoria"),value:Number(x.value)||0}))});
+    if(type==="category_chart"&&list(facts.categories).length)out.push({type:"chart",chartType:"doughnut",title:"Despesas por categoria · mês atual",data:[...list(facts.categories).slice(0,11).map((x:any)=>({label:String(x.label||"Categoria"),value:Number(x.value)||0})),...(list(facts.categories).length>11?[{label:"Demais categorias",value:list(facts.categories).slice(11).reduce((sum:number,x:any)=>sum+(Number(x.value)||0),0)}]:[])]});
     if(type==="trend_chart"&&list(facts.lastSix).some((x:any)=>Number(x.income)||Number(x.expense)))out.push({type:"chart",chartType:"bar",title:"Receitas x despesas · últimos seis meses",data:list(facts.lastSix).map((x:any)=>({label:String(x.label||""),income:Number(x.income)||0,expense:Number(x.expense)||0}))});
     if(type==="progress"&&list(facts.progressItems).length)out.push({type:"progress",items:list(facts.progressItems).slice(0,5)});
     if(type==="schedule"&&list(facts.upcoming).length)out.push({type:"schedule",items:list(facts.upcoming).slice(0,10)});
