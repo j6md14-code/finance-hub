@@ -340,3 +340,43 @@ body.nexo-chart-lightbox-open{overflow:hidden}
 }
 
 .nexo-chat-message.assistant:not(.has-visual-components) .nexo-ai-answer-text{display:block!important}
+
+
+/* NEXO AI — ajuste mobile: impedir quebra de valores monetários */
+@media(max-width:700px){
+  .nexo-ai-panel-metric strong,
+  .nexo-ai-overview-metric strong,
+  .nexo-answer-overview-copy .nexo-ai-panel-metric strong,
+  .nexo-answer-overview-copy .nexo-ai-overview-metric strong{
+    white-space:nowrap!important;
+    overflow-wrap:normal!important;
+    word-break:keep-all!important;
+    font-size:clamp(11px,3.15vw,14px)!important;
+    letter-spacing:-.35px!important;
+    line-height:1.15!important;
+    font-variant-numeric:tabular-nums!important;
+  }
+  .nexo-ai-panel-metric,
+  .nexo-ai-overview-metric{
+    min-width:0!important;
+    padding-left:7px!important;
+    padding-right:7px!important;
+  }
+  .nexo-ai-panel-donut-center b,
+  .nexo-ai-overview-donut-center b{
+    white-space:nowrap!important;
+    overflow-wrap:normal!important;
+    word-break:keep-all!important;
+    font-size:clamp(9px,2.65vw,11px)!important;
+    letter-spacing:-.25px!important;
+    font-variant-numeric:tabular-nums!important;
+  }
+  .nexo-ai-panel-row-side>strong,
+  .nexo-ai-overview-row-value,
+  .nexo-ai-transaction-side>strong{
+    white-space:nowrap!important;
+    overflow-wrap:normal!important;
+    word-break:keep-all!important;
+    font-variant-numeric:tabular-nums!important;
+  }
+}
