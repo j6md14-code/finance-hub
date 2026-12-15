@@ -128,6 +128,9 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
   const money=(v:number)=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const out:any[]=[];
   const paidStatus=(value:any)=>["paga","pago","quitada","quitado","paid","liquidada","liquidado","recebida","recebido"].includes(String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase());
+  const expenseRows=list(facts.expenseItems),incomeRows=list(facts.incomeItems);
+  const accounts=list(raw.accounts),cards=list(raw.cards);
+  const totalExpenses=Number(facts.monthlyExpenseTotal)||0;
   const toRow=(x:any)=>({
     title:String(x.description||x.desc||x.name||x.label||"Registro financeiro"),
     subtitle:[x.category,x.bank,x.accountType,x.paymentMethod].filter(Boolean).join(" · "),
@@ -137,14 +140,12 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
     note:String(x.note||"")
   });
   if(list(types).includes("dashboard_overview")&&listKind){
-    const expenseRows=list(facts.expenseItems),incomeRows=list(facts.incomeItems);
     const groupCategories=(rows:any[])=>{
       const grouped=new Map<string,number>();
       rows.forEach(x=>{const key=String(x.category||"Sem categoria");grouped.set(key,(grouped.get(key)||0)+(Number(x.value)||0))});
       return [...grouped.entries()].map(([label,value])=>({label,value,percent:rows.reduce((s,x)=>s+(Number(x.value)||0),0)>0?value/rows.reduce((s,x)=>s+(Number(x.value)||0),0)*100:0})).sort((a,b)=>b.value-a.value);
     };
-    const accounts=list(raw.accounts),cards=list(raw.cards),recurring=list(raw.recurring),settlements=list(raw.settlements);
-    const totalExpenses=Number(facts.monthlyExpenseTotal)||0;
+    const recurring=list(raw.recurring),settlements=list(raw.settlements);
     const paidExpenses=expenseRows.filter((x:any)=>paidStatus(x.status)).reduce((s:number,x:any)=>s+(Number(x.value)||0),0);
     const pendingRows=expenseRows.filter((x:any)=>!paidStatus(x.status));
     const overdueRows=pendingRows.filter((x:any)=>x.date&&String(x.date).slice(0,10)<String(facts.today||""));
