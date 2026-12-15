@@ -563,6 +563,12 @@ body:not(.authenticated) .auth-screen{display:flex}
  body.mobile-f .tx-toolbar.show-filters .tx-select-filters{display:grid}
  body.mobile-f .tx-select-filters select{width:100%;min-width:0;padding:10px 9px;border:1px solid #203c5d;border-radius:11px;background:#11243a;color:#dce9fb;font-size:11px}
  body.mobile-f .tx-mobile-list{display:grid;gap:8px}
+  body.mobile-f .final-transaction-row{gap:7px;padding:10px 0}
+  body.mobile-f .final-transaction-main{grid-template-columns:32px minmax(0,1fr);gap:8px}
+  body.mobile-f .final-transaction-main .final-update-icon{width:32px;height:32px}
+  body.mobile-f .final-transaction-main strong{grid-column:2;justify-self:start;font-size:10px}
+  body.mobile-f .final-transaction-main .final-status{grid-column:2}
+  body.mobile-f .mobile-tx-paid{max-width:88px;white-space:normal;line-height:1.15;text-align:center}
  body.mobile-f .tx-mobile-item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:1px solid #1d3b5b;border-radius:15px;background:linear-gradient(145deg,#12263e,#0d1b2c);cursor:pointer}
  body.mobile-f .tx-mobile-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;font-size:18px;background:#292449;color:#b99bff}
  body.mobile-f .tx-mobile-icon.income{background:#103f39;color:#57dfb4}
@@ -573,7 +579,14 @@ body:not(.authenticated) .auth-screen{display:flex}
  body.mobile-f .tx-mobile-copy .pill{width:max-content;font-size:8px;padding:3px 7px}
  body.mobile-f .tx-mobile-amount{display:grid;justify-items:end;gap:5px;font-size:10px;font-weight:750;white-space:nowrap}
  body.mobile-f .tx-mobile-amount button{width:20px;height:20px;border:0;border-radius:6px;background:#2c1b2b;color:#ff9daa;line-height:1}
- body.mobile-f .tx-empty-state{padding:22px 13px;border:1px solid #1d3b5b;border-radius:15px;background:#0d1b2c;color:#8fa1ba;text-align:center;font-size:11px}
+ .tx-row-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.tx-paid-action{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #287a5b;border-radius:9px;background:#123d32;color:#8ce4bb;font-size:11px;font-weight:700;white-space:nowrap}
+.tx-paid-action.is-paid{border-color:#285b88;background:#142e49;color:#9bc9ff}
+.final-transaction-row{display:flex;align-items:center;gap:10px}
+.final-transaction-main{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;flex:1;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+.final-transaction-main .final-status{grid-column:2/-1}
+.mobile-tx-paid{flex:0 0 auto;min-height:34px;padding:6px 9px;font-size:10px}
+body.mobile-f .tx-empty-state{padding:22px 13px;border:1px solid #1d3b5b;border-radius:15px;background:#0d1b2c;color:#8fa1ba;text-align:center;font-size:11px}
  body.mobile-f .section.active#transactions .table-wrap{display:none}
  body.mobile-f .section.active#transactions .tx-mobile-list{display:grid}
  body.mobile-f .section.active#accounts .page-head,
@@ -1827,6 +1840,14 @@ function toggleTxFilters(){
  if(!wrap||!toolbar)return;
  toolbar.classList.toggle('show-filters');
 }
+function toggleTransactionPaid(id){
+ const tx=(data.transactions||[]).find(t=>String(t.id)===String(id));
+ if(!tx||tx.type!=='Despesa')return;
+ tx.status=tx.status==='Pago'?'Pendente':'Pago';
+ tx.paidAt=tx.status==='Pago'?new Date().toISOString().slice(0,10):'';
+ persist();
+ renderAll();
+}
 function renderTransactions(){
  const q=(document.getElementById('txSearch')?.value||'').toLowerCase();
  const type=document.getElementById('txType')?.value||'';
@@ -1836,11 +1857,11 @@ function renderTransactions(){
   const matchesType=!type||(type==='Cartão'?/cart[aã]o/i.test(t.payment||t.paymentMethod||''):t.type===type);
   return matchesText&&matchesType&&(!status||t.status===status);
  });
- document.getElementById('txTable').innerHTML=arr.map(t=>`<tr data-edit-key="transactions:${t.id}" onclick="editItem('transactions',${t.id})"><td><strong>${esc(t.desc)}</strong>${t.client?`<small class=\"muted\">Cliente: ${esc(t.client)}</small>`:''}</td><td>${esc(t.category)}</td><td>${t.type}</td><td>${dateBR(t.date)}</td><td><span class="pill ${t.status==='Pendente'?'warn':'ok'}">${t.status}</span></td><td class="amount">${money(t.value)}</td><td><button class="btn small danger" onclick="event.stopPropagation();deleteTx(${t.id})">Excluir</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nenhum lançamento encontrado.</td></tr>';
+ document.getElementById('txTable').innerHTML=arr.map(t=>`<tr data-edit-key="transactions:${t.id}" onclick="editItem('transactions',${t.id})"><td><strong>${esc(t.desc)}</strong>${t.client?`<small class=\"muted\">Cliente: ${esc(t.client)}</small>`:''}</td><td>${esc(t.category)}</td><td>${t.type}</td><td>${dateBR(t.date)}</td><td><span class="pill ${t.status==='Pendente'?'warn':'ok'}">${t.status}</span></td><td class="amount">${money(t.value)}</td><td><div class="tx-row-actions">${t.type==='Despesa'?'<button type="button" class="btn small tx-paid-action '+(t.status==='Pago'?'is-paid':'')+'" onclick="event.stopPropagation();toggleTransactionPaid('+t.id+')">'+(t.status==='Pago'?'✓ Pago':'Marcar pago')+'</button>':''}<button class="btn small danger" onclick="event.stopPropagation();deleteTx(${t.id})">Excluir</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nenhum lançamento encontrado.</td></tr>';
  const mobile=document.getElementById('txMobileList');
  if(mobile){
   const groups={};arr.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).forEach(t=>{const d=new Date(String(t.date||'').slice(0,10)+'T12:00:00');const key=isNaN(d)?'Sem data':d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});(groups[key]||(groups[key]=[])).push(t)});
-  mobile.innerHTML=Object.entries(groups).map(([month,items])=>`<div class="final-month-group"><h3>${month}</h3>${items.map(t=>{const positive=t.type==='Receita';const meta=[dateBR(t.date),t.category,t.client?'Cliente: '+t.client:'',t.payment].filter(Boolean).join(' · ');return `<button type="button" class="final-update-row final-transaction-row" onclick="editItem('transactions',${t.id})"><span class="final-update-icon ${positive?'is-income':'is-expense'}">${txIcon(t)}</span><span class="final-update-copy"><b>${esc(t.desc)}</b><small>${esc(meta)}</small></span><strong class="${positive?'final-positive':'final-negative'}">${positive?'+':'−'} ${money(t.value)}</strong><span class="final-status">${esc(t.status||'Registrado')}</span></button>`}).join('')}</div>`).join('')||'<div class="final-empty">Nenhum lançamento encontrado.</div>';
+  mobile.innerHTML=Object.entries(groups).map(([month,items])=>`<div class="final-month-group"><h3>${month}</h3>${items.map(t=>{const positive=t.type==='Receita';const meta=[dateBR(t.date),t.category,t.client?'Cliente: '+t.client:'',t.payment].filter(Boolean).join(' · ');return `<div class="final-update-row final-transaction-row"><button type="button" class="final-transaction-main" onclick="editItem('transactions',${t.id})"><span class="final-update-icon ${positive?'is-income':'is-expense'}">${txIcon(t)}</span><span class="final-update-copy"><b>${esc(t.desc)}</b><small>${esc(meta)}</small></span><strong class="${positive?'final-positive':'final-negative'}">${positive?'+':'−'} ${money(t.value)}</strong><span class="final-status">${esc(t.status||'Registrado')}</span></button>${!positive?`<button type="button" class="tx-paid-action mobile-tx-paid ${t.status==='Pago'?'is-paid':''}" onclick="toggleTransactionPaid(${t.id})">${t.status==='Pago'?'✓ Pago':'Marcar pago'}</button>`:''}</div>`}).join('')}</div>`).join('')||'<div class="final-empty">Nenhum lançamento encontrado.</div>';
  }
 
  syncTxPills();
