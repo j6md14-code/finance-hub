@@ -114,3 +114,29 @@ body.nexo-chart-lightbox-open{overflow:hidden}
  .nexo-chart-lightbox-row{padding:11px}
  .nexo-chart-lightbox-row b{max-width:55%}
 }
+
+
+/* NEXO AI — resposta compacta sem sobrepor o texto */
+.nexo-chat-message.assistant{max-height:none!important;overflow:visible!important;padding-bottom:12px!important;gap:10px!important}
+.nexo-chat-message.assistant:has(.nexo-answer-expand)::after{display:none!important}
+.nexo-answer-content{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:hidden;position:relative;mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%)}
+.nexo-answer-expand{position:static!important;align-self:flex-start;flex:0 0 auto;margin:2px 0 0!important;z-index:1}
+.nexo-answer-overview-copy .nexo-answer-content{max-height:none!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}
+.nexo-answer-overview-copy .nexo-answer-expand{display:none!important}
+
+/* NEXO AI — relatórios incorporados na mesma página do chat */
+#assistant>.page-head{margin-bottom:14px}
+#assistant #reports{display:block!important;width:100%;max-width:100%;margin:18px 0 0;padding:0;background:transparent}
+#assistant #reports .final-page-heading{margin:0 0 12px}
+#assistant #reports .final-page-heading h2{font-size:21px;margin:0 0 4px}
+.nexo-report-export-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.nexo-report-export-actions .btn{min-height:42px}
+#assistant #reports .final-month-switch{margin-top:10px}
+@media(max-width:700px){
+ .nexo-answer-content{max-height:270px}
+ .nexo-chat-message.assistant{padding-bottom:11px!important}
+ .nexo-answer-expand{min-height:38px;padding:8px 12px}
+ .nexo-report-export-actions{display:grid;grid-template-columns:1fr;gap:8px}
+ .nexo-report-export-actions .btn{width:100%;justify-content:center}
+ #assistant #reports .final-page-heading h2{font-size:19px}
+}
