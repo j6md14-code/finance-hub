@@ -29,27 +29,67 @@
     return wrap;
   }
   function dashboardOverview(c){
+    if(Array.isArray(c.panels)&&c.panels.length){
+      const grid=el("div","nexo-ai-six-panel-grid");
+      const colors=["#7356d8","#4c9df0","#43c99c","#e6a44b","#a58be8","#e47f99"];
+      c.panels.slice(0,6).forEach(panel=>{
+        const card=el("section","nexo-ai-panel-card nexo-ai-panel-"+String(panel.id||"generic"));
+        const head=el("header","nexo-ai-panel-head"),identity=el("div","nexo-ai-panel-identity",panel.icon||"✦"),heading=el("div","nexo-ai-panel-heading");
+        heading.append(el("b","",panel.title||"Resumo financeiro"),el("small","",panel.subtitle||"Dados do período selecionado."));
+        head.append(identity,heading);card.append(head);
+        const metrics=el("div","nexo-ai-panel-metrics");
+        (panel.metrics||[]).slice(0,3).forEach((item,index)=>{
+          const tile=el("article","nexo-ai-panel-metric "+(item.tone==="danger"?"is-danger":""));
+          const value=item.format==="number"?Number(item.value||0).toLocaleString("pt-BR"):item.format==="percent"?window.NexoFormat.percent(item.value):window.NexoFormat.money(item.value||0);
+          tile.append(el("small","",item.label||"Indicador"),el("strong","",value));
+          metrics.append(tile);
+        });
+        if(metrics.childElementCount)card.append(metrics);
+        if(Array.isArray(panel.categories)&&panel.categories.length){
+          const categories=panel.categories.slice(0,6),total=categories.reduce((sum,x)=>sum+(Number(x.value)||0),0);
+          const area=el("div","nexo-ai-panel-category-area"),donut=el("div","nexo-ai-panel-donut");
+          let offset=0;const stops=[];
+          categories.forEach((item,index)=>{const share=total>0?(Number(item.value)||0)/total*100:0;stops.push(colors[index%colors.length]+" "+offset+"% "+(offset+share)+"%");offset+=share});
+          donut.style.background=total>0?"conic-gradient("+stops.join(",")+")":"#e9eaf2";
+          const center=el("div","nexo-ai-panel-donut-center");center.append(el("b","",window.NexoFormat.money(total)),el("small","",panel.id==="income"?"Receitas":"Despesas"));donut.append(center);
+          const legend=el("div","nexo-ai-panel-legend");
+          categories.forEach((item,index)=>{const row=el("div","nexo-ai-panel-legend-row"),dot=el("i","");dot.style.background=colors[index%colors.length];row.append(dot,el("span","",item.label),el("b","",window.NexoFormat.money(item.value)));legend.append(row)});
+          area.append(donut,legend);card.append(area);
+        }
+        const rows=Array.isArray(panel.rows)?panel.rows:[];
+        if(rows.length){
+          const table=el("div","nexo-ai-panel-rows");
+          const previewRows=rows.slice(0,3);
+          previewRows.forEach(item=>{
+            const row=el("article","nexo-ai-panel-row"),main=el("div","nexo-ai-panel-row-main"),side=el("div","nexo-ai-panel-row-side");
+            main.append(el("b","",item.title||"Registro financeiro"));
+            if(item.subtitle)main.append(el("small","",item.subtitle));
+            side.append(el("strong","",window.NexoFormat.money(item.value||0)));
+            if(item.date)side.append(el("small","",window.NexoFormat.date(item.date)));
+            const status=el("em","nexo-ai-panel-status "+(/paga|pago|recebida|recebido|ativa/i.test(item.status||"")?"is-paid":/pendente|vencida/i.test(item.status||"")?"is-pending":""));
+            status.textContent=item.status||"";
+            if(item.status)side.append(status);
+            row.append(main,side);table.append(row);
+          });
+          if(rows.length>3)table.append(el("small","nexo-ai-panel-more",String(rows.length-3)+" registro(s) adicional(is) na visão completa."));
+          card.append(table);
+        }else if(!(panel.categories||[]).length){
+          card.append(el("div","nexo-ai-panel-empty",panel.emptyMessage||"Nenhum registro cadastrado."));
+        }
+        const action=el("button","nexo-ai-panel-expand","◉  Ver resposta completa  ›");action.type="button";
+        action.addEventListener("click",()=>{if(window.NexoResponseRenderer)window.NexoResponseRenderer.openAnswerOverview(card)});
+        card.append(action);grid.append(card);
+      });
+      return grid;
+    }
     const wrap=el("section","nexo-ai-dashboard-overview nexo-ai-overview-"+c.variant);
     const head=el("header","nexo-ai-overview-head"),identity=el("div","nexo-ai-overview-identity");
     identity.append(el("span","nexo-ai-overview-icon",c.icon||"✦"));
     const heading=el("div","nexo-ai-overview-heading");heading.append(el("b","",c.title||"Visão financeira"),el("small","",c.subtitle||"Resumo financeiro"));
     head.append(identity,heading);wrap.append(head);
     const metrics=el("div","nexo-ai-overview-metrics");
-    (c.metrics||[]).slice(0,3).forEach(item=>{const tile=el("article","nexo-ai-overview-metric "+(item.tone==="danger"?"is-danger":""));tile.append(el("small","",item.label||"Indicador"));const value=item.format==="number"?Number(item.value||0).toLocaleString("pt-BR"):item.format==="percent"?window.NexoFormat.percent(item.value):window.NexoFormat.money(item.value||0);tile.append(el("strong","",value));if(item.note)tile.append(el("span","",item.note));metrics.append(tile)});
+    (c.metrics||[]).slice(0,3).forEach(item=>{const tile=el("article","nexo-ai-overview-metric "+(item.tone==="danger"?"is-danger":""));const value=item.format==="number"?Number(item.value||0).toLocaleString("pt-BR"):item.format==="percent"?window.NexoFormat.percent(item.value):window.NexoFormat.money(item.value||0);tile.append(el("small","",item.label||"Indicador"),el("strong","",value));metrics.append(tile)});
     if(metrics.childElementCount)wrap.append(metrics);
-    if(Array.isArray(c.categories)&&c.categories.length){
-      const section=el("div","nexo-ai-overview-categories");section.append(el("b","nexo-ai-overview-section-title","Distribuição por categoria"));
-      const total=c.categories.reduce((sum,x)=>sum+(Number(x.value)||0),0)||1,colors=["#7356d8","#4c9df0","#43c99c","#f2b64c","#b49af2","#e47f99"],stops=[];let offset=0;
-      c.categories.forEach((x,i)=>{const share=Math.max(0,Number(x.value)||0)/total*100;stops.push(colors[i%colors.length]+" "+offset+"% "+(offset+share)+"%");offset+=share});
-      const chart=el("div","nexo-ai-overview-donut-wrap"),donut=el("div","nexo-ai-overview-donut");donut.style.background="conic-gradient("+stops.join(",")+")";
-      const center=el("div","nexo-ai-overview-donut-center");center.append(el("b","",window.NexoFormat.money(total)),el("small","",c.variant==="income"?"Receitas":"Despesas"));donut.append(center);chart.append(donut);
-      const legend=el("div","nexo-ai-overview-legend");c.categories.slice(0,8).forEach((x,i)=>{const row=el("div","nexo-ai-overview-legend-row"),dot=el("i","");dot.style.background=colors[i%colors.length];row.append(dot,el("span","",x.label),el("b","",window.NexoFormat.money(x.value)));legend.append(row)});chart.append(legend);section.append(chart);wrap.append(section);
-    }
-    if(Array.isArray(c.rows)&&c.rows.length){
-      const table=el("div","nexo-ai-overview-table"),tableHead=el("div","nexo-ai-overview-table-head");tableHead.append(el("span","","Descrição"),el("span","","Valor"),el("span","","Vencimento / situação"));table.append(tableHead);
-      c.rows.forEach(item=>{const row=el("article","nexo-ai-overview-row"),main=el("div","nexo-ai-overview-row-main"),value=el("b","nexo-ai-overview-row-value",window.NexoFormat.money(item.value||0)),meta=el("div","nexo-ai-overview-row-meta");main.append(el("strong","",item.title||"Registro financeiro"));if(item.subtitle)main.append(el("small","",item.subtitle));if(item.note)main.append(el("small","",item.note));meta.append(el("span","",item.date?window.NexoFormat.date(item.date):""),el("em","nexo-ai-overview-status "+(/paga|pago|ativa/i.test(item.status||"")?"is-paid":/pendente|vencida/i.test(item.status||"")?"is-pending":""),item.status||""));row.append(main,value,meta);table.append(row)});
-      wrap.append(table);
-    }else if(!c.categories?.length){wrap.append(el("p","nexo-ai-overview-empty",c.emptyMessage||"Não há dados disponíveis para esta análise."))}
     return wrap;
   }
   function note(c,kind){const n=el("div","nexo-ai-note nexo-ai-"+kind);if(c.title)n.append(el("b","",c.title));n.append(el("p","",c.text||""));return n}
