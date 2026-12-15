@@ -53,3 +53,42 @@
   .nexo-chat-log{min-height:360px!important;max-height:60dvh!important}
   .nexo-chat-form button{min-width:72px;padding:0 9px}
 }
+
+/* Visão geral das respostas — preview compacto + leitura em tela cheia */
+.nexo-chat-log{min-height:440px;max-height:min(68vh,760px);padding:16px;gap:14px}
+.nexo-chat-message.assistant{position:relative;max-height:480px;overflow:hidden;padding-bottom:52px}
+.nexo-chat-message.assistant:has(.nexo-answer-expand)::after{content:"";position:absolute;left:0;right:0;bottom:42px;height:62px;background:linear-gradient(180deg,transparent,var(--card,#fff) 88%);pointer-events:none}
+.nexo-answer-expand{position:absolute;bottom:10px;left:12px;z-index:2;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:7px 12px;border:1px solid var(--line,#dfe5ee);border-radius:10px;background:var(--card,#fff);color:#6245cf;font-size:12px;font-weight:750;cursor:pointer;box-shadow:0 3px 12px rgba(30,25,70,.08)}
+.nexo-answer-expand span{font-size:17px;line-height:1}
+.nexo-answer-overview{display:none;position:fixed;inset:0;z-index:10050;background:rgba(5,10,22,.82);backdrop-filter:blur(9px);padding:clamp(8px,2vw,24px);align-items:center;justify-content:center}
+.nexo-answer-overview.open{display:flex}
+.nexo-answer-overview-panel{display:flex;flex-direction:column;width:min(1180px,100%);height:min(94dvh,1000px);overflow:hidden;border:1px solid #dfe4ef;border-radius:20px;background:#f7f8fc;color:#20263a;box-shadow:0 28px 100px #0008}
+.nexo-answer-overview-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#fff;border-bottom:1px solid #e4e7ef}
+.nexo-answer-overview-head b{font-size:14px}
+.nexo-answer-overview-close{border:0;border-radius:10px;padding:9px 14px;background:#6245cf;color:white;font-weight:700;cursor:pointer}
+.nexo-answer-overview-content{overflow:auto;overscroll-behavior:contain;padding:clamp(12px,2.5vw,28px)}
+.nexo-answer-overview-copy{display:flex!important;flex-direction:column;gap:15px;width:100%!important;max-width:100%!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:clamp(14px,2vw,24px)!important;border:1px solid #e1e5ee!important;border-radius:16px!important;background:#fff!important;color:#20263a!important;box-shadow:0 5px 22px rgba(25,35,60,.05)}
+.nexo-answer-overview-copy::after{display:none!important}
+.nexo-answer-overview-copy .nexo-ai-answer-text{font-size:15px;line-height:1.8;color:#30384b}
+.nexo-answer-overview-copy .nexo-ai-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nexo-answer-overview-copy .nexo-ai-metric{padding:16px}
+.nexo-answer-overview-copy .nexo-ai-chart{padding:18px}
+.nexo-answer-overview-copy .nexo-ai-chart svg{max-height:420px}
+.nexo-answer-overview-copy .nexo-ai-progress-list,.nexo-answer-overview-copy .nexo-ai-schedule,.nexo-answer-overview-copy .nexo-ai-note{padding:16px}
+body.nexo-answer-overview-open{overflow:hidden}
+@media(max-width:700px){
+ .nexo-chat-log{min-height:360px!important;max-height:58dvh!important;padding:10px!important}
+ .nexo-chat-message.assistant{max-height:390px;padding-bottom:50px}
+ .nexo-answer-overview{padding:0}
+ .nexo-answer-overview-panel{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+ .nexo-answer-overview-head{padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+ .nexo-answer-overview-content{padding:10px}
+ .nexo-answer-overview-copy{padding:13px!important;border-radius:13px!important;gap:12px}
+ .nexo-answer-overview-copy .nexo-ai-answer-text{font-size:14px;line-height:1.75}
+ .nexo-answer-overview-copy .nexo-ai-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .nexo-answer-overview-copy .nexo-ai-metric{padding:11px}
+ .nexo-answer-overview-copy .nexo-ai-chart{padding:10px}
+ .nexo-answer-overview-copy .nexo-ai-chart svg{max-height:none}
+ .nexo-answer-overview-copy .nexo-ai-progress-list,.nexo-answer-overview-copy .nexo-ai-schedule,.nexo-answer-overview-copy .nexo-ai-note{padding:12px}
+}
+@media(max-width:380px){.nexo-answer-overview-copy .nexo-ai-metrics{grid-template-columns:1fr}}
