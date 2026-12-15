@@ -28,8 +28,9 @@ Deno.serve(async(req)=>{
     if(stateError)return json({error:"Não foi possível consultar os dados financeiros."},500);
     const context=buildFinancialContext((rows||[]),scope);
     const normalizedQuestion=question.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-    const listKind=/\b(despesa|despesas|gastei|gastos|saidas|saida|paguei|pagamentos|compras)\b/.test(normalizedQuestion)?"expenses":/\b(receita|receitas|recebi|recebimentos|entradas|ganhos|renda)\b/.test(normalizedQuestion)?"income":"";
+    const listKind=/\b(despesa|despesas|gastei|gastos|saidas|saida|paguei|pagamentos|compras)\b/.test(normalizedQuestion)?"expenses":/\b(receita|receitas|recebi|recebimentos|entradas|ganhos|renda)\b/.test(normalizedQuestion)?"income":/\b(pendente|pendentes|vencida|vencidas|a vencer)\b/.test(normalizedQuestion)?"pending":/\b(contas bancarias|minhas contas|saldo.*conta)\b/.test(normalizedQuestion)?"accounts":/\b(cartao|cartoes|fatura|faturas|credito)\b/.test(normalizedQuestion)?"cards":/\b(acerto|acertos|joao e laura)\b/.test(normalizedQuestion)?"settlements":/\b(recorrencia|recorrencias|recorrente|recorrentes)\b/.test(normalizedQuestion)?"recurring":"";
     const availableComponents=topic==="settlements"?context.candidates.filter((x:string)=>x==="settlement_report"):[...context.candidates];
+    if(listKind)availableComponents.push("dashboard_overview");
     if(listKind==="expenses"&&context.facts.expenseCount>0)availableComponents.push("transaction_list");
     if(listKind==="income"&&context.facts.incomeCount>0)availableComponents.push("transaction_list");
     let history:any[]=[];
@@ -40,6 +41,7 @@ Deno.serve(async(req)=>{
       history=(historyRows||[]).reverse().map((m:any)=>({role:m.role,content:m.content}));
     }
     const ai=await createNexoResponse(apiKey,question,context.facts,availableComponents,history);
+    if(listKind&&!ai.componentTypes.includes("dashboard_overview"))ai.componentTypes.unshift("dashboard_overview");
     if(listKind&&availableComponents.includes("transaction_list")&&!ai.componentTypes.includes("transaction_list"))ai.componentTypes.unshift("transaction_list");
     const components=buildComponents(ai.componentTypes,context,listKind);
     for(const component of components){if(component.type==="diagnosis"&&ai.diagnosis)component.text=ai.diagnosis;if(component.type==="recommendation"&&ai.recommendation)component.text=ai.recommendation;}
