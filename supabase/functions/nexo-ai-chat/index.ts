@@ -19,6 +19,8 @@ Deno.serve(async(req)=>{
     let conversationId=body.conversationId?String(body.conversationId):null;
     if(!question||question.length>2000)return json({error:"Pergunta vazia ou muito longa."},400);
     if(!["joao","laura","home"].includes(scope))return json({error:"Perfil financeiro inválido."},400);
+    const apiKey=Deno.env.get("OPENAI_API_KEY");
+    if(!apiKey)return json({error:"A integração está pronta, mas falta configurar o segredo OPENAI_API_KEY nas Edge Function Secrets do Supabase."},503);
     const {data:canAccess,error:accessError}=await userClient.rpc("finance_hub_can_access",{target_scope:scope});
     if(accessError||canAccess!==true)return json({error:"Você não tem permissão para consultar este perfil."},403);
     const scopes=scope==="home"?["home"]:[scope,"home"];
@@ -35,14 +37,17 @@ Deno.serve(async(req)=>{
     }
     const {data:historyRows}=await userClient.from("nexo_ai_messages").select("role,content").eq("conversation_id",conversationId).order("created_at",{ascending:false}).limit(10);
     const history=(historyRows||[]).reverse().map((m:any)=>({role:m.role,content:m.content}));
-    const {error:userMessageError}=await userClient.from("nexo_ai_messages").insert({conversation_id:conversationId,role:"user",content:question});
-    if(userMessageError)return json({error:"Não foi possível salvar sua pergunta."},500);
-    const apiKey=Deno.env.get("OPENAI_API_KEY");
-    if(!apiKey)return json({error:"A integração está pronta, mas falta configurar o segredo OPENAI_API_KEY nas Edge Function Secrets do Supabase."},503);
     const ai=await createNexoResponse(apiKey,question,context.facts,context.candidates,history);
     const components=buildComponents(ai.componentTypes,context);
     for(const component of components){if(component.type==="diagnosis"&&ai.diagnosis)component.text=ai.diagnosis;if(component.type==="recommendation"&&ai.recommendation)component.text=ai.recommendation;}
     const response={schemaVersion:"1.0",intent:ai.intent,text:ai.text,components};
+    if(!conversationId){
+      const {data:conversation,error}=await userClient.from("nexo_ai_conversations").insert({user_id:userData.user.id,scope,title:question.slice(0,72)}).select("id").single();
+      if(error||!conversation)return json({error:"Não foi possível iniciar o histórico da conversa."},500);
+      conversationId=conversation.id;
+    }
+    const {error:userMessageError}=await userClient.from("nexo_ai_messages").insert({conversation_id:conversationId,role:"user",content:question});
+    if(userMessageError)return json({error:"Não foi possível salvar sua pergunta."},500);
     const {error:saveError}=await userClient.from("nexo_ai_messages").insert({conversation_id:conversationId,role:"assistant",content:ai.text,response_json:response});
     await userClient.from("nexo_ai_conversations").update({updated_at:new Date().toISOString()}).eq("id",conversationId);
     if(saveError)return json({error:"A resposta foi gerada, mas não foi possível salvar o histórico."},500);
