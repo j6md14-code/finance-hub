@@ -46,7 +46,7 @@
         });
         if(metrics.childElementCount)card.append(metrics);
         if(Array.isArray(panel.categories)&&panel.categories.length){
-          const categories=panel.categories.slice(0,6),total=categories.reduce((sum,x)=>sum+(Number(x.value)||0),0);
+          const categories=panel.categories,total=categories.reduce((sum,x)=>sum+(Number(x.value)||0),0);
           const area=el("div","nexo-ai-panel-category-area"),donut=el("div","nexo-ai-panel-donut");
           let offset=0;const stops=[];
           categories.forEach((item,index)=>{const share=total>0?(Number(item.value)||0)/total*100:0;stops.push(colors[index%colors.length]+" "+offset+"% "+(offset+share)+"%");offset+=share});
@@ -59,11 +59,11 @@
         const rows=Array.isArray(panel.rows)?panel.rows:[];
         if(rows.length){
           const table=el("div","nexo-ai-panel-rows");
-          const previewRows=rows.slice(0,3);
-          previewRows.forEach(item=>{
+          rows.forEach(item=>{
             const row=el("article","nexo-ai-panel-row"),main=el("div","nexo-ai-panel-row-main"),side=el("div","nexo-ai-panel-row-side");
             main.append(el("b","",item.title||"Registro financeiro"));
             if(item.subtitle)main.append(el("small","",item.subtitle));
+            if(item.note)main.append(el("small","",item.note));
             side.append(el("strong","",window.NexoFormat.money(item.value||0)));
             if(item.date)side.append(el("small","",window.NexoFormat.date(item.date)));
             const status=el("em","nexo-ai-panel-status "+(/paga|pago|recebida|recebido|ativa/i.test(item.status||"")?"is-paid":/pendente|vencida/i.test(item.status||"")?"is-pending":""));
@@ -71,7 +71,6 @@
             if(item.status)side.append(status);
             row.append(main,side);table.append(row);
           });
-          if(rows.length>3)table.append(el("small","nexo-ai-panel-more",String(rows.length-3)+" registro(s) adicional(is) na visão completa."));
           card.append(table);
         }else if(!(panel.categories||[]).length){
           card.append(el("div","nexo-ai-panel-empty",panel.emptyMessage||"Nenhum registro cadastrado."));
