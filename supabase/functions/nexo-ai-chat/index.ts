@@ -34,7 +34,7 @@ Deno.serve(async(req)=>{
       const {data:historyRows}=await userClient.from("nexo_ai_messages").select("role,content").eq("conversation_id",conversationId).order("created_at",{ascending:false}).limit(10);
       history=(historyRows||[]).reverse().map((m:any)=>({role:m.role,content:m.content}));
     }
-    const ai=await createNexoResponse(apiKey,question,context.facts,context.candidates,history);
+    const availableComponents=topic==="settlements"?context.candidates.filter((x:string)=>x==="settlement_report"):context.candidates;\n    const ai=await createNexoResponse(apiKey,question,context.facts,availableComponents,history);
     const components=buildComponents(ai.componentTypes,context);
     for(const component of components){if(component.type==="diagnosis"&&ai.diagnosis)component.text=ai.diagnosis;if(component.type==="recommendation"&&ai.recommendation)component.text=ai.recommendation;}
     const response={schemaVersion:"1.0",intent:ai.intent,text:ai.text,components};
