@@ -34,9 +34,8 @@
       const body=document.createElement("span");body.className="nexo-ai-answer-text";appendRichText(body,payload.text||"Não foi possível montar a resposta.");content.append(body);
       if(Array.isArray(payload.components))payload.components.forEach(c=>{const node=renderComponent(c);if(node)content.append(node)});
       bubble.append(content);
-      const expand=document.createElement("button");expand.type="button";expand.className="nexo-answer-expand";expand.style.cssText="position:static;display:inline-flex;align-self:flex-start;flex:0 0 auto;margin:10px 0 0;";expand.textContent="Ver resposta completa"
-      expand.addEventListener("click",()=>openAnswerOverview(bubble));
-      bubble.append(expand);
+      const hasPanelActions=Array.isArray(payload.components)&&payload.components.some(c=>c.type==="dashboard_overview"&&Array.isArray(c.panels)&&c.panels.length);
+      if(!hasPanelActions){const expand=document.createElement("button");expand.type="button";expand.className="nexo-answer-expand";expand.style.cssText="position:static;display:inline-flex;align-self:flex-start;flex:0 0 auto;margin:10px 0 0;";expand.textContent="Ver resposta completa";expand.addEventListener("click",()=>openAnswerOverview(bubble));bubble.append(expand);}
     }else bubble.textContent=String(payload);
     log.append(bubble);log.scrollTop=log.scrollHeight;return bubble;
   }
@@ -56,7 +55,7 @@
     }
     const content=modal.querySelector(".nexo-answer-overview-content");content.replaceChildren();
     const clone=source.cloneNode(true);clone.classList.add("nexo-answer-overview-copy");
-    const expand=clone.querySelector(".nexo-answer-expand");if(expand)expand.remove();
+    const expand=clone.querySelectorAll(".nexo-answer-expand,.nexo-ai-panel-expand");expand.forEach(button=>button.remove());
     const sourceCharts=source.querySelectorAll(".nexo-ai-chart-open");
     clone.querySelectorAll(".nexo-ai-chart-open").forEach(button=>button.remove());
     content.append(clone);modal.classList.add("open");document.body.classList.add("nexo-answer-overview-open");
