@@ -406,33 +406,8 @@ body.nexo-chart-lightbox-open{overflow:hidden}
 .nexo-export-page .nexo-ai-panel-row{break-inside:avoid;page-break-inside:avoid}
 
 
-/* NEXO AI — exportação em foto única 4:5 com composição compacta */
+/* NEXO AI — exportação em foto única 4:5; preserva o layout original da resposta */
 .nexo-export-single-page{isolation:isolate}
-.nexo-export-single-content .nexo-ai-six-panel-grid{display:block!important;width:100%!important}
-.nexo-export-single-content .nexo-ai-panel-card{width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0 0 18px!important;padding:24px!important;border-radius:22px!important;background:#fff!important;box-shadow:none!important;border:1px solid #e3e6f0!important}
-.nexo-export-single-content .nexo-ai-panel-head{margin-bottom:14px!important;gap:12px!important}
-.nexo-export-single-content .nexo-ai-panel-identity{width:48px!important;height:48px!important;flex:0 0 48px!important}
-.nexo-export-single-content .nexo-ai-panel-heading b{font-size:26px!important;line-height:1.15!important}
-.nexo-export-single-content .nexo-ai-panel-heading small{font-size:14px!important;line-height:1.25!important}
-.nexo-export-single-content .nexo-ai-panel-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:12px 0!important}
-.nexo-export-single-content .nexo-ai-panel-metric{min-width:0!important;padding:12px!important;min-height:74px!important}
-.nexo-export-single-content .nexo-ai-panel-metric small{font-size:13px!important;line-height:1.15!important}
-.nexo-export-single-content .nexo-ai-panel-metric strong{font-size:20px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
-.nexo-export-single-content .nexo-ai-panel-category-area{display:grid!important;grid-template-columns:180px minmax(0,1fr)!important;align-items:center!important;gap:18px!important;margin:12px 0!important}
-.nexo-export-single-content .nexo-ai-panel-donut{width:160px!important;height:160px!important;min-width:160px!important}
-.nexo-export-single-content .nexo-ai-panel-donut-center b{font-size:16px!important}
-.nexo-export-single-content .nexo-ai-panel-legend{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 14px!important}
-.nexo-export-single-content .nexo-ai-panel-legend-row{display:grid!important;grid-template-columns:10px minmax(0,1fr) auto!important;gap:6px!important;padding:5px 0!important;border-bottom:1px solid #eceef5!important}
-.nexo-export-single-content .nexo-ai-panel-legend-row b{grid-column:2/4!important;font-size:13px!important}
-.nexo-export-single-content .nexo-ai-panel-legend-row span,.nexo-export-single-content .nexo-ai-panel-legend-row small{font-size:12px!important}
-.nexo-export-single-content .nexo-ai-panel-rows{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 16px!important;max-height:none!important;overflow:visible!important}
-.nexo-export-single-content .nexo-ai-panel-row{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;padding:10px 0!important;border-bottom:1px solid #eceef5!important;break-inside:avoid!important}
-.nexo-export-single-content .nexo-ai-panel-row-main{min-width:0!important;flex:1 1 auto!important}
-.nexo-export-single-content .nexo-ai-panel-row-main b{font-size:14px!important;line-height:1.2!important;display:block!important}
-.nexo-export-single-content .nexo-ai-panel-row-main small{font-size:11px!important;line-height:1.2!important}
-.nexo-export-single-content .nexo-ai-panel-row-side{flex:0 0 auto!important;text-align:right!important}
-.nexo-export-single-content .nexo-ai-panel-row-side strong{font-size:14px!important;white-space:nowrap!important}
-.nexo-export-single-content .nexo-ai-panel-row-side small{font-size:11px!important}
-.nexo-export-single-content .nexo-ai-panel-status{font-size:10px!important;padding:3px 7px!important}
+.nexo-export-single-content .nexo-ai-panel-rows{max-height:none!important;overflow:visible!important}
 .nexo-export-single-content .nexo-ai-panel-more{display:none!important}
-.nexo-export-single-content *{box-sizing:border-box!important}
+.nexo-export-single-content .nexo-ai-panel-row{break-inside:avoid!important}
