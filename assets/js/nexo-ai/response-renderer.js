@@ -83,6 +83,11 @@
       .nexo-export-single-page .nexo-ai-transaction-side>strong{white-space:nowrap!important}
       .nexo-export-single-page .nexo-ai-metric strong{white-space:nowrap!important;overflow-wrap:normal!important;font-variant-numeric:tabular-nums!important}
       .nexo-export-single-page .nexo-ai-six-panel-grid{display:grid!important;width:100%!important;max-width:none!important;min-width:0!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;grid-column:1/-1!important;justify-self:stretch!important}
+      .nexo-export-single-page .nexo-answer-overview-copy.nexo-export-fill-height{display:flex!important;flex-direction:column!important;min-height:1258px!important;height:1258px!important;justify-content:flex-start!important}
+      .nexo-export-single-page .nexo-answer-overview-copy.nexo-export-fill-height>.nexo-ai-six-panel-grid{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;height:100%!important;gap:0!important}
+      .nexo-export-single-page .nexo-answer-overview-copy.nexo-export-fill-height .nexo-ai-panel-card{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;justify-content:space-between!important;min-height:0!important;height:100%!important;gap:0!important}
+      .nexo-export-single-page .nexo-answer-overview-copy.nexo-export-fill-height .nexo-ai-panel-card>*{flex:0 0 auto!important}
+      .nexo-export-single-page .nexo-answer-overview-copy.nexo-export-fill-height .nexo-ai-panel-rows{margin-top:auto!important;padding-top:18px!important}
       .nexo-export-single-page .nexo-ai-panel-card{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;grid-column:1/-1!important;justify-self:stretch!important;box-sizing:border-box!important}
       .nexo-export-single-page .nexo-ai-panel-card{padding:11px!important;gap:8px!important}
     `;
@@ -97,6 +102,14 @@
     clone.style.alignSelf="stretch";
     clone.style.justifySelf="stretch";
     clone.style.boxSizing="border-box";
+    const singlePanelGrid=clone.querySelector(".nexo-ai-six-panel-grid");
+    if(singlePanelGrid&&singlePanelGrid.children.length===1){
+      clone.classList.add("nexo-export-fill-height");
+      clone.style.minHeight="1258px";
+      clone.style.height="1258px";
+      clone.style.display="flex";
+      clone.style.flexDirection="column";
+    }
     content.append(clone);page.append(exportStyles,content);document.body.append(page);
     // Aguarda o layout síncrono do clone em 1024 px antes de medir a altura natural.
     clone.getBoundingClientRect();
