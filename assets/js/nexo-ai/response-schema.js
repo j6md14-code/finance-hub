@@ -26,14 +26,14 @@
         if(!c.items.length)continue;
       }else if(c.type==="transaction_list"){
         c.title=text(c.title||"Lançamentos do período");
-        c.items=(Array.isArray(c.items)?c.items:[]).filter(x=>x&&num(x.value)!==null).map(x=>({...x,value:num(x.value),date:text(x.date),description:text(x.description||x.title||"Lançamento"),category:text(x.category||"Sem categoria"),status:text(x.status)})).slice(0,100);
+        c.items=(Array.isArray(c.items)?c.items:[]).filter(x=>x&&num(x.value)!==null).map(x=>({...x,value:num(x.value),date:text(x.date),description:text(x.description||x.title||"Lançamento"),category:text(x.category||"Sem categoria"),status:text(x.status)})).slice(0,500);
         c.total=num(c.total)!==null?num(c.total):c.items.reduce((s,x)=>s+x.value,0);
         c.count=c.items.length;
         if(!c.items.length)continue;
       }else if(c.type==="dashboard_overview"){
         c.title=text(c.title||"Visão financeira");c.variant=text(c.variant||"overview");
         c.metrics=(Array.isArray(c.metrics)?c.metrics:[]).filter(x=>x&&text(x.label).trim()&&num(x.value)!==null).slice(0,4).map(x=>({...x,label:text(x.label),value:num(x.value)}));
-        c.rows=(Array.isArray(c.rows)?c.rows:[]).filter(x=>x&&num(x.value)!==null).slice(0,100).map(x=>({...x,value:num(x.value),title:text(x.title||x.description||"Registro financeiro"),subtitle:text(x.subtitle),date:text(x.date),status:text(x.status),note:text(x.note)}));
+        c.rows=(Array.isArray(c.rows)?c.rows:[]).filter(x=>x&&num(x.value)!==null).slice(0,500).map(x=>({...x,value:num(x.value),title:text(x.title||x.description||"Registro financeiro"),subtitle:text(x.subtitle),date:text(x.date),status:text(x.status),note:text(x.note)}));
         c.categories=(Array.isArray(c.categories)?c.categories:[]).filter(x=>x&&text(x.label).trim()&&num(x.value)!==null).slice(0,12).map(x=>({...x,label:text(x.label),value:num(x.value)}));
         c.emptyMessage=text(c.emptyMessage||"Não há registros disponíveis para este perfil.");
         c.panels=(Array.isArray(c.panels)?c.panels:[]).slice(0,6).map(p=>({
@@ -41,7 +41,7 @@
           icon:text(p.icon||"✦"),
           metrics:(Array.isArray(p.metrics)?p.metrics:[]).filter(x=>x&&text(x.label).trim()&&num(x.value)!==null).slice(0,3).map(x=>({...x,label:text(x.label),value:num(x.value)})),
           categories:(Array.isArray(p.categories)?p.categories:[]).filter(x=>x&&text(x.label).trim()&&num(x.value)!==null).slice(0,8).map(x=>({...x,label:text(x.label),value:num(x.value)})),
-          rows:(Array.isArray(p.rows)?p.rows:[]).filter(x=>x&&num(x.value)!==null).slice(0,100).map(x=>({...x,value:num(x.value),title:text(x.title||x.description||"Registro financeiro"),subtitle:text(x.subtitle),date:text(x.date),status:text(x.status),note:text(x.note)})),
+          rows:(Array.isArray(p.rows)?p.rows:[]).filter(x=>x&&num(x.value)!==null).slice(0,500).map(x=>({...x,value:num(x.value),title:text(x.title||x.description||"Registro financeiro"),subtitle:text(x.subtitle),date:text(x.date),status:text(x.status),note:text(x.note)})),
           emptyMessage:text(p.emptyMessage||"Nenhum registro cadastrado.")
         }));
         if(!c.metrics.length&&!c.rows.length&&!c.categories.length&&!c.panels.length)continue;
