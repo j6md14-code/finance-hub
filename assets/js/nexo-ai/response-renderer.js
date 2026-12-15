@@ -54,23 +54,50 @@
     return window.__nexoHtml2CanvasPromise;
   }
   function makeSingleExportPage(answer){
-    const sourceWidth=Math.max(280,Math.ceil(answer.getBoundingClientRect().width||answer.scrollWidth||600));
+    // A captura é recomposta na largura real da foto 4:5, nunca na largura estreita do celular.
+    const exportWidth=1024,exportHeight=1294;
     const page=document.createElement("div");
     page.className="nexo-export-single-page";
-    page.style.cssText="position:fixed;left:-10000px;top:0;z-index:-1;box-sizing:border-box;width:1080px;height:1350px;min-height:1350px;max-height:1350px;overflow:hidden;background:#f5f6fb;padding:28px;color:#20243a;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+    page.style.cssText="position:fixed;left:-12000px;top:0;z-index:-1;box-sizing:border-box;width:1080px;height:1350px;min-height:1350px;max-height:1350px;overflow:hidden;background:#f5f6fb;padding:28px;color:#20243a;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
     const content=document.createElement("div");
     content.className="nexo-export-single-content";
-    content.style.cssText="width:"+sourceWidth+"px;max-width:none;transform-origin:top left;display:block;box-sizing:border-box";
+    content.style.cssText="width:"+exportWidth+"px;max-width:none;transform-origin:top left;display:block;box-sizing:border-box";
+    const exportStyles=document.createElement("style");
+    exportStyles.textContent=`
+      .nexo-export-single-page,.nexo-export-single-page *{box-sizing:border-box!important}
+      .nexo-export-single-page .nexo-answer-overview-copy{width:100%!important;max-width:none!important;padding:18px!important;gap:12px!important}
+      .nexo-export-single-page .nexo-ai-dashboard-overview{width:100%!important;max-width:none!important;padding:18px!important;gap:12px!important}
+      .nexo-export-single-page .nexo-ai-overview-metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+      .nexo-export-single-page .nexo-ai-overview-metric{min-width:0!important;padding:12px!important}
+      .nexo-export-single-page .nexo-ai-overview-metric strong{font-size:clamp(17px,2vw,22px)!important;white-space:nowrap!important;overflow-wrap:normal!important;letter-spacing:-.45px!important}
+      .nexo-export-single-page .nexo-ai-overview-donut-wrap{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;gap:18px!important}
+      .nexo-export-single-page .nexo-ai-overview-donut{width:min(100%,190px)!important}
+      .nexo-export-single-page .nexo-ai-overview-legend{min-width:0!important}
+      .nexo-export-single-page .nexo-ai-overview-table-head,.nexo-export-single-page .nexo-ai-overview-row{grid-template-columns:minmax(0,1.6fr) minmax(110px,.7fr) minmax(120px,.8fr)!important;gap:10px!important;padding:9px 12px!important}
+      .nexo-export-single-page .nexo-ai-overview-row-value,.nexo-export-single-page .nexo-ai-overview-row-meta>span{white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+      .nexo-export-single-page .nexo-ai-overview-row-main strong{overflow-wrap:normal!important}
+      .nexo-export-single-page .nexo-ai-chart{padding:12px!important}
+      .nexo-export-single-page .nexo-ai-chart svg{max-height:250px!important}
+      .nexo-export-single-page .nexo-ai-transaction-row{padding:8px 12px!important}
+      .nexo-export-single-page .nexo-ai-transaction-side>strong{white-space:nowrap!important}
+      .nexo-export-single-page .nexo-ai-metric strong{white-space:nowrap!important;overflow-wrap:normal!important;font-variant-numeric:tabular-nums!important}
+      .nexo-export-single-page .nexo-ai-six-panel-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+      .nexo-export-single-page .nexo-ai-panel-card{padding:11px!important;gap:8px!important}
+    `;
     const clone=answer.cloneNode(true);
     clone.querySelectorAll(".nexo-answer-download,.nexo-ai-panel-more").forEach(node=>node.remove());
-    clone.style.width=sourceWidth+"px";
+    clone.style.width=exportWidth+"px";
     clone.style.maxWidth="none";
     clone.style.margin="0";
-    content.append(clone);page.append(content);document.body.append(page);
-    const naturalWidth=Math.max(sourceWidth,clone.scrollWidth,content.scrollWidth);
+    clone.style.flex="0 0 "+exportWidth+"px";
+    content.append(clone);page.append(exportStyles,content);document.body.append(page);
+    // Aguarda o layout síncrono do clone em 1024 px antes de medir a altura natural.
+    clone.getBoundingClientRect();
+    const naturalWidth=Math.max(exportWidth,clone.scrollWidth,content.scrollWidth);
     const naturalHeight=Math.max(clone.scrollHeight,clone.getBoundingClientRect().height,content.scrollHeight);
-    const scale=Math.min(1024/Math.max(1,naturalWidth),1294/Math.max(1,naturalHeight));
+    const scale=Math.min(1,exportHeight/Math.max(1,naturalHeight));
     content.style.transform="scale("+scale+")";
+    content.style.marginLeft=Math.max(0,(exportWidth-(exportWidth*scale))/2)+"px";
     return {page,scale,naturalHeight,naturalWidth};
   }
   async function downloadAnswerImage(button,answer){
