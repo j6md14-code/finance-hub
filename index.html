@@ -973,8 +973,7 @@ input,select,textarea{background:#fff!important;color:#17172b!important;border-c
 .nexo-shared-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
 .nexo-shared-shortcuts button{display:flex;align-items:center;gap:12px;text-align:left;padding:15px;border:1px solid #ebe7fb;border-radius:17px;background:linear-gradient(110deg,#f4f0ff,#fff);color:#17172b;box-shadow:0 5px 16px rgba(60,43,135,.05)}
 .nexo-shared-shortcuts button>span:nth-child(2){display:grid;gap:4px;flex:1}.nexo-shared-shortcuts b{font-size:14px}.nexo-shared-shortcuts small{font-size:11px;color:#74788c}.nexo-shared-shortcuts i{font-style:normal;font-size:24px;color:#573bd8}.nexo-shared-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#e9e3ff;color:#5638d8;font-size:24px}
-/* The old modules remain in the source for data compatibility, but are no longer exposed as destinations. */
-#cards,#recurring,#planning,#assets,#business,#law,#assistant,#settings,#more{display:none!important}
+/* NEXO mobile: todos os módulos existentes permanecem acessíveis pelo menu Mais. */
 @media(max-width:700px){.mobile-fab{display:none!important}.content{padding-bottom:105px!important}.nexo-shared-shortcuts{grid-template-columns:1fr;gap:9px}.nexo-shared-shortcuts button{padding:12px}}
 </style>
 
@@ -1747,7 +1746,7 @@ function showNotifications(){
  const close=root.querySelector('.nexo-notice-close');if(close)close.focus();
 }
 async function logoutDemo(){if(!confirm('Deseja sair da sua conta?'))return;const {error}=await supabaseClient.auth.signOut();if(error){alert('Não foi possível encerrar a sessão: '+error.message);return;}authenticatedUser=null;sessionRole=null;nexoCloudReady=false;data=emptyNexoData();document.body.classList.remove('authenticated');updateMobileFab();document.getElementById('authPassword').value='';document.getElementById('authEmail').value='';document.getElementById('authError').classList.remove('show');}
-function pageName(id){return ({dashboard:'Início',transactions:'Lançamentos',accounts:'Contas',home:'Nossa Casa',settlements:'Acertos com João e Laura',goals:'Metas',reports:'Relatórios',more:'Mais'})[id]||'NEXO'}
+function pageName(id){return ({dashboard:'Início',transactions:'Lançamentos',accounts:'Contas',cards:'Cartões',recurring:'Recorrências',planning:'Planejamento',assets:'Patrimônio',business:'Imobiliário',law:'Advocacia',home:'Nossa Casa',settlements:'Acertos com João e Laura',goals:'Metas',reports:'Relatórios',assistant:'NEXO AI',settings:'Configurações',more:'Mais'})[id]||'NEXO'}
 const MOBILE_ADD_LABELS={
  transaction:'Novo lançamento',account:'Adicionar conta bancária',card:'Adicionar cartão de crédito',recurring:'Nova conta recorrente',
  budget:'Definir orçamento mensal',goal:'Criar meta financeira',asset:'Cadastrar patrimônio',commission:'Nova comissão imobiliária',
@@ -1784,11 +1783,11 @@ function runMobileAddAction(type){closeMobileAddSheet();if(MOBILE_ADD_LABELS[typ
 function closeMobileAddSheet(){const sheet=document.getElementById('mobileAddBackdrop');if(sheet){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')}document.body.classList.remove('mobile-add-open')}
 function showNexoModal(){closeMobileAddSheet();const modal=document.getElementById('modal');const fields=document.getElementById('modalFields');if(fields)fields.scrollTop=0;modal.classList.add('open');document.body.classList.add('mobile-modal-open');}
 function closeNexoModalState(){document.getElementById('modal').classList.remove('open');document.body.classList.remove('mobile-modal-open')}
-function navigate(id){const allowedPages=['dashboard','transactions','accounts','home','settlements','goals','reports','more'];if(!allowedPages.includes(id))return;currentPage=id;document.body.classList.toggle('mobile-page-transactions',id==='transactions');document.body.classList.toggle('mobile-page-more',id==='more');document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));document.getElementById('crumb').textContent=pageName(id);renderAll();renderAccountMenu();updateMobileFab();window.scrollTo({top:0,behavior:'smooth'})}
+function navigate(id){const allowedPages=['dashboard','transactions','accounts','cards','recurring','planning','assets','business','law','home','settlements','goals','reports','assistant','settings','more'];if(!allowedPages.includes(id))return;currentPage=id;document.body.classList.toggle('mobile-page-transactions',id==='transactions');document.body.classList.toggle('mobile-page-more',id==='more');document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));document.getElementById('crumb').textContent=pageName(id);renderAll();renderAccountMenu();updateMobileFab();window.scrollTo({top:0,behavior:'smooth'})}
 decorateStaticIcons();
 updateDashboardDateLabels();
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-const mobilePages=[['home','Nossa Casa'],['settlements','Acertos com João e Laura'],['goals','Metas'],['reports','Relatórios']];const mobileMoreGrid=document.getElementById('mobileMoreGrid');mobileMoreGrid.innerHTML=mobilePages.map(([id,label])=>`<button type="button" data-page="${id}">${pageIcon(id,'lg')}<b>${label}</b></button>`).join('');
+const mobilePages=[['cards','Cartões'],['recurring','Recorrências'],['planning','Planejamento'],['assets','Patrimônio'],['business','Imobiliário'],['law','Advocacia'],['home','Nossa Casa'],['settlements','Acertos com João e Laura'],['goals','Metas'],['reports','Relatórios'],['assistant','NEXO AI'],['settings','Configurações']];const mobileMoreGrid=document.getElementById('mobileMoreGrid');mobileMoreGrid.innerHTML=mobilePages.map(([id,label])=>`<button type="button" data-page="${id}">${pageIcon(id,'lg')}<b>${label}</b></button>`).join('');
 // Os botões de Mais são criados dinamicamente; conecte-os após a criação para que a navegação funcione no celular.
 mobileMoreGrid.querySelectorAll('button[data-page]').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.page)));
 updateMobileFab();window.addEventListener('resize',updateMobileFab,{passive:true});
