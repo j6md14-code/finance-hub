@@ -54,19 +54,24 @@
     return window.__nexoHtml2CanvasPromise;
   }
   function makeSingleExportPage(answer){
+    const sourceWidth=Math.max(280,Math.ceil(answer.getBoundingClientRect().width||answer.scrollWidth||600));
     const page=document.createElement("div");
     page.className="nexo-export-single-page";
-    page.style.cssText="position:absolute;left:-12000px;top:0;z-index:-1;box-sizing:border-box;width:1080px;height:1350px;min-height:1350px;max-height:1350px;overflow:hidden;background:#f5f6fb;padding:28px;color:#20243a;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+    page.style.cssText="position:fixed;left:-10000px;top:0;z-index:-1;box-sizing:border-box;width:1080px;height:1350px;min-height:1350px;max-height:1350px;overflow:hidden;background:#f5f6fb;padding:28px;color:#20243a;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
     const content=document.createElement("div");
     content.className="nexo-export-single-content";
-    content.style.cssText="width:1024px;transform-origin:top left;display:block";
+    content.style.cssText="width:"+sourceWidth+"px;max-width:none;transform-origin:top left;display:block;box-sizing:border-box";
     const clone=answer.cloneNode(true);
     clone.querySelectorAll(".nexo-answer-download,.nexo-ai-panel-more").forEach(node=>node.remove());
+    clone.style.width=sourceWidth+"px";
+    clone.style.maxWidth="none";
+    clone.style.margin="0";
     content.append(clone);page.append(content);document.body.append(page);
-    const naturalHeight=content.scrollHeight,naturalWidth=content.scrollWidth;
-    const fit=Math.min(1,1024/Math.max(1,naturalWidth),1294/Math.max(1,naturalHeight));
-    content.style.transform="scale("+fit+")";
-    return {page,fit,naturalHeight};
+    const naturalWidth=Math.max(sourceWidth,clone.scrollWidth,content.scrollWidth);
+    const naturalHeight=Math.max(clone.scrollHeight,clone.getBoundingClientRect().height,content.scrollHeight);
+    const scale=Math.min(1024/Math.max(1,naturalWidth),1294/Math.max(1,naturalHeight));
+    content.style.transform="scale("+scale+")";
+    return {page,scale,naturalHeight,naturalWidth};
   }
   async function downloadAnswerImage(button,answer){
     const original=button.textContent;
