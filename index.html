@@ -1328,7 +1328,18 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
 </style>
 
 <style id="recurring-month-payment-css">
-.recurring-paid-action{min-width:112px;padding:7px 10px!important;font-size:11px!important}
+.recurring-paid-action{
+ appearance:none!important;-webkit-appearance:none!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:112px!important;min-height:36px!important;padding:0 13px!important;
+ border:1px solid #d9d2ff!important;border-radius:10px!important;
+ background:#f2efff!important;color:#5635c9!important;
+ box-shadow:none!important;font-family:inherit!important;font-size:11px!important;
+ font-weight:700!important;line-height:1.2!important;white-space:nowrap!important;cursor:pointer!important;
+}
+.recurring-paid-action.is-paid{border-color:#bfe8d5!important;background:#eaf8f0!important;color:#18794e!important}
+#txRecurringTable .recurring-paid-action,#recTable .recurring-paid-action,#homeRecurringTable .recurring-paid-action{margin:0!important}
+
 #txRecurringTable tr,#recTable tr,#homeRecurringTable tr{vertical-align:middle}
 @media(max-width:700px){body.mobile-f #homeRecurringTable tr{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.mobile-f #homeRecurringTable td:last-child{grid-column:1/-1!important;align-items:flex-start!important}body.mobile-f #homeRecurringTable .recurring-paid-action{width:auto!important;min-height:36px!important}}
 </style></head>
