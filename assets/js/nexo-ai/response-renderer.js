@@ -15,10 +15,10 @@
     }
   }
   function appendRichText(target,value){
-    const tokens=String(value||"").split(/(\\*\\*[^*]+\\*\\*|\\n)/g);
+    const tokens=String(value||"").split(/(\*\*[^*]+\*\*|\n)/g);
     tokens.forEach(token=>{
       if(!token)return;
-      if(token==="\\n"){target.append(document.createElement("br"));return;}
+      if(token==="\n"){target.append(document.createElement("br"));return;}
       if(token.startsWith("**")&&token.endsWith("**")){const strong=document.createElement("strong");strong.textContent=token.slice(2,-2);target.append(strong);return;}
       target.append(document.createTextNode(token));
     });
@@ -33,6 +33,7 @@
     if(role==="assistant"){
       const label=document.createElement("b");label.textContent="NEXO AI";bubble.append(label);
       const content=document.createElement("div");content.className="nexo-answer-content nexo-ai-visual-content";
+      if(Array.isArray(payload.components)&&payload.components.length)bubble.classList.add("has-visual-components");
       renderPayload(content,payload,false);bubble.append(content);
       const expand=document.createElement("button");expand.type="button";expand.className="nexo-answer-expand";expand.textContent="Visualizar resposta completa";
       bubble.__nexoPayload=payload;expand.addEventListener("click",()=>openAnswerOverview(bubble));bubble.append(expand);
