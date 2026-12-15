@@ -27,16 +27,13 @@ Deno.serve(async(req)=>{
     const {data:rows,error:stateError}=await userClient.from("finance_hub_state").select("scope,payload").in("scope",scopes);
     if(stateError)return json({error:"Não foi possível consultar os dados financeiros."},500);
     const context=buildFinancialContext((rows||[]).map((r:any)=>r.payload||{}),scope);
+    let history:any[]=[];
     if(conversationId){
       const {data:conversation,error}=await userClient.from("nexo_ai_conversations").select("id,scope").eq("id",conversationId).maybeSingle();
       if(error||!conversation||conversation.scope!==scope)return json({error:"Conversa não encontrada para este perfil."},404);
-    }else{
-      const {data:conversation,error}=await userClient.from("nexo_ai_conversations").insert({user_id:userData.user.id,scope,title:question.slice(0,72)}).select("id").single();
-      if(error||!conversation)return json({error:"Não foi possível iniciar o histórico da conversa."},500);
-      conversationId=conversation.id;
+      const {data:historyRows}=await userClient.from("nexo_ai_messages").select("role,content").eq("conversation_id",conversationId).order("created_at",{ascending:false}).limit(10);
+      history=(historyRows||[]).reverse().map((m:any)=>({role:m.role,content:m.content}));
     }
-    const {data:historyRows}=await userClient.from("nexo_ai_messages").select("role,content").eq("conversation_id",conversationId).order("created_at",{ascending:false}).limit(10);
-    const history=(historyRows||[]).reverse().map((m:any)=>({role:m.role,content:m.content}));
     const ai=await createNexoResponse(apiKey,question,context.facts,context.candidates,history);
     const components=buildComponents(ai.componentTypes,context);
     for(const component of components){if(component.type==="diagnosis"&&ai.diagnosis)component.text=ai.diagnosis;if(component.type==="recommendation"&&ai.recommendation)component.text=ai.recommendation;}
