@@ -56,7 +56,7 @@
   function createExportPage(){
     const page=document.createElement("div");
     page.className="nexo-export-page";
-    page.style.cssText="box-sizing:border-box;width:800px;height:1000px;min-height:1000px;max-height:1000px;overflow:hidden;background:#fff;padding:26px;color:#20243a;display:flex;flex-direction:column;";
+    page.style.cssText="position:absolute;left:-100000px;top:0;z-index:-1;box-sizing:border-box;width:800px;height:1000px;min-height:1000px;max-height:1000px;overflow:hidden;background:#fff;padding:26px;color:#20243a;display:flex;flex-direction:column;";
     return page;
   }
   function makeExportPages(answer){
@@ -82,7 +82,7 @@
         current.append(built.clone);
         document.body.append(current);
         if(!rows.length){
-          pages.push(current);current.remove();return;
+          pages.push(current);return;
         }
         let count=0;
         rows.forEach(row=>{
@@ -114,7 +114,7 @@
         page.append(content);document.body.append(page);content.append(node.cloneNode(true));
       }
     });
-    pages.push(page);page.remove();return pages;
+    pages.push(page);return pages;
   }
   async function downloadAnswerImage(button,answer){
     const original=button.textContent;
