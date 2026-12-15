@@ -72,10 +72,10 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
         const amountCents=i===count-1?totalCents-baseCents*(count-1):baseCents;
         const paidHere=Math.min(amountCents,paidLeft);paidLeft-=paidHere;
         const due=new Date(Date.UTC(firstDate.getUTCFullYear(),firstDate.getUTCMonth()+i,firstDate.getUTCDate()));
-        const monthKey=monthKeyFn(due);
+        const dueMonthKey=monthKey(due);
         const manuallyPaid=!!(item.paidInstallments&&item.paidInstallments[i]);
         const remaining=manuallyPaid?0:Math.max(0,amountCents-paidHere)/100;
-        if(monthKey!==current||remaining<=0)continue;
+        if(dueMonthKey!==current||remaining<=0)continue;
         monthlyExpenseItems.push({
           date:due.getUTCFullYear()+"-"+pad(due.getUTCMonth()+1)+"-"+pad(due.getUTCDate()),
           description:"Acerto com "+(scope==="joao"?"Laura":"João")+": "+String(item.desc||"Compra")+" ("+(i+1)+"/"+count+")",
