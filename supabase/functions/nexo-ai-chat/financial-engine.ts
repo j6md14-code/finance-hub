@@ -127,35 +127,104 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
   const list=(v:any)=>Array.isArray(v)?v:[];
   const money=(v:number)=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const out:any[]=[];
+  const paidStatus=(value:any)=>["paga","pago","quitada","quitado","paid","liquidada","liquidado","recebida","recebido"].includes(String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase());
+  const toRow=(x:any)=>({
+    title:String(x.description||x.desc||x.name||x.label||"Registro financeiro"),
+    subtitle:[x.category,x.bank,x.accountType,x.paymentMethod].filter(Boolean).join(" · "),
+    value:Number(x.value??x.balance??x.used??x.remaining)||0,
+    date:String(x.date||x.dueDate||x.due||""),
+    status:String(x.status||"Não informado"),
+    note:String(x.note||"")
+  });
   if(list(types).includes("dashboard_overview")&&listKind){
-    const paidStatus=(value:any)=>["paga","pago","quitada","quitado","paid","liquidada","liquidado"].includes(String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase());
     const expenseRows=list(facts.expenseItems),incomeRows=list(facts.incomeItems);
-    let report:any={variant:listKind,icon:"✦",title:"Visão financeira",subtitle:"Resumo do período selecionado.",metrics:[],categories:[],rows:[],emptyMessage:"Não há registros disponíveis para este perfil."};
-    const toRow=(x:any)=>({title:String(x.description||x.desc||x.name||x.label||"Registro financeiro"),subtitle:[x.category,x.bank,x.accountType,x.paymentMethod].filter(Boolean).join(" · "),value:Number(x.value??x.balance??x.used??x.remaining)||0,date:String(x.date||x.dueDate||x.due||""),status:String(x.status||"Não informado"),note:String(x.note||"")});
-    if(listKind==="expenses"||listKind==="income"){
-      const source=listKind==="expenses"?expenseRows:incomeRows,total=listKind==="expenses"?Number(facts.monthlyExpenseTotal)||0:Number(metrics.income)||0;
-      const paid=source.filter((x:any)=>paidStatus(x.status)).reduce((sum:number,x:any)=>sum+(Number(x.value)||0),0),pending=source.filter((x:any)=>!paidStatus(x.status)).reduce((sum:number,x:any)=>sum+(Number(x.value)||0),0);
-      const grouped=new Map<string,number>();source.forEach((x:any)=>{const key=String(x.category||"Sem categoria");grouped.set(key,(grouped.get(key)||0)+(Number(x.value)||0))});
-      const categories=[...grouped.entries()].map(([label,value])=>({label,value,percent:total>0?value/total*100:0})).sort((a,b)=>b.value-a.value);
-      report={...report,icon:listKind==="expenses"?"◉":"✦",title:listKind==="expenses"?"Despesas do mês":"Receitas do mês",subtitle:listKind==="expenses"?"Todas as despesas, por categoria e situação de pagamento.":"Tudo o que entrou no período e suas fontes de renda.",metrics:listKind==="expenses"?[{label:"Total de despesas",value:total,format:"currency"},{label:"Já pagas",value:paid,format:"currency"},{label:"Pendentes",value:pending,format:"currency",tone:"danger"}]:[{label:"Total recebido",value:total,format:"currency"},{label:"Lançamentos",value:source.length,format:"number"},{label:"Média por entrada",value:source.length?total/source.length:0,format:"currency"}],categories,rows:source.map(toRow),emptyMessage:listKind==="expenses"?"Nenhuma despesa registrada no mês.":"Nenhuma receita registrada no mês."};
-    }else if(listKind==="pending"){
-      const rows=expenseRows.filter((x:any)=>!paidStatus(x.status)),overdue=rows.filter((x:any)=>String(x.date||"").slice(0,10)&&String(x.date).slice(0,10)<String(facts.today||"")),late=overdue.reduce((sum:number,x:any)=>sum+(Number(x.value)||0),0),total=rows.reduce((sum:number,x:any)=>sum+(Number(x.value)||0),0);
-      report={...report,icon:"▦",title:"Contas pendentes",subtitle:"Contas em aberto, vencidas e próximos vencimentos.",metrics:[{label:"Total pendente",value:total,format:"currency"},{label:"Vencidas",value:late,format:"currency",tone:"danger"},{label:"A vencer",value:total-late,format:"currency"}],rows:rows.map(toRow),emptyMessage:"Não há contas pendentes identificadas no período."};
-    }else if(listKind==="accounts"){
-      const accounts=list(raw.accounts),total=accounts.reduce((sum:number,x:any)=>sum+(Number(x.balance)||0),0);
-      report={...report,icon:"▤",title:"Minhas contas",subtitle:"Saldos atuais e movimentação por conta bancária.",metrics:[{label:"Saldo total",value:total,format:"currency"},{label:"Contas ativas",value:accounts.length,format:"number"},{label:"Saldo médio",value:accounts.length?total/accounts.length:0,format:"currency"}],rows:accounts.map((x:any)=>({title:String(x.name||"Conta bancária"),subtitle:[x.bank,x.accountType].filter(Boolean).join(" · "),value:Number(x.balance)||0,status:"Ativa"})),emptyMessage:"Nenhuma conta bancária cadastrada neste perfil."};
-    }else if(listKind==="cards"){
-      const cards=list(raw.cards),used=cards.reduce((sum:number,x:any)=>sum+(Number(x.used)||0),0),limit=cards.reduce((sum:number,x:any)=>sum+(Number(x.limit)||0),0);
-      report={...report,icon:"▱",title:"Cartões",subtitle:"Faturas, limites, uso e vencimentos.",metrics:[{label:"Total utilizado",value:used,format:"currency"},{label:"Limite total",value:limit,format:"currency"},{label:"Limite disponível",value:limit-used,format:"currency"}],rows:cards.map((x:any)=>({title:String(x.name||"Cartão"),subtitle:"Fecha dia "+String(x.close||"—")+" · Vence dia "+String(x.due||"—"),value:Number(x.used)||0,note:"Limite: "+money(Number(x.limit)||0)+" · Disponível: "+money((Number(x.limit)||0)-(Number(x.used)||0)),status:"Em uso"})),emptyMessage:"Nenhum cartão cadastrado neste perfil."};
-    }else if(listKind==="recurring"||listKind==="settlements"){
-      const recurring=list(raw.recurring),settlements=list(raw.settlements),recurringRows=recurring.map((x:any)=>({title:String(x.desc||x.name||"Conta recorrente"),subtitle:"Recorrência · vencimento dia "+String(x.due||"—"),value:Number(x.value)||0,status:x.paidMonths&&x.paidMonths[facts.period]?"Paga":"Pendente"})),settlementRows=settlements.map((x:any)=>({title:String(x.desc||"Acerto financeiro"),subtitle:"Acerto · "+String(x.installments||1)+" parcela(s)",value:Math.max(0,(Number(x.value)||0)-(Number(x.paid)||0)),date:String(x.firstDue||x.date||""),status:"Em andamento"})),rows=[...recurringRows,...settlementRows];
-      report={...report,icon:"↻",title:"Recorrências e acertos",subtitle:"Contas recorrentes, parcelamentos e acertos entre João e Laura.",metrics:[{label:"Recorrências",value:recurring.reduce((sum:number,x:any)=>sum+(Number(x.value)||0),0),format:"currency"},{label:"Parcelamentos",value:settlements.reduce((sum:number,x:any)=>sum+Math.max(0,(Number(x.value)||0)-(Number(x.paid)||0)),0),format:"currency"},{label:"Acertos João e Laura",value:settlements.reduce((sum:number,x:any)=>sum+(Number(x.value)||0),0),format:"currency"}],rows,emptyMessage:"Nenhuma recorrência ou acerto cadastrado neste perfil."};
-    }
-    out.push({type:"dashboard_overview",...report});
+    const groupCategories=(rows:any[])=>{
+      const grouped=new Map<string,number>();
+      rows.forEach(x=>{const key=String(x.category||"Sem categoria");grouped.set(key,(grouped.get(key)||0)+(Number(x.value)||0))});
+      return [...grouped.entries()].map(([label,value])=>({label,value,percent:rows.reduce((s,x)=>s+(Number(x.value)||0),0)>0?value/rows.reduce((s,x)=>s+(Number(x.value)||0),0)*100:0})).sort((a,b)=>b.value-a.value);
+    };
+    const accounts=list(raw.accounts),cards=list(raw.cards),recurring=list(raw.recurring),settlements=list(raw.settlements);
+    const totalExpenses=Number(facts.monthlyExpenseTotal)||0;
+    const paidExpenses=expenseRows.filter((x:any)=>paidStatus(x.status)).reduce((s:number,x:any)=>s+(Number(x.value)||0),0);
+    const pendingRows=expenseRows.filter((x:any)=>!paidStatus(x.status));
+    const overdueRows=pendingRows.filter((x:any)=>x.date&&String(x.date).slice(0,10)<String(facts.today||""));
+    const pendingTotal=pendingRows.reduce((s:number,x:any)=>s+(Number(x.value)||0),0);
+    const accountTotal=accounts.reduce((s:number,x:any)=>s+(Number(x.balance)||0),0);
+    const cardUsed=cards.reduce((s:number,x:any)=>s+(Number(x.used)||0),0);
+    const cardLimit=cards.reduce((s:number,x:any)=>s+(Number(x.limit)||0),0);
+    const recurringTotal=recurring.reduce((s:number,x:any)=>s+(Number(x.value)||0),0);
+    const settlementTotal=settlements.reduce((s:number,x:any)=>s+(Number(x.value)||0),0);
+    const settlementPaid=settlements.reduce((s:number,x:any)=>s+(Number(x.paid)||0),0);
+    const settlementRemaining=Math.max(0,settlementTotal-settlementPaid);
+    const dueDate=(day:any)=>facts.period+"-"+String(Math.max(1,Math.min(31,Math.floor(Number(day)||1)))).padStart(2,"0");
+    const panels:any[]=[
+      {
+        id:"income",icon:"✦",title:"Receitas do mês",subtitle:"Tudo o que você recebeu e as fontes de renda.",
+        metrics:[
+          {label:"Total recebido",value:Number(metrics.income)||0,format:"currency"},
+          {label:"Lançamentos",value:incomeRows.length,format:"number"},
+          {label:"Média por entrada",value:incomeRows.length?(Number(metrics.income)||0)/incomeRows.length:0,format:"currency"}
+        ],
+        categories:groupCategories(incomeRows),rows:incomeRows.map(toRow),emptyMessage:"Nenhuma receita registrada neste mês."
+      },
+      {
+        id:"expenses",icon:"◉",title:"Despesas do mês",subtitle:"Todas as despesas, por categoria e situação de pagamento.",
+        metrics:[
+          {label:"Total de despesas",value:totalExpenses,format:"currency"},
+          {label:"Já pagas",value:paidExpenses,format:"currency"},
+          {label:"Pendentes",value:pendingTotal,format:"currency",tone:"danger"}
+        ],
+        categories:groupCategories(expenseRows),rows:expenseRows.map(toRow),emptyMessage:"Nenhuma despesa registrada neste mês."
+      },
+      {
+        id:"pending",icon:"▦",title:"Contas pendentes",subtitle:"Contas em aberto, vencidas e próximos vencimentos.",
+        metrics:[
+          {label:"Total pendente",value:pendingTotal,format:"currency"},
+          {label:"Vencidas",value:overdueRows.reduce((s:number,x:any)=>s+(Number(x.value)||0),0),format:"currency",tone:"danger"},
+          {label:"A vencer",value:Math.max(0,pendingTotal-overdueRows.reduce((s:number,x:any)=>s+(Number(x.value)||0),0)),format:"currency"}
+        ],
+        categories:[],rows:pendingRows.map(toRow),emptyMessage:"Não há contas pendentes identificadas neste mês."
+      },
+      {
+        id:"accounts",icon:"▤",title:"Minhas contas",subtitle:"Saldos atuais e movimentação por conta bancária.",
+        metrics:[
+          {label:"Saldo total",value:accountTotal,format:"currency"},
+          {label:"Contas ativas",value:accounts.length,format:"number"},
+          {label:"Saldo médio",value:accounts.length?accountTotal/accounts.length:0,format:"currency"}
+        ],
+        categories:[],rows:accounts.map((x:any)=>({title:String(x.name||"Conta bancária"),subtitle:[x.bank,x.accountType].filter(Boolean).join(" · "),value:Number(x.balance)||0,status:"Ativa",note:String(x.owner||"")})),
+        emptyMessage:"Nenhuma conta bancária cadastrada neste perfil."
+      },
+      {
+        id:"cards",icon:"▱",title:"Cartões",subtitle:"Faturas, limites, uso e parcelas em andamento.",
+        metrics:[
+          {label:"Total utilizado",value:cardUsed,format:"currency"},
+          {label:"Limite total",value:cardLimit,format:"currency"},
+          {label:"Limite utilizado",value:cardLimit>0?cardUsed/cardLimit*100:0,format:"percent"}
+        ],
+        categories:[],rows:cards.map((x:any)=>({title:String(x.name||"Cartão"),subtitle:String(x.bank||"Instituição não informada"),value:Number(x.used)||0,status:"Em uso",date:x.due?dueDate(x.due):"",note:"Limite: "+money(Number(x.limit)||0)+" · Disponível: "+money((Number(x.limit)||0)-(Number(x.used)||0))+" · Fecha dia "+String(x.close||"—")})),
+        emptyMessage:"Nenhum cartão cadastrado neste perfil."
+      },
+      {
+        id:"recurring",icon:"↻",title:"Recorrências e acertos",subtitle:"Contas recorrentes, parcelamentos e acertos entre João e Laura.",
+        metrics:[
+          {label:"Recorrências",value:recurringTotal,format:"currency"},
+          {label:"Parcelamentos",value:settlementRemaining,format:"currency"},
+          {label:"Acertos João e Laura",value:settlementTotal,format:"currency"}
+        ],
+        categories:[],
+        rows:[
+          ...recurring.map((x:any)=>({title:String(x.desc||x.name||"Conta recorrente"),subtitle:"Recorrência · vencimento dia "+String(x.due||"—"),value:Number(x.value)||0,date:dueDate(x.due),status:x.paidMonths&&x.paidMonths[facts.period]?"Paga":"Pendente"})),
+          ...settlements.map((x:any)=>({title:String(x.desc||"Acerto financeiro"),subtitle:"Acerto · "+String(x.installments||1)+" parcela(s)",value:Math.max(0,(Number(x.value)||0)-(Number(x.paid)||0)),date:String(x.firstDue||x.date||""),status:"Em andamento",note:"Total: "+money(Number(x.value)||0)+" · Pago: "+money(Number(x.paid)||0)}))
+        ],
+        emptyMessage:"Nenhuma recorrência ou acerto cadastrado neste perfil."
+      }
+    ];
+    out.push({type:"dashboard_overview",title:"Visão financeira",variant:"six-panel",panels});
   }
   if(list(types).includes("transaction_list")&&(listKind==="expenses"||listKind==="income")){
-    const source=listKind==="expenses"?list(facts.expenseItems):list(facts.incomeItems);
-    if(source.length)out.push({type:"transaction_list",title:listKind==="expenses"?"Despesas registradas no mês":"Receitas registradas no mês",kind:listKind,total:listKind==="expenses"?Number(facts.monthlyExpenseTotal)||0:Number(metrics.income)||0,count:source.length,items:source,remainingCount:0});
+    const source=listKind==="expenses"?expenseRows:listKind==="income"?incomeRows:[];
+    if(source.length)out.push({type:"transaction_list",title:listKind==="expenses"?"Despesas registradas no mês":"Receitas registradas no mês",kind:listKind,total:listKind==="expenses"?totalExpenses:Number(metrics.income)||0,count:source.length,items:source,remainingCount:0});
   }
   for(const type of list(types)){
     if(type==="metric_grid"&&facts.hasFinancialHistory)out.push({type:"metric_grid",items:[
@@ -166,9 +235,9 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
     ]});
     if(type==="balance_metrics"){
       const items:any[]=[];
-      if(list(raw.accounts).length)items.push({label:"Saldo em contas",value:Number(metrics.accountBalance)||0});
+      if(accounts.length)items.push({label:"Saldo em contas",value:Number(metrics.accountBalance)||0});
       if(list(raw.assets).length)items.push({label:"Ativos cadastrados",value:Number(metrics.assetValue)||0});
-      if(list(raw.cards).length)items.push({label:"Utilizado em cartões",value:Number(metrics.cardUsed)||0,note:"De "+money(metrics.cardLimit)+" de limite"});
+      if(cards.length)items.push({label:"Utilizado em cartões",value:Number(metrics.cardUsed)||0,note:"De "+money(metrics.cardLimit)+" de limite"});
       if(Number(metrics.pendingTransactionCount)>0)items.push({label:"Lançamentos pendentes",value:Number(metrics.pendingTransactionValue)||0,note:metrics.pendingTransactionCount+" registro(s)"});
       if(items.length)out.push({type:"metric_grid",items:items.slice(0,4)});
     }
