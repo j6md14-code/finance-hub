@@ -3,7 +3,7 @@ const MODEL=Deno.env.get("NEXO_OPENAI_MODEL")||"gpt-4o-mini";
 const schema={type:"object",additionalProperties:false,properties:{
   text:{type:"string"},
   intent:{type:"string",enum:["overview","income","expenses","category_analysis","monthly_trend","goals","upcoming_bills","assets","projection","affordability","improvement","general"]},
-  componentTypes:{type:"array",items:{type:"string",enum:["metric_grid","category_chart","trend_chart","balance_metrics","progress","schedule","projection","diagnosis","recommendation"]}},
+  componentTypes:{type:"array",items:{type:"string",enum:["metric_grid","category_chart","trend_chart","balance_metrics","progress","schedule","projection","diagnosis","recommendation","settlement_report"]}},
   diagnosis:{type:"string"},recommendation:{type:"string"}
 },required:["text","intent","componentTypes","diagnosis","recommendation"]};
 export async function createNexoResponse(apiKey:string,question:string,facts:any,candidates:string[],history:any[]){
