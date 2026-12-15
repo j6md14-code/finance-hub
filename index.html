@@ -2598,7 +2598,7 @@ async function activateAuthenticatedSession(user){
   document.body.classList.add('authenticated');
   nexoCloudReady=false;
   await loadNexoCloud(profile);
-  renderAll();renderAccountMenu();updateMobileFab();
+  renderAll();renderAccountMenu();updateMobileFab();if(window.NexoAIHistory)window.NexoAIHistory.refresh();
 }
 async function handleLogin(event){
   event.preventDefault();
