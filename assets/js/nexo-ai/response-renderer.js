@@ -90,7 +90,7 @@
           built.table&&built.table.append(copy);
           if(current.scrollHeight>current.clientHeight&&built.table&&built.table.children.length>1){
             copy.remove();
-            pages.push(current);current.remove();
+            pages.push(current);
             current=createExportPage();built=makeCard(true);current.append(built.clone);document.body.append(current);
             built.table&&built.table.append(row.cloneNode(true));
           }
@@ -108,7 +108,7 @@
     nodes.forEach(node=>{
       const copy=node.cloneNode(true);content.append(copy);
       if(page.scrollHeight>page.clientHeight&&content.children.length>1){
-        copy.remove();pages.push(page);page.remove();
+        copy.remove();pages.push(page);
         page=createExportPage();content=document.createElement("div");
         content.style.cssText="display:flex;flex-direction:column;gap:18px;width:100%";
         page.append(content);document.body.append(page);content.append(node.cloneNode(true));
