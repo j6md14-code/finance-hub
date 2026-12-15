@@ -26,7 +26,7 @@ Deno.serve(async(req)=>{
     const scopes=scope==="home"?["home"]:[scope,"home"];
     const {data:rows,error:stateError}=await userClient.from("finance_hub_state").select("scope,payload").in("scope",scopes);
     if(stateError)return json({error:"Não foi possível consultar os dados financeiros."},500);
-    const context=buildFinancialContext((rows||[]).map((r:any)=>r.payload||{}),scope);
+    const context=buildFinancialContext((rows||[]),scope);
     let history:any[]=[];
     if(conversationId){
       const {data:conversation,error}=await userClient.from("nexo_ai_conversations").select("id,scope").eq("id",conversationId).maybeSingle();
