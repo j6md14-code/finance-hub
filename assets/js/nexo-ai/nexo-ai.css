@@ -13,3 +13,43 @@
 .nexo-chart-lightbox-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #2d405b;border-radius:11px;background:#15243a;font-size:12px}
 .nexo-chart-lightbox-row span{color:#aebdd2;overflow-wrap:anywhere}.nexo-chart-lightbox-row b{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.nexo-chart-lightbox{padding:8px;align-items:flex-end}.nexo-chart-lightbox-panel{max-height:90dvh;border-radius:19px 19px 10px 10px;padding:14px}.nexo-chart-lightbox-title{font-size:15px}.nexo-chart-lightbox-table{grid-template-columns:1fr}.nexo-chart-lightbox-visual{padding:5px}}
+
+/* NEXO AI — layout responsivo de respostas */
+.nexo-ai-answer-text{display:block;line-height:1.7;overflow-wrap:anywhere}
+.nexo-ai-answer-text strong{font-weight:800;color:#252d42}
+.nexo-chat-log{scroll-behavior:smooth;overscroll-behavior:contain;scrollbar-gutter:stable}
+.nexo-chat-message.assistant{width:min(100%,920px);max-width:100%;box-sizing:border-box}
+.nexo-chat-message.user{max-width:88%;width:fit-content}
+.nexo-ai-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nexo-ai-metric{min-width:0}
+.nexo-ai-metric strong{font-variant-numeric:tabular-nums}
+.nexo-ai-chart{width:100%;box-sizing:border-box}
+@media(max-width:700px){
+  .nexo-chat-card{padding:14px!important;border-radius:18px!important}
+  .nexo-chat-log{min-height:390px;max-height:min(62dvh,620px);padding:11px;margin:12px 0 10px;gap:12px;border-radius:15px}
+  .nexo-chat-message{font-size:14px;line-height:1.65;padding:12px;width:100%;max-width:100%;box-sizing:border-box}
+  .nexo-chat-message.user{width:fit-content;max-width:92%;align-self:flex-end}
+  .nexo-chat-message.assistant{align-self:stretch}
+  .nexo-chat-form{position:sticky;bottom:0;z-index:5;padding:8px 0 5px;background:linear-gradient(180deg,rgba(248,249,255,.92),#f8f9ff 35%);align-items:stretch}
+  .nexo-chat-form input{height:50px;min-height:50px;font-size:16px;padding:0 13px}
+  .nexo-chat-form button{height:50px;min-width:82px;font-size:13px}
+  .nexo-chat-disclaimer{font-size:10px;line-height:1.45;margin-top:5px}
+  .nexo-ai-answer-text{font-size:14px;line-height:1.75}
+  .nexo-ai-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .nexo-ai-metric{padding:11px;border-radius:12px;gap:5px}
+  .nexo-ai-metric strong{font-size:clamp(15px,4.5vw,19px);overflow-wrap:anywhere}
+  .nexo-ai-metric .nexo-ai-muted{font-size:11px;line-height:1.35}
+  .nexo-ai-chart{padding:10px;margin:8px 0}
+  .nexo-ai-chart-title{font-size:13px;line-height:1.4}
+  .nexo-ai-chart svg{max-height:none}
+  .nexo-ai-chart-open{min-height:42px;font-size:13px}
+  .nexo-ai-progress-list,.nexo-ai-schedule,.nexo-ai-note{padding:12px;margin:8px 0}
+  .nexo-ai-schedule-row{grid-template-columns:78px minmax(0,1fr);gap:7px}
+  .nexo-ai-schedule-row b{grid-column:2;font-size:13px}
+  .nexo-ai-note p{font-size:13px;line-height:1.65}
+}
+@media(max-width:380px){
+  .nexo-ai-metrics{grid-template-columns:1fr}
+  .nexo-chat-log{min-height:360px;max-height:60dvh}
+  .nexo-chat-form button{min-width:72px;padding:0 9px}
+}
