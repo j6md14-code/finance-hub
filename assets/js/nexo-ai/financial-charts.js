@@ -39,35 +39,6 @@
     const data=(c.data||[]).slice(0,12);
     if(!data.length){const p=document.createElement("p");p.className="nexo-ai-muted";p.textContent="Não há dados suficientes para este gráfico.";wrap.append(p);return wrap}
     const svg=buildSvg(c,data,false);wrap.append(svg);
-    const open=document.createElement("button");open.type="button";open.className="nexo-ai-chart-open";open.textContent="Ampliar gráfico e visualizar dados";open.setAttribute("aria-label","Abrir gráfico ampliado com dados detalhados");
-    open.addEventListener("click",()=>{
-      let modal=document.getElementById("nexoChartLightbox");
-      if(!modal){
-        modal=document.createElement("div");modal.id="nexoChartLightbox";modal.className="nexo-chart-lightbox";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-label","Gráfico financeiro ampliado");
-        const panel=document.createElement("div");panel.className="nexo-chart-lightbox-panel";
-        const head=document.createElement("div");head.className="nexo-chart-lightbox-head";
-        const heading=document.createElement("b");heading.className="nexo-chart-lightbox-title";
-        const close=document.createElement("button");close.type="button";close.className="nexo-chart-lightbox-close";close.textContent="Fechar";close.addEventListener("click",()=>{modal.classList.remove("open");document.body.classList.remove("nexo-chart-lightbox-open")});
-        head.append(heading,close);const visual=document.createElement("div");visual.className="nexo-chart-lightbox-visual";
-        const table=document.createElement("div");table.className="nexo-chart-lightbox-table";
-        panel.append(head,visual,table);modal.append(panel);
-        modal.addEventListener("click",ev=>{if(ev.target===modal){modal.classList.remove("open");document.body.classList.remove("nexo-chart-lightbox-open")}});
-        document.addEventListener("keydown",function esc(ev){if(ev.key==="Escape"&&modal.classList.contains("open")){modal.classList.remove("open");document.body.classList.remove("nexo-chart-lightbox-open")}});
-        document.body.append(modal);
-      }
-      modal.querySelector(".nexo-chart-lightbox-title").textContent=c.title||"Análise financeira";
-      const visual=modal.querySelector(".nexo-chart-lightbox-visual");visual.replaceChildren(buildSvg(c,data,true));
-      const table=modal.querySelector(".nexo-chart-lightbox-table");table.replaceChildren();
-      data.forEach(d=>{
-        const row=document.createElement("div");row.className="nexo-chart-lightbox-row";
-        const name=document.createElement("span");name.textContent=String(d.label||"Categoria não informada");
-        const value=document.createElement("b");value.textContent=("income" in d||"expense" in d)?("Receitas: "+window.NexoFormat.money(d.income||0)+" · Despesas: "+window.NexoFormat.money(d.expense||0)):window.NexoFormat.money(d.value||0);
-        row.append(name,value);table.append(row);
-      });
-      modal.classList.add("open");document.body.classList.add("nexo-chart-lightbox-open");
-      modal.querySelector(".nexo-chart-lightbox-close").focus();
-    });
-    wrap.append(open);
     if(c.chartType==="doughnut"){
       const legend=document.createElement("div");legend.className="nexo-ai-chart-legend";
       const colors=["#6d8df5","#36b69a","#e6a44b","#a58be8","#e47e8c","#69b7d3"];
