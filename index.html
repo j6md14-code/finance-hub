@@ -2590,7 +2590,7 @@ async function activateAuthenticatedSession(user){
   if(error)throw new Error('Não foi possível validar seu perfil: '+error.message);
   if(!member||!member.active)throw new Error('Este usuário não está autorizado no Nexo. Confira o cadastro em finance_hub_members.');
   if(!['admin','member'].includes(member.role))throw new Error('O perfil deste usuário está com uma função inválida.');
-  authenticatedUser=user;sessionRole=member.role;
+  authenticatedUser=user;window.NexoAIConversationId=null;sessionRole=member.role;
   profile=member.role==='admin'?'joao':'laura';
   document.getElementById('avatar').textContent=profile==='joao'?'J':'L';
   document.getElementById('accountAvatar').textContent=profile==='joao'?'J':'L';
@@ -2627,7 +2627,7 @@ async function initAuthentication(){
     const err=document.getElementById('authError');err.textContent=e.message;err.classList.add('show');
   }
   supabaseClient.auth.onAuthStateChange((event,session)=>{
-    if(event==='SIGNED_OUT'){authenticatedUser=null;sessionRole=null;document.body.classList.remove('authenticated');updateMobileFab()}
+    if(event==='SIGNED_OUT'){authenticatedUser=null;window.NexoAIConversationId=null;sessionRole=null;document.body.classList.remove('authenticated');updateMobileFab()}
   });
 }
 initAuthentication();
