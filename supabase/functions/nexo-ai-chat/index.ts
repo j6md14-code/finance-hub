@@ -27,6 +27,11 @@ Deno.serve(async(req)=>{
     const {data:rows,error:stateError}=await userClient.from("finance_hub_state").select("scope,payload").in("scope",scopes);
     if(stateError)return json({error:"Não foi possível consultar os dados financeiros."},500);
     const context=buildFinancialContext((rows||[]),scope);
+    const normalizedQuestion=question.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const listKind=/\b(despesa|despesas|gastei|gastos|saidas|saida|paguei|pagamentos|compras)\b/.test(normalizedQuestion)?"expenses":/\b(receita|receitas|recebi|recebimentos|entradas|ganhos|renda)\b/.test(normalizedQuestion)?"income":"";
+    const availableComponents=topic==="settlements"?context.candidates.filter((x:string)=>x==="settlement_report"):[...context.candidates];
+    if(listKind==="expenses"&&context.facts.expenseCount>0)availableComponents.push("transaction_list");
+    if(listKind==="income"&&context.facts.incomeCount>0)availableComponents.push("transaction_list");
     let history:any[]=[];
     if(conversationId){
       const {data:conversation,error}=await userClient.from("nexo_ai_conversations").select("id,scope").eq("id",conversationId).maybeSingle();
@@ -34,9 +39,8 @@ Deno.serve(async(req)=>{
       const {data:historyRows}=await userClient.from("nexo_ai_messages").select("role,content").eq("conversation_id",conversationId).order("created_at",{ascending:false}).limit(10);
       history=(historyRows||[]).reverse().map((m:any)=>({role:m.role,content:m.content}));
     }
-    const availableComponents=topic==="settlements"?context.candidates.filter((x:string)=>x==="settlement_report"):context.candidates;
     const ai=await createNexoResponse(apiKey,question,context.facts,availableComponents,history);
-    const components=buildComponents(ai.componentTypes,context);
+    const components=buildComponents(ai.componentTypes,context,listKind);
     for(const component of components){if(component.type==="diagnosis"&&ai.diagnosis)component.text=ai.diagnosis;if(component.type==="recommendation"&&ai.recommendation)component.text=ai.recommendation;}
     const response={schemaVersion:"1.0",intent:ai.intent,text:ai.text,components};
     if(!conversationId){
