@@ -90,7 +90,6 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   monthlyExpenseItems.sort((a,b)=>a.date.localeCompare(b.date)||a.description.localeCompare(b.description,"pt-BR"));
   const expenseItems=monthlyExpenseItems;
   const monthlyExpenseTotal=moneyRound(expenseItems.reduce((sum,item)=>sum+n(item.value),0));
-  const incomeItems=transactionDetails(incomes);
   const pendingRecurring=recurring.filter(r=>!(r.paidMonths&&r.paidMonths[current]));
   const pendingValue=moneyRound(pendingRecurring.reduce((a,r)=>a+n(r.value),0));
   const lastSix=Array.from({length:6},(_,i)=>{const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-(5-i),1));const key=monthKey(d);const rows=tx.filter(t=>String(t.date||"").slice(0,7)===key);return {label:d.toLocaleDateString("pt-BR",{month:"short",timeZone:"UTC"}),income:moneyRound(rows.filter(t=>t.type==="Receita").reduce((a,t)=>a+n(t.value),0)),expense:moneyRound(rows.filter(t=>t.type==="Despesa").reduce((a,t)=>a+n(t.value),0))}});
