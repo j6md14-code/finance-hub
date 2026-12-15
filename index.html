@@ -1967,8 +1967,9 @@ function syncProfessionalTabs(){
    btn.setAttribute('aria-selected',id===currentPage?'true':'false');
   });
  });
- const forbidden=profile==='joao'?'law':'business';
- const page=document.getElementById(forbidden);if(page)page.style.display='none';
+ const visible=profile==='joao'?'business':'law';
+ ['business','law'].forEach(id=>{const page=document.getElementById(id);if(page)page.style.display=id===visible?'':'none';});
+ const forbidden=visible==='business'?'law':'business';
  if(currentPage===forbidden)navigate('transactions');
 }
 function setupConsolidatedSections(){
@@ -2024,11 +2025,12 @@ function navigate(id){
  if(!allowedPages.includes(id))return false;
  currentPage=id;
  if(id==='planning'||id==='assistant')setConsolidatedSubpage(id,requested);
- document.body.classList.toggle('mobile-page-transactions',id==='transactions');
+ document.body.classList.toggle('mobile-page-transactions',id==='transactions'||id==='business'||id==='law');
  document.body.classList.toggle('mobile-page-more',id==='more');
  document.querySelectorAll('.section').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-hidden','true')});
  section.classList.add('active');section.setAttribute('aria-hidden','false');
- const navPage=(id==='business'||id==='law')?'transactions':id;document.querySelectorAll('[data-page]').forEach(el=>{el.classList.toggle('active',el.dataset.page===navPage);if(el.dataset.page===navPage)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ const navPage=(id==='business'||id==='law')?'transactions':id;document.querySelectorAll('[data-page]').forEach(el=>{el.classList.toggle('active',el.dataset.page===navPage);if(el.dataset.page===navPage)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current','page')});
+ document.querySelectorAll('.nexo-professional-tabs [data-professional-target]').forEach(btn=>{const active=btn.dataset.professionalTarget===id;btn.classList.toggle('active',active);btn.setAttribute('aria-selected',active?'true':'false')});
  const crumb=document.getElementById('crumb');if(crumb)crumb.textContent=pageName(id);
  try{renderAll()}catch(error){console.error('NEXO renderAll:',error)}
  try{renderAccountMenu()}catch(error){console.error('NEXO account menu:',error)}
