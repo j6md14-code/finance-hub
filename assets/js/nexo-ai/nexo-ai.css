@@ -338,3 +338,5 @@ body.nexo-chart-lightbox-open{overflow:hidden}
  .nexo-answer-overview-copy .nexo-ai-panel-category-area{grid-template-columns:1fr!important}
  .nexo-answer-expand{min-height:42px!important;font-size:13px!important}
 }
+
+.nexo-chat-message.assistant:not(.has-visual-components) .nexo-ai-answer-text{display:block!important}
