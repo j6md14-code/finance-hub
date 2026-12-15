@@ -18,7 +18,6 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   for(const t of expenses){const k=String(t.category||"Sem categoria");categoryMap.set(k,(categoryMap.get(k)||0)+n(t.value))}
   const categories=[...categoryMap.entries()].map(([label,value])=>({label,value:moneyRound(value)})).sort((a,b)=>b.value-a.value);
   const transactionDetails=(items:Row[])=>items.map(t=>({date:String(t.date||""),description:String(t.desc||t.description||"Lançamento sem descrição"),category:String(t.category||"Sem categoria"),value:moneyRound(n(t.value)),status:String(t.status||"Não informado"),paymentMethod:String(t.paymentMethod||t.method||t.accountName||"")})).sort((a,b)=>b.date.localeCompare(a.date));
-  const expenseItems=transactionDetails(expenses);
   const incomeItems=transactionDetails(incomes);
   const accounts=profileRows(merged.accounts);
   const accountBalance=moneyRound(accounts.reduce((a,x)=>a+n(x.balance),0));
@@ -34,6 +33,64 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   const budgets=profileRows(merged.budgets);
   const budgetItems=budgets.map(b=>{const target=n(b.amount),used=moneyRound(expenses.filter(t=>String(t.category||"").toLowerCase()===String(b.category||"").toLowerCase()).reduce((a,t)=>a+n(t.value),0));return {label:"Orçamento · "+String(b.category||"Categoria"),percent:target>0?moneyRound(used/target*100):0,detail:used.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+" de "+target.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}});
   const recurring=profileRows(merged.recurring);
+  // Reproduz a mesma composição de getMonthlyBillsForImage(): despesas lançadas,
+  // contas recorrentes do mês e parcelas de acertos ainda devidas no mês.
+  const [currentYear,currentMonth]=current.split("-").map(Number);
+  const daysInCurrentMonth=new Date(Date.UTC(currentYear,currentMonth,0)).getUTCDate();
+  const pad=(v:number)=>String(v).padStart(2,"0");
+  const monthlyExpenseItems:any[]=[];
+  for(const t of profileRows(merged.transactions).filter(t=>t.type==="Despesa"&&String(t.date||"").slice(0,7)===current)){
+    monthlyExpenseItems.push({
+      date:String(t.date||"").slice(0,10),
+      description:String(t.desc||t.description||t.category||"Despesa"),
+      category:String(t.category||"Sem categoria"),
+      value:moneyRound(n(t.value)),
+      status:String(t.status||"Pendente"),
+      paymentMethod:String(t.payment||t.paymentMethod||t.method||"")
+    });
+  }
+  for(const r of recurring){
+    const day=Math.max(1,Math.min(daysInCurrentMonth,n(r.due)||1));
+    monthlyExpenseItems.push({
+      date:current+"-"+pad(day),
+      description:String(r.desc||r.name||"Conta recorrente"),
+      category:String(r.category||"Conta recorrente"),
+      value:moneyRound(n(r.value)),
+      status:String(r.status||"Pendente"),
+      paymentMethod:String(r.payment||r.paymentMethod||"")
+    });
+  }
+  if(scope!=="home"){
+    for(const item of merged.settlements){
+      const totalCents=Math.max(0,Math.round(n(item.value)*100));
+      const count=Math.max(1,Math.floor(n(item.installments)||1));
+      const baseCents=Math.floor(totalCents/count);
+      const firstDate=new Date(String(item.firstDue||item.date||now.toISOString().slice(0,10)).slice(0,10)+"T12:00:00Z");
+      if(!Number.isFinite(firstDate.getTime()))continue;
+      let paidLeft=Math.max(0,Math.round(n(item.paid)*100));
+      for(let i=0;i<count;i++){
+        const amountCents=i===count-1?totalCents-baseCents*(count-1):baseCents;
+        const paidHere=Math.min(amountCents,paidLeft);paidLeft-=paidHere;
+        const due=new Date(Date.UTC(firstDate.getUTCFullYear(),firstDate.getUTCMonth()+i,firstDate.getUTCDate()));
+        const monthKey=monthKeyFn(due);
+        const manuallyPaid=!!(item.paidInstallments&&item.paidInstallments[i]);
+        const remaining=manuallyPaid?0:Math.max(0,amountCents-paidHere)/100;
+        if(monthKey!==current||remaining<=0)continue;
+        monthlyExpenseItems.push({
+          date:due.getUTCFullYear()+"-"+pad(due.getUTCMonth()+1)+"-"+pad(due.getUTCDate()),
+          description:"Acerto com "+(scope==="joao"?"Laura":"João")+": "+String(item.desc||"Compra")+" ("+(i+1)+"/"+count+")",
+          category:"Acertos",
+          value:moneyRound(remaining),
+          status:"Pendente",
+          paymentMethod:String(item.card||"")
+        });
+      }
+    }
+  }
+  monthlyExpenseItems.sort((a,b)=>a.date.localeCompare(b.date)||a.description.localeCompare(b.description,"pt-BR"));
+  const expenseItems=monthlyExpenseItems;
+  const monthlyExpenseTotal=moneyRound(expenseItems.reduce((sum,item)=>sum+n(item.value),0));
+  const incomeItems=transactionDetails(incomes);
   const pendingRecurring=recurring.filter(r=>!(r.paidMonths&&r.paidMonths[current]));
   const pendingValue=moneyRound(pendingRecurring.reduce((a,r)=>a+n(r.value),0));
   const lastSix=Array.from({length:6},(_,i)=>{const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-(5-i),1));const key=monthKey(d);const rows=tx.filter(t=>String(t.date||"").slice(0,7)===key);return {label:d.toLocaleDateString("pt-BR",{month:"short",timeZone:"UTC"}),income:moneyRound(rows.filter(t=>t.type==="Receita").reduce((a,t)=>a+n(t.value),0)),expense:moneyRound(rows.filter(t=>t.type==="Despesa").reduce((a,t)=>a+n(t.value),0))}});
@@ -54,7 +111,7 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   const upcoming=[...recurringSchedule,...transactionSchedule,...installmentSchedule].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,10);
   const hasTx=tx.length>0;
   const settlementItems=merged.settlements.map(x=>{const total=moneyRound(n(x.value)),paid=moneyRound(n(x.paid)),remaining=moneyRound(Math.max(0,total-paid));return {label:String(x.desc||"Acerto"),total,paid,remaining,installments:Math.max(1,Math.floor(n(x.installments)||1)),date:String(x.firstDue||x.date||"")};}).filter(x=>x.total>0||x.label);
-  const facts={period:current,transactionCount:currentTx.length,hasFinancialHistory:hasTx,expenseCount:expenseItems.length,incomeCount:incomeItems.length,expenseItems,incomeItems,settlementItems,metrics:{income,expense,result,savingsPercent,accountBalance,assetValue,cardUsed,cardLimit,pendingRecurring:pendingValue,pendingRecurringCount:pendingRecurring.length,pendingTransactionValue,pendingTransactionCount:pendingTransactions.length},categories,lastSix,goals:goalItems,progressItems:[...goalItems,...budgetItems],upcoming,projection,dataLimitations:[!hasTx?"Não há lançamentos financeiros suficientes para uma análise de transações.":null,accounts.length===0?"Não há contas bancárias cadastradas neste escopo.":null,assets.length===0?"Não há ativos cadastrados; patrimônio líquido não pode ser calculado com segurança.":null,income===0?"Não há receitas registradas no mês; percentual de economia não foi calculado.":null,"Não existe uma estrutura consolidada de dívidas; cartões, lançamentos pendentes e parcelas são apresentados separadamente."].filter(Boolean)};
+  const facts={period:current,transactionCount:currentTx.length,hasFinancialHistory:hasTx,expenseCount:expenseItems.length,incomeCount:incomeItems.length,monthlyExpenseTotal,expenseItems,incomeItems,settlementItems,metrics:{income,expense,result,savingsPercent,accountBalance,assetValue,cardUsed,cardLimit,pendingRecurring:pendingValue,pendingRecurringCount:pendingRecurring.length,pendingTransactionValue,pendingTransactionCount:pendingTransactions.length},categories,lastSix,goals:goalItems,progressItems:[...goalItems,...budgetItems],upcoming,projection,dataLimitations:[!hasTx?"Não há lançamentos financeiros suficientes para uma análise de transações.":null,accounts.length===0?"Não há contas bancárias cadastradas neste escopo.":null,assets.length===0?"Não há ativos cadastrados; patrimônio líquido não pode ser calculado com segurança.":null,income===0?"Não há receitas registradas no mês; percentual de economia não foi calculado.":null,"Não existe uma estrutura consolidada de dívidas; cartões, lançamentos pendentes e parcelas são apresentados separadamente."].filter(Boolean)};
   const candidates:string[]=["diagnosis","recommendation"];
   if(hasTx)candidates.push("metric_grid");
   if(categories.length)candidates.push("category_chart");
@@ -73,7 +130,7 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
   const out:any[]=[];
   if(list(types).includes("transaction_list")&&(listKind==="expenses"||listKind==="income")){
     const source=listKind==="expenses"?list(facts.expenseItems):list(facts.incomeItems);
-    if(source.length)out.push({type:"transaction_list",title:listKind==="expenses"?"Despesas registradas no mês":"Receitas registradas no mês",kind:listKind,total:listKind==="expenses"?Number(metrics.expense)||0:Number(metrics.income)||0,count:source.length,items:source.slice(0,100),remainingCount:Math.max(0,source.length-100)});
+    if(source.length)out.push({type:"transaction_list",title:listKind==="expenses"?"Despesas registradas no mês":"Receitas registradas no mês",kind:listKind,total:listKind==="expenses"?Number(facts.monthlyExpenseTotal)||0:Number(metrics.income)||0,count:source.length,items:source,remainingCount:0});
   }
   for(const type of list(types)){
     if(type==="metric_grid"&&facts.hasFinancialHistory)out.push({type:"metric_grid",items:[
