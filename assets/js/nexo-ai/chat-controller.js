@@ -15,7 +15,7 @@
       if(error)throw error;
       if(!data||!data.response||!window.NexoResponseSchema.validate(data.response))throw new Error("A resposta recebida não passou pela validação.");
       pending.remove();window.NexoResponseRenderer.appendMessage(log,"assistant",data.response);
-      if(data.conversationId)window.NexoAIConversationId=data.conversationId;
+      if(data.conversationId)window.NexoAIConversationId=data.conversationId;if(window.NexoAIHistory)await window.NexoAIHistory.refresh();
     }catch(error){
       pending.remove();
       window.NexoResponseRenderer.appendMessage(log,"assistant",{text:"Não consegui concluir a análise agora. O chat anterior continua preservado. Detalhe: "+(error&&error.message?error.message:"falha de comunicação"),components:[]});
