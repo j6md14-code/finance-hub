@@ -53,102 +53,49 @@
     });
     return window.__nexoHtml2CanvasPromise;
   }
-  function createExportPage(){
+  function makeSingleExportPage(answer){
     const page=document.createElement("div");
-    page.className="nexo-export-page";
-    page.style.cssText="position:absolute;left:-100000px;top:0;z-index:-1;box-sizing:border-box;width:800px;height:1000px;min-height:1000px;max-height:1000px;overflow:hidden;background:#fff;padding:26px;color:#20243a;display:flex;flex-direction:column;";
-    return page;
-  }
-  function makeExportPages(answer){
-    const pages=[];
-    const cards=Array.from(answer.querySelectorAll(".nexo-ai-panel-card"));
-    if(cards.length){
-      cards.forEach(card=>{
-        const sourceRows=card.querySelector(".nexo-ai-panel-rows");
-        const rows=sourceRows?Array.from(sourceRows.children).filter(node=>node.classList.contains("nexo-ai-panel-row")):[];
-        const makeCard=(continued)=>{
-          const clone=card.cloneNode(true);
-          const table=clone.querySelector(".nexo-ai-panel-rows");
-          if(table)table.replaceChildren();
-          if(continued){
-            const head=clone.querySelector(".nexo-ai-panel-head");
-            Array.from(clone.children).forEach(child=>{if(child!==head&&child!==table)child.remove()});
-            if(head){const note=document.createElement("small");note.className="nexo-export-continuation";note.textContent="Continuação";head.append(note)}
-            if(table)clone.append(table);
-          }
-          return {clone,table};
-        };
-        let current=createExportPage(),built=makeCard(false);
-        current.append(built.clone);
-        document.body.append(current);
-        if(!rows.length){
-          pages.push(current);return;
-        }
-        let count=0;
-        rows.forEach(row=>{
-          const copy=row.cloneNode(true);
-          built.table&&built.table.append(copy);
-          if(current.scrollHeight>current.clientHeight&&built.table&&built.table.children.length>1){
-            copy.remove();
-            pages.push(current);
-            current=createExportPage();built=makeCard(true);current.append(built.clone);document.body.append(current);
-            built.table&&built.table.append(row.cloneNode(true));
-          }
-          count++;
-        });
-        if(built.table&&!built.table.children.length&&sourceRows)built.table.append(sourceRows.cloneNode(true));
-        pages.push(current);current.remove();
-      });
-      return pages;
-    }
-    const nodes=Array.from(answer.children);
-    let page=createExportPage(),content=document.createElement("div");
-    content.style.cssText="display:flex;flex-direction:column;gap:18px;width:100%";
-    page.append(content);document.body.append(page);
-    nodes.forEach(node=>{
-      const copy=node.cloneNode(true);content.append(copy);
-      if(page.scrollHeight>page.clientHeight&&content.children.length>1){
-        copy.remove();pages.push(page);
-        page=createExportPage();content=document.createElement("div");
-        content.style.cssText="display:flex;flex-direction:column;gap:18px;width:100%";
-        page.append(content);document.body.append(page);content.append(node.cloneNode(true));
-      }
-    });
-    pages.push(page);return pages;
+    page.className="nexo-export-single-page";
+    page.style.cssText="position:absolute;left:-12000px;top:0;z-index:-1;box-sizing:border-box;width:1080px;height:1350px;min-height:1350px;max-height:1350px;overflow:hidden;background:#f5f6fb;padding:28px;color:#20243a;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+    const content=document.createElement("div");
+    content.className="nexo-export-single-content";
+    content.style.cssText="width:1024px;transform-origin:top left;display:block";
+    const clone=answer.cloneNode(true);
+    clone.querySelectorAll(".nexo-answer-download,.nexo-ai-panel-more").forEach(node=>node.remove());
+    content.append(clone);page.append(content);document.body.append(page);
+    const naturalHeight=content.scrollHeight,naturalWidth=content.scrollWidth;
+    const fit=Math.min(1,1024/Math.max(1,naturalWidth),1294/Math.max(1,naturalHeight));
+    content.style.transform="scale("+fit+")";
+    return {page,fit,naturalHeight};
   }
   async function downloadAnswerImage(button,answer){
     const original=button.textContent;
-    button.disabled=true;button.textContent="Preparando fotos…";
-    let pages=[];
+    button.disabled=true;button.textContent="Preparando foto única…";
+    let exportPage=null;
     try{
       const html2canvas=await loadHtml2Canvas();
-      pages=makeExportPages(answer);
-      const files=[];
-      for(let i=0;i<pages.length;i++){
-        button.textContent="Gerando foto "+(i+1)+"/"+pages.length+"…";
-        const canvas=await html2canvas(pages[i],{backgroundColor:"#ffffff",scale:1.35,width:800,height:1000,windowWidth:800,useCORS:true,logging:false,scrollX:0,scrollY:0});
-        const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Falha ao gerar a imagem.")),"image/jpeg",0.94));
-        files.push(new File([blob],"nexo-resposta-"+String(i+1).padStart(2,"0")+"-de-"+String(pages.length).padStart(2,"0")+".jpg",{type:"image/jpeg"}));
-      }
-      if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
+      exportPage=makeSingleExportPage(answer);
+      button.textContent="Gerando imagem…";
+      const canvas=await html2canvas(exportPage.page,{backgroundColor:"#f5f6fb",scale:1.35,width:1080,height:1350,windowWidth:1080,useCORS:true,logging:false,scrollX:0,scrollY:0});
+      const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Falha ao gerar a imagem.")),"image/jpeg",0.94));
+      const file=new File([blob],"nexo-resposta-"+new Date().toISOString().slice(0,10)+".jpg",{type:"image/jpeg"});
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
         button.textContent="Abrindo opções para salvar…";
-        await navigator.share({files,title:"Resposta do NEXO AI"});
-        button.textContent=files.length>1?"Fotos prontas":"Foto pronta";
+        await navigator.share({files:[file],title:"Resposta do NEXO AI"});
+        button.textContent="Foto pronta";
       }else{
-        files.forEach(file=>{
-          const url=URL.createObjectURL(file),link=document.createElement("a");
-          link.href=url;link.download=file.name;document.body.append(link);link.click();link.remove();
-          setTimeout(()=>URL.revokeObjectURL(url),30000);
-        });
-        button.textContent=files.length>1?"Fotos baixadas":"Foto baixada";
+        const url=URL.createObjectURL(file),link=document.createElement("a");
+        link.href=url;link.download=file.name;document.body.append(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+        button.textContent="Foto baixada";
       }
       setTimeout(()=>{if(button.isConnected){button.textContent=original;button.disabled=false}},2500);
     }catch(error){
       if(error&&error.name==="AbortError"){button.textContent=original;button.disabled=false;return}
       button.textContent="Tentar novamente";button.disabled=false;
       console.error("NEXO AI image export:",error);
-      window.alert("Não foi possível gerar as fotos agora. Verifique sua conexão e tente novamente.");
-    }finally{pages.forEach(page=>page.remove())}
+      window.alert("Não foi possível gerar a foto agora. Verifique sua conexão e tente novamente.");
+    }finally{if(exportPage&&exportPage.page)exportPage.page.remove()}
   }
   function openAnswerOverview(source){
     const payload=source&&source.__nexoPayload||null;
