@@ -50,7 +50,8 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   });
   const upcoming=[...recurringSchedule,...transactionSchedule,...installmentSchedule].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,10);
   const hasTx=tx.length>0;
-  const settlementItems=merged.settlements.map(x=>{const total=moneyRound(n(x.value)),paid=moneyRound(n(x.paid)),remaining=moneyRound(Math.max(0,total-paid));return {label:String(x.desc||"Acerto"),total,paid,remaining,installments:Math.max(1,Math.floor(n(x.installments)||1)),date:String(x.firstDue||x.date||"")};}).filter(x=>x.total>0||x.label);\n  const facts={period:current,transactionCount:currentTx.length,hasFinancialHistory:hasTx,settlementItems,metrics:{income,expense,result,savingsPercent,accountBalance,assetValue,cardUsed,cardLimit,pendingRecurring:pendingValue,pendingRecurringCount:pendingRecurring.length,pendingTransactionValue,pendingTransactionCount:pendingTransactions.length},categories,lastSix,goals:goalItems,progressItems:[...goalItems,...budgetItems],upcoming,projection,dataLimitations:[!hasTx?"Não há lançamentos financeiros suficientes para uma análise de transações.":null,accounts.length===0?"Não há contas bancárias cadastradas neste escopo.":null,assets.length===0?"Não há ativos cadastrados; patrimônio líquido não pode ser calculado com segurança.":null,income===0?"Não há receitas registradas no mês; percentual de economia não foi calculado.":null,"Não existe uma estrutura consolidada de dívidas; cartões, lançamentos pendentes e parcelas são apresentados separadamente."].filter(Boolean)};
+  const settlementItems=merged.settlements.map(x=>{const total=moneyRound(n(x.value)),paid=moneyRound(n(x.paid)),remaining=moneyRound(Math.max(0,total-paid));return {label:String(x.desc||"Acerto"),total,paid,remaining,installments:Math.max(1,Math.floor(n(x.installments)||1)),date:String(x.firstDue||x.date||"")};}).filter(x=>x.total>0||x.label);
+  const facts={period:current,transactionCount:currentTx.length,hasFinancialHistory:hasTx,settlementItems,metrics:{income,expense,result,savingsPercent,accountBalance,assetValue,cardUsed,cardLimit,pendingRecurring:pendingValue,pendingRecurringCount:pendingRecurring.length,pendingTransactionValue,pendingTransactionCount:pendingTransactions.length},categories,lastSix,goals:goalItems,progressItems:[...goalItems,...budgetItems],upcoming,projection,dataLimitations:[!hasTx?"Não há lançamentos financeiros suficientes para uma análise de transações.":null,accounts.length===0?"Não há contas bancárias cadastradas neste escopo.":null,assets.length===0?"Não há ativos cadastrados; patrimônio líquido não pode ser calculado com segurança.":null,income===0?"Não há receitas registradas no mês; percentual de economia não foi calculado.":null,"Não existe uma estrutura consolidada de dívidas; cartões, lançamentos pendentes e parcelas são apresentados separadamente."].filter(Boolean)};
   const candidates:string[]=["diagnosis","recommendation"];
   if(hasTx)candidates.push("metric_grid");
   if(categories.length)candidates.push("category_chart");
@@ -58,7 +59,8 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   if(goalItems.length||budgetItems.length)candidates.push("progress");
   if(upcoming.length)candidates.push("schedule");
   if(projection)candidates.push("projection");
-  if(accounts.length||assets.length||cards.length||pendingTransactions.length)candidates.push("balance_metrics");\n  if(settlementItems.length)candidates.push("settlement_report");
+  if(accounts.length||assets.length||cards.length||pendingTransactions.length)candidates.push("balance_metrics");
+  if(settlementItems.length)candidates.push("settlement_report");
   return {facts,candidates,raw:{transactions:tx,accounts,assets,goals,recurring,settlements:merged.settlements}};
 }
 export function buildComponents(types:string[],context:ReturnType<typeof buildFinancialContext>){
