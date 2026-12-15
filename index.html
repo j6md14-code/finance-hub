@@ -2865,6 +2865,151 @@ window.NexoAIGetContext=function(){return {client:supabaseClient,userId:authenti
 }
 </style>
 
+
+<style id="nexo-mobile-visual-consistency-20261215">
+@media (max-width:760px) {
+  :root { color-scheme:light; }
+  html,body { background:#f7f6fc!important; color:#191b32!important; }
+  body.mobile-f .app, body.mobile-f .main, body.mobile-f .content,
+  body.mobile-f .section.active { background:transparent!important; color:#191b32!important; }
+  body.mobile-f .content { padding-left:16px!important; padding-right:16px!important; }
+  body.mobile-f .section.active .page-head,
+  body.mobile-f .section.active .final-page-heading { align-items:flex-start!important; gap:12px!important; }
+  body.mobile-f .section.active .page-head h1,
+  body.mobile-f .section.active .final-page-heading h1 { color:#191b32!important; font-size:25px!important; line-height:1.15!important; letter-spacing:-.7px!important; }
+  body.mobile-f .section.active .page-head p,
+  body.mobile-f .section.active .final-page-heading p { color:#7b8299!important; font-size:14px!important; line-height:1.45!important; }
+  body.mobile-f .section.active .card,
+  body.mobile-f .section.active .final-panel,
+  body.mobile-f .section.active .final-details,
+  body.mobile-f .section.active .goal-progress-card,
+  body.mobile-f .section.active .goal-type-card {
+    background:#fff!important; color:#20243a!important;
+    border:1px solid #e8e7f1!important; border-radius:18px!important;
+    box-shadow:0 4px 16px rgba(32,35,67,.045)!important;
+  }
+  body.mobile-f .section.active h2,
+  body.mobile-f .section.active h3,
+  body.mobile-f .section.active strong,
+  body.mobile-f .section.active b { color:#20243a; }
+  body.mobile-f .section.active p,
+  body.mobile-f .section.active small,
+  body.mobile-f .section.active .muted { color:#7b8299; }
+  body.mobile-f .section.active .btn,
+  body.mobile-f .section.active button.btn {
+    border-radius:12px!important; min-height:42px!important;
+    font-weight:700!important; box-shadow:none!important;
+  }
+  body.mobile-f .section.active .btn.primary,
+  body.mobile-f .section.active button.primary {
+    background:linear-gradient(135deg,#5b35dc,#7049e8)!important;
+    color:#fff!important; border:0!important;
+  }
+  body.mobile-f .section.active input,
+  body.mobile-f .section.active select,
+  body.mobile-f .section.active textarea {
+    background:#fff!important; color:#20243a!important;
+    border:1px solid #e3e5ef!important; border-radius:11px!important;
+  }
+  body.mobile-f .topbar {
+    background:#fff!important; color:#191b32!important;
+    border-bottom:1px solid #eeedf5!important;
+    box-shadow:0 2px 12px rgba(25,27,50,.035)!important;
+  }
+  body.mobile-f .topbar-brand b { color:#191b32!important; }
+  body.mobile-f .topbar-brand small { color:#7b8299!important; }
+  body.mobile-f .mobile-nav {
+    background:rgba(255,255,255,.98)!important;
+    border-top:1px solid #e9e8f1!important;
+    box-shadow:0 -5px 22px rgba(28,29,55,.055)!important;
+    padding-top:9px!important;
+  }
+  body.mobile-f .mobile-nav button { color:#7b8299!important; }
+  body.mobile-f .mobile-nav button.active { color:#5b35dc!important; }
+  body.mobile-f .mobile-nav button span { color:inherit!important; }
+
+  /* Metas: a criação continua nos três cartões; remove o botão duplicado do cabeçalho. */
+  body.mobile-f #goals > .final-page-heading > button { display:none!important; }
+  body.mobile-f #goals .goal-type-grid { grid-template-columns:1fr!important; gap:10px!important; }
+  body.mobile-f #goals .goal-type-card {
+    min-height:0!important; padding:15px!important; border-radius:17px!important;
+    grid-template-columns:40px minmax(0,1fr)!important;
+    background:#fff!important; color:#20243a!important;
+  }
+  body.mobile-f #goals .goal-type-card b { color:#20243a!important; font-size:15px!important; }
+  body.mobile-f #goals .goal-type-card small { color:#7b8299!important; font-size:12px!important; }
+  body.mobile-f #goals .goal-type-card i { color:#5b35dc!important; font-size:12px!important; }
+
+  /* Contas recorrentes: cartões claros, hierarquia legível e ação preservada. */
+  body.mobile-f #recurring .table-wrap,
+  body.mobile-f #assets .table-wrap { overflow:visible!important; border:0!important; background:transparent!important; }
+  body.mobile-f #recurring table,
+  body.mobile-f #assets table { display:block!important; width:100%!important; background:transparent!important; }
+  body.mobile-f #recurring thead,
+  body.mobile-f #assets thead { display:none!important; }
+  body.mobile-f #recurring tbody,
+  body.mobile-f #assets tbody { display:grid!important; gap:10px!important; width:100%!important; }
+  body.mobile-f #recurring tbody tr,
+  body.mobile-f #assets tbody tr {
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px 14px!important; width:100%!important; box-sizing:border-box!important;
+    padding:15px!important; margin:0!important;
+    background:#fff!important; color:#20243a!important;
+    border:1px solid #e8e7f1!important; border-radius:17px!important;
+    box-shadow:0 4px 14px rgba(30,28,65,.05)!important;
+  }
+  body.mobile-f #recurring tbody td,
+  body.mobile-f #assets tbody td {
+    display:flex!important; flex-direction:column!important; align-items:flex-start!important;
+    justify-content:center!important; min-width:0!important; padding:0!important;
+    border:0!important; background:transparent!important; color:#596178!important;
+    font-size:12px!important; line-height:1.4!important; overflow-wrap:anywhere!important;
+  }
+  body.mobile-f #recurring tbody td:first-child,
+  body.mobile-f #assets tbody td:first-child {
+    grid-column:1/-1!important; padding-bottom:9px!important;
+    border-bottom:1px solid #eeedf4!important; color:#20243a!important;
+    font-size:15px!important; font-weight:750!important;
+  }
+  body.mobile-f #recurring tbody td:first-child strong { color:#20243a!important; }
+  body.mobile-f #recurring tbody td:nth-child(2)::before { content:"Categoria"; color:#9298aa; font-size:10px; font-weight:700; }
+  body.mobile-f #recurring tbody td:nth-child(3)::before { content:"Vencimento"; color:#9298aa; font-size:10px; font-weight:700; }
+  body.mobile-f #recurring tbody td:nth-child(4)::before { content:"Valor"; color:#9298aa; font-size:10px; font-weight:700; }
+  body.mobile-f #recurring tbody td:nth-child(5)::before { content:"Responsável"; color:#9298aa; font-size:10px; font-weight:700; }
+  body.mobile-f #recurring tbody td:nth-child(6)::before { content:"Pagamento"; color:#9298aa; font-size:10px; font-weight:700; }
+  body.mobile-f #recurring tbody td:nth-child(7) { align-items:flex-start!important; }
+  body.mobile-f #recurring tbody td:nth-child(7)::before { content:"Status"; color:#9298aa; font-size:10px; font-weight:700; }
+  body.mobile-f #recurring tbody td:nth-child(8) { grid-column:1/-1!important; align-items:stretch!important; }
+  body.mobile-f #recurring .recurring-paid-action {
+    width:100%!important; min-height:40px!important; border-radius:11px!important;
+    background:#f1edff!important; color:#5b35dc!important; border:1px solid #ded6ff!important;
+    font-size:13px!important; font-weight:750!important;
+  }
+  body.mobile-f #recurring .pill.warn { background:#fff3dc!important; color:#9a650d!important; }
+  body.mobile-f #recurring .pill.ok { background:#e8f7ef!important; color:#18794e!important; }
+
+  /* Patrimônio: métricas claras e tabela responsiva, sem cartões azul-marinho. */
+  body.mobile-f #assets #assetStats { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:10px!important; }
+  body.mobile-f #assets #assetStats .card {
+    min-width:0!important; min-height:125px!important; padding:15px!important;
+    background:#fff!important; color:#20243a!important; border:1px solid #e8e7f1!important;
+  }
+  body.mobile-f #assets #assetStats .stat-top,
+  body.mobile-f #assets #assetStats .stat-note { color:#8189a0!important; }
+  body.mobile-f #assets #assetStats .stat-value { color:#2459a8!important; font-size:23px!important; }
+  body.mobile-f #assets tbody td:nth-child(2)::before { content:"Tipo"; color:#9298aa; font-size:10px; font-weight:700; }
+  body.mobile-f #assets tbody td:nth-child(3)::before { content:"Titular"; color:#9298aa; font-size:10px; font-weight:700; }
+  body.mobile-f #assets tbody td:nth-child(4)::before { content:"Valor estimado"; color:#9298aa; font-size:10px; font-weight:700; }
+  body.mobile-f #recurring tbody tr:has(td[colspan]),
+  body.mobile-f #assets tbody tr:has(td[colspan]) { display:block!important; text-align:center!important; }
+  body.mobile-f #recurring tbody td[colspan],
+  body.mobile-f #assets tbody td[colspan] {
+    display:block!important; padding:12px!important; color:#7b8299!important;
+    background:#fff!important; text-align:center!important;
+  }
+}
+</style>
+
 </body>
 
 </html>
