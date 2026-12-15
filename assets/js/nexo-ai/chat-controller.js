@@ -13,8 +13,9 @@
     try{
       const {data,error}=await context.client.functions.invoke("nexo-ai-chat",{body:{question,scope:context.scope,topic:/acerto|acertos|joão e laura|joao e laura/i.test(question)?"settlements":"",conversationId:window.NexoAIConversationId||null}});
       if(error)throw error;
-      if(!data||!data.response||!window.NexoResponseSchema.validate(data.response))throw new Error("A resposta recebida não passou pela validação.");
-      pending.remove();window.NexoResponseRenderer.appendMessage(log,"assistant",data.response);
+      const normalized=data&&data.response&&window.NexoResponseSchema.normalize(data.response);
+      if(!normalized)throw new Error("O NEXO não retornou uma resposta em formato reconhecível.");
+      pending.remove();window.NexoResponseRenderer.appendMessage(log,"assistant",normalized);
       if(data.conversationId)window.NexoAIConversationId=data.conversationId;if(window.NexoAIHistory)await window.NexoAIHistory.refresh();
     }catch(error){
       pending.remove();
