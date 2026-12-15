@@ -7,6 +7,7 @@
       case "progress":return C.progress(c);
       case "schedule":return C.schedule(c);
       case "transaction_list":return C.transactionList(c);
+      case "dashboard_overview":return C.dashboardOverview(c);
       case "diagnosis":return C.note(c,"diagnosis");
       case "recommendation":return C.note(c,"recommendation");
       case "projection":return C.note(c,"projection");
