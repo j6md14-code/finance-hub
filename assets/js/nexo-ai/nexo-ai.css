@@ -380,3 +380,18 @@ body.nexo-chart-lightbox-open{overflow:hidden}
     font-variant-numeric:tabular-nums!important;
   }
 }
+
+
+/* NEXO AI — botão de exportação de resposta em imagem */
+.nexo-answer-download{
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ width:100%;min-height:52px;margin:18px 0 2px;padding:14px 18px;
+ border:0;border-radius:14px;background:linear-gradient(135deg,#542bd7,#7655ec);
+ color:#fff;font-size:14px;font-weight:800;letter-spacing:.1px;
+ box-shadow:0 7px 18px rgba(84,43,215,.18);cursor:pointer;
+}
+.nexo-answer-download:disabled{opacity:.7;cursor:wait}
+.nexo-answer-download:active{transform:scale(.99)}
+@media(max-width:700px){
+ .nexo-answer-download{min-height:50px;margin-top:15px;font-size:13px;border-radius:13px}
+}
