@@ -48,10 +48,10 @@ export function buildFinancialContext(payloads:Row[],scope:string,now=new Date()
 export function buildComponents(types:string[],context:ReturnType<typeof buildFinancialContext>){
   const {facts}=context,m=facts.metrics,out:any[]=[];
   for(const type of types){
-    if(type==="metric_grid"&&facts.hasFinancialHistory)out.push({type:"metric_grid",items:[{label:"Receitas no mês",value:m.income},{label:"Despesas no mês",value:m.expense},{label:"Resultado do mês",value:m.result,note:m.result>=0?"Saldo positivo":"Resultado negativo"},{label:"Economia",value:m.savingsPercent??0,note:m.savingsPercent===null?"Sem receitas registradas":undefined}]});
+    if(type==="metric_grid"&&facts.hasFinancialHistory)out.push({type:"metric_grid",items:[{label:"Receitas no mês",value:m.income},{label:"Despesas no mês",value:m.expense},{label:"Resultado do mês",value:m.result,note:m.result>=0?"Saldo positivo":"Resultado negativo"},{label:"Economia",value:m.savingsPercent??0,format:"percent",note:m.savingsPercent===null?"Sem receitas registradas":undefined}]});
     if(type==="balance_metrics")out.push({type:"metric_grid",items:[...(context.raw.accounts.length?[{label:"Saldo em contas",value:m.accountBalance}]:[]),...(context.raw.assets.length?[{label:"Ativos cadastrados",value:m.assetValue}]:[])]});
     if(type==="category_chart"&&facts.categories.length)out.push({type:"chart",chartType:"doughnut",title:"Despesas por categoria · mês atual",data:facts.categories.map(x=>({label:x.label,value:x.value}))});
-    if(type==="trend_chart"&&facts.lastSix.some(x=>x.income||x.expense))out.push({type:"chart",chartType:"bar",title:"Resultado mensal · últimos seis meses",data:facts.lastSix.map(x=>({label:x.label,value:x.income-x.expense}))});
+    if(type==="trend_chart"&&facts.lastSix.some(x=>x.income||x.expense))out.push({type:"chart",chartType:"bar",title:"Receitas x despesas · últimos seis meses",data:facts.lastSix.map(x=>({label:x.label,income:x.income,expense:x.expense}))});
     if(type==="progress"&&facts.goals.length)out.push({type:"progress",items:facts.goals});
     if(type==="schedule"&&facts.upcoming.length)out.push({type:"schedule",items:facts.upcoming});
     if(type==="projection"&&facts.projection)out.push({type:"projection",title:"Cenário estimado para 12 meses",text:"Mantida a média recente, a variação estimada seria de "+facts.projection.estimatedNetChange.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+". Premissa: "+facts.projection.assumption});
