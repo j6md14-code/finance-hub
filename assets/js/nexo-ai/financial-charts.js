@@ -5,8 +5,9 @@
     const wrap=document.createElement("div");wrap.className="nexo-ai-chart";
     const title=document.createElement("b");title.className="nexo-ai-chart-title";title.textContent=c.title||"Análise";wrap.append(title);
     const data=(c.data||[]).slice(0,12);if(!data.length){const p=document.createElement("p");p.className="nexo-ai-muted";p.textContent="Não há dados suficientes para este gráfico.";wrap.append(p);return wrap}
-    const width=640,height=250,pad=34,plotW=width-pad*2,plotH=height-62,max=Math.max(1,...data.map(d=>Number(d.value)||0));
-    const svg=svgEl("svg",{viewBox:`0 0 ${width} ${height}`,role:"img","aria-label":c.title||"Gráfico financeiro"});
+    const width=640,height=250,pad=34,plotW=width-pad*2,plotH=height-62;
+    const values=data.flatMap(d=>[Number(d.value)||0,Number(d.income)||0,Number(d.expense)||0]);
+    const max=Math.max(1,...values),svg=svgEl("svg",{viewBox:"0 0 "+width+" "+height,role:"img","aria-label":c.title||"Gráfico financeiro"});
     svg.append(svgEl("line",{x1:pad,y1:plotH+12,x2:width-pad,y2:plotH+12,stroke:"currentColor","stroke-opacity":".18"}));
     if(c.chartType==="line"){
       const pts=data.map((d,i)=>[pad+(data.length===1?plotW/2:i*plotW/(data.length-1)),plotH+12-(Number(d.value)||0)/max*(plotH-18)]);
@@ -16,13 +17,17 @@
       const total=data.reduce((a,d)=>a+(Number(d.value)||0),0)||1;let offset=0;const circumference=2*Math.PI*68;
       const colors=["#6d8df5","#36b69a","#e6a44b","#a58be8","#e47e8c","#69b7d3"];
       const group=svgEl("g",{transform:"translate(320 112) rotate(-90)"});
-      data.forEach((d,i)=>{const length=(Number(d.value)||0)/total*circumference;group.append(svgEl("circle",{cx:0,cy:0,r:68,fill:"none",stroke:colors[i%colors.length],"stroke-width":25,"stroke-dasharray:`${length} ${circumference-length}`,"stroke-dashoffset":-offset}));offset+=length});
+      data.forEach((d,i)=>{const length=(Number(d.value)||0)/total*circumference;group.append(svgEl("circle",{cx:0,cy:0,r:68,fill:"none",stroke:colors[i%colors.length],"stroke-width":25,"stroke-dasharray":length+" "+(circumference-length),"stroke-dashoffset":-offset}));offset+=length});
       svg.append(group);
     }else{
-      const step=plotW/data.length,barW=Math.min(42,step*.58);
-      data.forEach((d,i)=>{const v=Number(d.value)||0,h=v/max*(plotH-18),x=pad+i*step+(step-barW)/2,y=plotH+12-h;svg.append(svgEl("rect",{x,y,width:barW,height:h,rx:6,fill:"var(--nexo-ai-accent)",opacity:.9}))});
+      const step=plotW/data.length,barW=Math.min(38,step*.27);
+      data.forEach((d,i)=>{
+        const series=Number.isFinite(Number(d.income))||Number.isFinite(Number(d.expense))?[{key:"income",color:"#36b69a"},{key:"expense",color:"#6d8df5"}]:[{key:"value",color:"var(--nexo-ai-accent)"}];
+        series.forEach((s,j)=>{const v=Number(d[s.key])||0,h=Math.abs(v)/max*(plotH-18),x=pad+i*step+step/2-(series.length*barW+(series.length-1)*5)/2+j*(barW+5),y=plotH+12-h;svg.append(svgEl("rect",{x,y,width:barW,height:h,rx:5,fill:s.color,opacity:.9}))});
+      });
     }
     data.forEach((d,i)=>{const x=pad+(i+.5)*plotW/data.length,t=svgEl("text",{x,y:height-14,"text-anchor":"middle",fill:"currentColor","font-size":12,opacity:.72});t.textContent=String(d.label||"").slice(0,12);svg.append(t)});
+    if(c.chartType==="bar"&&data.some(d=>"income" in d)){const legend=svgEl("g",{});[["Receitas","#36b69a"],["Despesas","#6d8df5"]].forEach((x,i)=>{legend.append(svgEl("rect",{x:width-210+i*105,y:10,width:9,height:9,rx:2,fill:x[1]}));const t=svgEl("text",{x:width-196+i*105,y:19,fill:"currentColor","font-size":11});t.textContent=x[0];legend.append(t)});svg.append(legend)}
     wrap.append(svg);return wrap;
   }
   window.NexoFinancialCharts={render};
