@@ -40,6 +40,7 @@ Deno.serve(async(req)=>{
       history=(historyRows||[]).reverse().map((m:any)=>({role:m.role,content:m.content}));
     }
     const ai=await createNexoResponse(apiKey,question,context.facts,availableComponents,history);
+    if(listKind&&availableComponents.includes("transaction_list")&&!ai.componentTypes.includes("transaction_list"))ai.componentTypes.unshift("transaction_list");
     const components=buildComponents(ai.componentTypes,context,listKind);
     for(const component of components){if(component.type==="diagnosis"&&ai.diagnosis)component.text=ai.diagnosis;if(component.type==="recommendation"&&ai.recommendation)component.text=ai.recommendation;}
     const response={schemaVersion:"1.0",intent:ai.intent,text:ai.text,components};
