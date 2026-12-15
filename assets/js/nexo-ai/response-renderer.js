@@ -28,8 +28,10 @@
     const bubble=document.createElement("div");bubble.className="nexo-chat-message "+(role==="user"?"user":"assistant");
     if(role==="assistant"){
       const label=document.createElement("b");label.textContent="NEXO AI";bubble.append(label);
-      const body=document.createElement("span");body.className="nexo-ai-answer-text";appendRichText(body,payload.text||"Não foi possível montar a resposta.");bubble.append(body);
-      if(Array.isArray(payload.components))payload.components.forEach(c=>{const node=renderComponent(c);if(node)bubble.append(node)});
+      const content=document.createElement("div");content.className="nexo-answer-content";
+      const body=document.createElement("span");body.className="nexo-ai-answer-text";appendRichText(body,payload.text||"Não foi possível montar a resposta.");content.append(body);
+      if(Array.isArray(payload.components))payload.components.forEach(c=>{const node=renderComponent(c);if(node)content.append(node)});
+      bubble.append(content);
       const expand=document.createElement("button");expand.type="button";expand.className="nexo-answer-expand";expand.innerHTML='<span aria-hidden="true">⤢</span> Ver resposta completa';
       expand.addEventListener("click",()=>openAnswerOverview(bubble));
       bubble.append(expand);
