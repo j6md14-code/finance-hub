@@ -1626,17 +1626,21 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
    <section class="final-panel" style="margin-top:16px"><div class="final-panel-heading"><h2>Metas em andamento</h2><span id="goalsCount" class="muted"></span></div><div id="goalsList" class="goals-list"></div></section>
    <section class="final-panel" style="margin-top:14px"><div class="final-panel-heading"><h2>Metas concluídas</h2></div><div id="completedGoalsList" class="goals-list"></div></section>
  </section>
- <section id="reports" class="section final-page final-reports-page">
-  <div class="final-page-heading"><div><h1>Relatórios</h1><p>Visão consolidada das suas finanças.</p></div></div>
+ <div id="reports" class="final-page final-reports-page">
+  <div class="final-page-heading"><div><h2>Visão financeira</h2><p>Resumo mensal, indicadores e relatórios do ambiente selecionado.</p></div></div>
+  <div class="nexo-report-export-actions">
+    <button type="button" class="btn primary" onclick="generateMonthlyReport()">✦ Gerar planilha do mês</button>
+    <button type="button" class="btn secondary" onclick="generateHomeReport()">⌂ Gerar planilha da casa</button>
+  </div>
   <div class="final-month-switch"><button type="button" aria-label="Mês anterior" onclick="changeReportMonth(-1)">‹</button><strong id="finalReportMonth">Mês atual</strong><button type="button" aria-label="Próximo mês" onclick="changeReportMonth(1)">›</button></div>
   <section class="final-panel final-report-summary"><div id="reportSummary"></div></section>
   <button type="button" class="final-primary-action" onclick="generateAccountsImage()"><span>▧</span> Gerar imagem das minhas contas</button>
   <button type="button" class="final-secondary-action" onclick="exportExcel()"><span>▤</span> Ver relatório completo</button>
   <details class="final-details"><summary>Indicadores adicionais</summary><div class="final-details-content final-panel" id="reportIndicators"></div></details>
-</section>
+</div>
 <section id="assistant" class="section">
-<div class="page-head"><div><h1>Assistente financeiro</h1><p>Relatórios inteligentes, planilhas automáticas e recomendações práticas.</p></div><div class="actions"><span class="pill ok">Ações rápidas</span></div></div>
-<div class="notice">Escolha uma ação. O assistente reúne os dados do ambiente selecionado, monta uma planilha e apresenta uma leitura com pontos de atenção. Nesta prévia, a análise é demonstrativa e baseada nos dados cadastrados localmente.</div>
+<div class="page-head"><div><h1>NEXO AI</h1><p>Assistente financeiro integrado aos seus dados e relatórios.</p></div></div>
+
 <div class="card nexo-chat-card">
   <div class="nexo-chat-heading"><div><span class="nexo-chat-eyebrow">CONVERSE COM SEUS DADOS</span><h2>NEXO AI</h2><p class="muted">Faça perguntas sobre receitas, despesas, contas pendentes e acertos do perfil selecionado.</p></div><span class="nexo-chat-mark">✦</span></div>
   <div class="nexo-chat-quick"><span class="nexo-chat-quick-title">PERGUNTAS RÁPIDAS</span><div class="nexo-chat-quick-list">
@@ -1657,20 +1661,7 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
   </form>
   <p class="nexo-chat-disclaimer">O NEXO analisa os dados disponíveis no perfil selecionado. Valores ausentes não são presumidos e projeções são estimativas.</p>
 </div>
-<div class="grid two">
-  <div class="card" style="background:linear-gradient(145deg,#172a47,#111b2e)">
-    <div class="stat-top"><span>RELATÓRIOS DO PERFIL</span><span data-nexo-icon="reports" data-tone="purple" data-size="sm" data-extra="stat-icon"></span></div>
-    <h2 style="font-size:20px;margin:14px 0 7px">Resumo financeiro do mês</h2>
-    <p class="muted" style="font-size:12px;line-height:1.6;margin:0 0 17px">Gera um arquivo Excel completo (.xlsx), com painel de indicadores, gráficos nativos, lançamentos, contas, cartões, recorrências, orçamentos, metas e demais registros do perfil selecionado.</p>
-    <button class="btn primary" onclick="generateMonthlyReport()">✦ Gerar planilha do mês</button>
-  </div>
-  <div class="card" style="background:linear-gradient(145deg,#1b2c2a,#111d2a)">
-    <div class="stat-top"><span>AMBIENTE COMPARTILHADO</span><span data-nexo-icon="home" data-tone="green" data-size="sm" data-extra="stat-icon"></span></div>
-    <h2 style="font-size:20px;margin:14px 0 7px">Resumo da casa</h2>
-    <p class="muted" style="font-size:12px;line-height:1.6;margin:0 0 17px">Gera um arquivo Excel completo (.xlsx), com painel, gráficos, despesas da casa, contribuições, acertos, contas recorrentes e metas familiares.</p>
-    <button class="btn primary" onclick="generateHomeReport()">⌂ Gerar planilha da casa</button>
-  </div>
-</div>
+
 <div class="card" style="margin-top:15px">
   <div class="stat-top"><span>ANÁLISE E RECOMENDAÇÕES</span><span class="pill">Atualizado ao gerar</span></div>
   <h3 style="margin:12px 0 6px">Leitura inteligente dos seus números</h3>
@@ -1981,10 +1972,20 @@ function syncProfessionalTabs(){
  const forbidden=professionalPage==='business'?'law':'business';
  if(currentPage===forbidden)navigate('transactions');
 }
+function integrateReportsIntoAssistant(){
+ const assistant=document.getElementById('assistant');
+ const reports=document.getElementById('reports');
+ const chat=assistant&&assistant.querySelector('.nexo-chat-card');
+ if(!assistant||!reports||!chat)return;
+ reports.classList.remove('section');
+ reports.style.display='block';
+ reports.removeAttribute('aria-hidden');
+ chat.insertAdjacentElement('afterend',reports);
+}
+integrateReportsIntoAssistant();
 function setupConsolidatedSections(){
  const configs=[
-  {parent:'planning',ids:['goals'],labels:[['goals','Metas']],title:'Planejamento'},
-  {parent:'assistant',ids:['reports'],labels:[['reports','Relatórios']],title:'Central de relatórios'}
+  {parent:'planning',ids:['goals'],labels:[['goals','Metas']],title:'Planejamento'}
  ];
  configs.forEach(cfg=>{
   const parent=document.getElementById(cfg.parent);if(!parent)return;
@@ -2006,7 +2007,7 @@ function setupConsolidatedSections(){
 }
 function setConsolidatedSubpage(parentId,targetId){
  const parent=document.getElementById(parentId);if(!parent)return;
- const ids=parentId==='transactions'?['business','law']:parentId==='planning'?['goals']:['reports'];
+ const ids=parentId==='transactions'?['business','law']:parentId==='planning'?['goals']:[];
  const all=[parentId,...ids];
  all.forEach(id=>{
   const node=document.getElementById(id);if(!node)return;
