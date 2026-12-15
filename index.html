@@ -1976,9 +1976,9 @@ function syncProfessionalTabs(){
    btn.setAttribute('aria-selected',id===currentPage?'true':'false');
   });
  });
- const visible=profile==='joao'?'business':'law';
- ['business','law'].forEach(id=>{const page=document.getElementById(id);if(page)page.style.display=id===visible?'':'none';});
- const forbidden=visible==='business'?'law':'business';
+ const professionalPage=profile==='joao'?'business':'law';
+ ['business','law'].forEach(id=>{const page=document.getElementById(id);if(page)page.style.display=id===professionalPage?'':'none';});
+ const forbidden=professionalPage==='business'?'law':'business';
  if(currentPage===forbidden)navigate('transactions');
 }
 function setupConsolidatedSections(){
