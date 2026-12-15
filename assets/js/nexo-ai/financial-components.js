@@ -2,7 +2,7 @@
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n}
   function metricGrid(c){
     const wrap=el("div","nexo-ai-metrics");
-    (c.items||[]).slice(0,4).forEach(m=>{const card=el("div","nexo-ai-metric");card.append(el("span","nexo-ai-muted",m.label||"Indicador"),el("strong","",window.NexoFormat.money(m.value)),m.note?el("small","nexo-ai-muted",m.note):el("span",""));wrap.append(card)});
+    (c.items||[]).slice(0,4).forEach(m=>{const value=m.format==="percent"?window.NexoFormat.percent(m.value):window.NexoFormat.money(m.value);const card=el("div","nexo-ai-metric");card.append(el("span","nexo-ai-muted",m.label||"Indicador"),el("strong","",value),m.note?el("small","nexo-ai-muted",m.note):el("span",""));wrap.append(card)});
     return wrap;
   }
   function progress(c){
