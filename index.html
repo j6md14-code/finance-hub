@@ -1365,7 +1365,93 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
 .settlement-agenda-item .recurring-paid-action{flex:0 0 auto;min-width:112px}
 .settlement-agenda-item .settlement-paid-amount{color:#16834a}
 @media(max-width:760px){.settlement-agenda-item{gap:8px}.settlement-agenda-item .settlement-agenda-copy{flex-basis:100%}.settlement-agenda-item .recurring-paid-action{min-height:34px!important}}
-</style></head>
+</style>
+<style id="nexo-navigation-layout-repair-20261215">
+/* Keep grouped modules reachable: inactive sections stay hidden, active sections must render. */
+.section.active#cards,
+.section.active#recurring,
+.section.active#planning,
+.section.active#assets,
+.section.active#business,
+.section.active#law,
+.section.active#assistant,
+.section.active#settings{display:block!important}
+
+/* Desktop transaction rows: restore the designed card layout and payment action. */
+@media(min-width:761px){
+ #txMobileList{display:grid!important;gap:0!important;background:#fff;border:1px solid #eceaf3;border-radius:16px;overflow:hidden}
+ #txMobileList .final-month-group{margin:0!important}
+ #txMobileList .final-month-group h3{padding:14px 18px!important;margin:0!important;background:#f7f6fc!important;border-bottom:1px solid #eceaf3!important;color:#555b72!important;font-size:13px!important}
+ #txMobileList .final-transaction-row{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;
+  gap:18px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  padding:16px 20px!important;margin:0!important;background:#fff!important;
+  border:0!important;border-bottom:1px solid #ececf2!important;border-radius:0!important;
+ }
+ #txMobileList .final-transaction-main{
+  display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;align-items:center!important;
+  gap:13px!important;min-width:0!important;width:100%!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:#24243a!important;text-align:left!important;appearance:none!important;box-shadow:none!important;
+ }
+ #txMobileList .final-transaction-main .final-update-icon{width:42px!important;height:42px!important;flex-basis:42px!important}
+ #txMobileList .final-transaction-copy,#txMobileList .final-update-copy{min-width:0!important}
+ #txMobileList .final-update-copy b{font-size:14px!important;color:#202039!important}
+ #txMobileList .final-update-copy small{font-size:12px!important;color:#777d91!important;white-space:normal!important}
+ #txMobileList .final-transaction-main>strong{font-size:14px!important;white-space:nowrap!important}
+ #txMobileList .final-transaction-main .final-status{grid-column:2/-1!important;font-size:11px!important;color:#85899a!important}
+ #txMobileList .tx-paid-action,
+ #txMobileList .mobile-tx-paid{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:116px!important;min-height:38px!important;padding:8px 13px!important;
+  border:1px solid #d9d0ff!important;border-radius:10px!important;
+  background:#f1edff!important;color:#5634c8!important;
+  font-size:12px!important;font-weight:750!important;line-height:1.2!important;
+  white-space:nowrap!important;appearance:none!important;box-shadow:none!important;cursor:pointer!important;
+ }
+ #txMobileList .tx-paid-action:hover,#txMobileList .mobile-tx-paid:hover{background:#e8e1ff!important;border-color:#bfb0ff!important}
+ #txMobileList .tx-paid-action.is-paid,#txMobileList .mobile-tx-paid.is-paid{
+  background:#eaf8ef!important;border-color:#ccebd7!important;color:#16834a!important;
+ }
+ #txMobileList .final-transaction-row:last-child{border-bottom:0!important}
+}
+
+/* Restore the desktop "Mais" hub instead of displaying unformatted mobile markup. */
+@media(min-width:761px){
+ #more.active{display:block!important;max-width:1240px!important;margin:0 auto!important;padding:4px 0 30px!important}
+ #more .mobile-more-profile{
+  display:flex!important;align-items:center!important;gap:14px!important;
+  min-height:78px!important;padding:15px 18px!important;margin:0 0 22px!important;
+  background:#fff!important;border:1px solid #ebe9f4!important;border-radius:16px!important;
+  color:#202039!important;box-shadow:0 5px 18px rgba(30,25,70,.04)!important;cursor:pointer!important;
+ }
+ #more .mobile-more-avatar{width:46px!important;height:46px!important;flex:0 0 46px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#eeeaff!important;color:#5634c8!important;font-size:17px!important;font-weight:800!important}
+ #more .mobile-more-user{display:grid!important;gap:4px!important;flex:1!important;min-width:0!important}
+ #more .mobile-more-user b{font-size:15px!important;color:#202039!important}
+ #more .mobile-more-user small{font-size:12px!important;color:#777d91!important}
+ #more .mobile-more-chevron{font-size:25px!important;color:#8a82a8!important}
+ #more .mobile-more-head{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:12px!important;margin:0 0 14px!important;padding:0 2px!important}
+ #more .mobile-more-head>b{font-size:19px!important;font-weight:800!important;color:#202039!important}
+ #more .mobile-more-head>span{font-size:12px!important;color:#7b8195!important}
+ #more .mobile-more-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:start!important}
+ #more .mobile-nav-group{min-width:0!important;margin:0!important;padding:16px!important;background:#fff!important;border:1px solid #ebe9f4!important;border-radius:16px!important;box-shadow:0 5px 18px rgba(30,25,70,.035)!important}
+ #more .mobile-nav-group h3{margin:0 0 12px!important;color:#5935d0!important;font-size:13px!important;font-weight:800!important}
+ #more .mobile-nav-group-items{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #more .mobile-nav-group-items button{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;
+  min-width:0!important;min-height:54px!important;padding:9px 10px!important;
+  background:#fff!important;border:1px solid #efedf5!important;border-radius:12px!important;
+  color:#29283e!important;text-align:left!important;font-size:12px!important;cursor:pointer!important;
+ }
+ #more .mobile-nav-group-items button:hover{background:#f8f6ff!important;border-color:#dcd4ff!important}
+ #more .mobile-nav-group-items button b{font-size:12px!important;line-height:1.25!important;font-weight:700!important}
+ #more .mobile-nav-group-items .nexo-page-icon{display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;border-radius:10px!important;background:#f0ecff!important;color:#5935d0!important;font-size:16px!important}
+ #more .mobile-more-logout{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin-top:20px!important;padding:11px 16px!important;background:#fff1f1!important;border:1px solid #f3dede!important;border-radius:11px!important;color:#c8323b!important;font-size:12px!important;font-weight:750!important}
+}
+@media(min-width:761px) and (max-width:1050px){#more .mobile-more-grid{grid-template-columns:1fr!important}}
+</style>
+
+</head>
 <body class="mobile-f">
 <section class="auth-screen" id="authScreen">
   <form class="auth-card" id="loginForm">
