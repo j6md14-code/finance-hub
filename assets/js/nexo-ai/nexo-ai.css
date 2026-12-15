@@ -92,3 +92,25 @@ body.nexo-answer-overview-open{overflow:hidden}
  .nexo-answer-overview-copy .nexo-ai-progress-list,.nexo-answer-overview-copy .nexo-ai-schedule,.nexo-answer-overview-copy .nexo-ai-note{padding:12px}
 }
 @media(max-width:380px){.nexo-answer-overview-copy .nexo-ai-metrics{grid-template-columns:1fr}}
+
+
+/* NEXO AI — gráficos ampliados com rótulos completos */
+.nexo-ai-chart-legend-item{align-items:start}
+.nexo-ai-chart-legend-item>span:nth-child(2){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.4}
+.nexo-chart-lightbox-panel{width:min(1120px,100%);max-height:min(94dvh,1000px);overscroll-behavior:contain}
+.nexo-chart-lightbox-visual{display:flex;align-items:center;justify-content:center;min-height:220px}
+.nexo-chart-lightbox-visual svg{width:100%;height:auto;max-height:58dvh;overflow:visible}
+.nexo-chart-lightbox-table{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.nexo-chart-lightbox-row{min-width:0;align-items:flex-start}
+.nexo-chart-lightbox-row span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.nexo-chart-lightbox-row b{flex:0 0 auto;max-width:58%;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+body.nexo-chart-lightbox-open{overflow:hidden}
+@media(max-width:600px){
+ .nexo-chart-lightbox{padding:0;align-items:stretch}
+ .nexo-chart-lightbox-panel{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:14px;box-sizing:border-box}
+ .nexo-chart-lightbox-visual{min-height:180px;padding:8px}
+ .nexo-chart-lightbox-visual svg{max-height:42dvh}
+ .nexo-chart-lightbox-table{grid-template-columns:1fr;gap:7px}
+ .nexo-chart-lightbox-row{padding:11px}
+ .nexo-chart-lightbox-row b{max-width:55%}
+}
