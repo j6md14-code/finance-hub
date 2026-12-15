@@ -1870,7 +1870,7 @@ function persist(){localStorage.setItem('financeHubDemo',JSON.stringify(data));i
 const NEXO_PLANNING_ZERO_KEY='nexo_planning_zero_2026_11_v1';
 if(!localStorage.getItem(NEXO_PLANNING_ZERO_KEY)){data.budgets=[];data.goals=[];persist();localStorage.setItem(NEXO_PLANNING_ZERO_KEY,'1')}
 function loadData(){try{let d=JSON.parse(localStorage.getItem('financeHubDemo'))||structuredClone(seed);if(!Array.isArray(d.homeCategories))d.homeCategories=['Moradia','Alimentação','Contas básicas','Transporte','Lazer','Pets','Manutenção','Outros'];if(!Array.isArray(d.budgets))d.budgets=[];if(!Array.isArray(d.goals))d.goals=[];return d}catch(e){let d=JSON.parse(JSON.stringify(seed));d.homeCategories=['Moradia','Alimentação','Contas básicas','Transporte','Lazer','Pets','Manutenção','Outros'];return d}}
-async function switchProfile(p){if(sessionRole!=='admin'||!['joao','laura'].includes(p)||p===profile)return;await saveNexoCloudNow();profile=p;window.NexoAIConversationId=null;const ps=document.getElementById('profileSelect');if(ps)ps.value=p;document.getElementById('avatar').textContent=p==='joao'?'J':'L';document.getElementById('accountAvatar').textContent=p==='joao'?'J':'L';document.getElementById('welcome').textContent=p==='joao'?'Olá, João':'Olá, Laura';try{await loadNexoCloud(p);renderAccountMenu();renderAll();if(window.NexoAIHistory)window.NexoAIHistory.refresh()}catch(e){alert(e.message)}}
+async function switchProfile(p){if(sessionRole!=='admin'||!['joao','laura'].includes(p)||p===profile)return;await saveNexoCloudNow();profile=p;window.NexoAIConversationId=null;const ps=document.getElementById('profileSelect');if(ps)ps.value=p;document.getElementById('avatar').textContent=p==='joao'?'J':'L';document.getElementById('accountAvatar').textContent=p==='joao'?'J':'L';document.getElementById('welcome').textContent=p==='joao'?'Olá, João':'Olá, Laura';try{await loadNexoCloud(p);renderAccountMenu();syncProfessionalTabs();renderAll();if(window.NexoAIHistory)window.NexoAIHistory.refresh()}catch(e){alert(e.message)}}
 function syncProfileChoices(){renderAccountMenu()}
 function toggleAccountMenu(force){const el=document.getElementById('accountMenu');if(!el)return;el.classList.toggle('open',force===undefined?!el.classList.contains('open'):!!force);if(el.classList.contains('open'))renderAccountMenu()}
 function renderAccountMenu(){const isAdmin=sessionRole==='admin';const name=profile==='joao'?'João':'Laura';document.getElementById('accountName').textContent=name;document.getElementById('accountRole').textContent=isAdmin?'Administrador':(profile==='laura'?'Perfil pessoal':'Perfil pessoal');document.getElementById('accountAvatar').textContent=profile==='joao'?'J':'L';const mmA=document.getElementById('mobileMoreAvatar'),mmN=document.getElementById('mobileMoreName'),mmR=document.getElementById('mobileMoreRole');if(mmA)mmA.textContent=profile==='joao'?'J':'L';if(mmN)mmN.textContent=name;if(mmR)mmR.textContent=isAdmin?'Administrador':'Perfil pessoal';const envTitle=document.querySelector('.account-menu-panel .account-section-title');const envWrap=document.getElementById('accountEnvironments');if(isAdmin){if(envTitle)envTitle.style.display='';envWrap.style.display='grid';const envs=[['joao','J','João · Pessoal'],['laura','L','Laura · Pessoal']];envWrap.innerHTML=envs.map(([v,ico,label])=>`<button class="environment-option ${profile===v?'selected':''}" onclick="switchProfile('${v}');toggleAccountMenu(false)"><span class="environment-icon">${ico}</span><span>${label}</span>${profile===v?'<b>✓</b>':''}</button>`).join('')}else{if(envTitle)envTitle.style.display='none';envWrap.style.display='none';envWrap.innerHTML=''}const pages=[['dashboard','Início'],['transactions','Lançamentos'],['accounts','Contas'],['home','Nossa Casa'],['settlements','Acertos com Laura'],['goals','Metas'],['reports','Relatório']];document.getElementById('accountPages').innerHTML=pages.map(([id,label])=>`<button class="account-page-option ${currentPage===id?'selected':''}" onclick="navigate('${id}');toggleAccountMenu(false)">${pageIcon(id,'xs')}${label}</button>`).join('')}
@@ -1908,7 +1908,7 @@ function showNotifications(){
  const close=root.querySelector('.nexo-notice-close');if(close)close.focus();
 }
 async function logoutDemo(){if(!confirm('Deseja sair da sua conta?'))return;const {error}=await supabaseClient.auth.signOut();if(error){alert('Não foi possível encerrar a sessão: '+error.message);return;}authenticatedUser=null;sessionRole=null;nexoCloudReady=false;data=emptyNexoData();document.body.classList.remove('authenticated');updateMobileFab();document.getElementById('authPassword').value='';document.getElementById('authEmail').value='';document.getElementById('authError').classList.remove('show');}
-function pageName(id){return ({dashboard:'Início',transactions:'Lançamentos',accounts:'Contas',cards:'Cartões',recurring:'Recorrências',planning:'Planejamento',assets:'Patrimônio',home:'Nossa Casa',settlements:'Acertos com João e Laura',assistant:'NEXO AI',settings:'Configurações',more:'Mais'})[id]||'NEXO'}
+function pageName(id){return ({dashboard:'Início',transactions:'Lançamentos',business:'Imobiliário',law:'Advocacia',accounts:'Contas',cards:'Cartões',recurring:'Recorrências',planning:'Planejamento',assets:'Patrimônio',home:'Nossa Casa',settlements:'Acertos com João e Laura',assistant:'NEXO AI',settings:'Configurações',more:'Mais'})[id]||'NEXO'}
 const MOBILE_ADD_LABELS={
  transaction:'Novo lançamento',account:'Adicionar conta bancária',card:'Adicionar cartão de crédito',recurring:'Nova conta recorrente',
  budget:'Definir orçamento mensal',goal:'Criar meta financeira',asset:'Cadastrar patrimônio',commission:'Nova comissão imobiliária',
@@ -1945,9 +1945,34 @@ function runMobileAddAction(type){closeMobileAddSheet();if(MOBILE_ADD_LABELS[typ
 function closeMobileAddSheet(){const sheet=document.getElementById('mobileAddBackdrop');if(sheet){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')}document.body.classList.remove('mobile-add-open')}
 function showNexoModal(){closeMobileAddSheet();const modal=document.getElementById('modal');const fields=document.getElementById('modalFields');if(fields)fields.scrollTop=0;modal.classList.add('open');document.body.classList.add('mobile-modal-open');}
 function closeNexoModalState(){document.getElementById('modal').classList.remove('open');document.body.classList.remove('mobile-modal-open')}
+function setupProfessionalTabs(){
+ const ids=['transactions','business','law'];
+ ids.forEach(pageId=>{
+  const page=document.getElementById(pageId);if(!page||page.querySelector('.nexo-professional-tabs'))return;
+  const bar=document.createElement('div');bar.className='nexo-section-tabs nexo-professional-tabs';bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Área de trabalho');
+  [['transactions','Lançamentos'],['business','Imobiliário'],['law','Advocacia']].forEach(([id,label])=>{
+   const btn=document.createElement('button');btn.type='button';btn.className='nexo-section-tab';btn.dataset.professionalTarget=id;btn.textContent=label;btn.setAttribute('role','tab');
+   btn.addEventListener('click',()=>navigate(id));bar.append(btn);
+  });
+  const head=page.querySelector('.page-head');if(head)head.insertAdjacentElement('afterend',bar);else page.insertBefore(bar,page.firstChild);
+ });
+ syncProfessionalTabs();
+}
+function syncProfessionalTabs(){
+ const visible=profile==='joao'?'business':'law';
+ document.querySelectorAll('.nexo-professional-tabs').forEach(bar=>{
+  bar.querySelectorAll('[data-professional-target]').forEach(btn=>{
+   const id=btn.dataset.professionalTarget;const allowed=id==='transactions'||id===visible;
+   btn.hidden=!allowed;btn.classList.toggle('active',id===currentPage||(currentPage==='transactions'&&id==='transactions'));
+   btn.setAttribute('aria-selected',id===currentPage?'true':'false');
+  });
+ });
+ const forbidden=profile==='joao'?'law':'business';
+ const page=document.getElementById(forbidden);if(page)page.style.display='none';
+ if(currentPage===forbidden)navigate('transactions');
+}
 function setupConsolidatedSections(){
  const configs=[
-  {parent:'transactions',ids:['business','law'],labels:[['business','Imobiliário'],['law','Advocacia']],title:'Áreas profissionais'},
   {parent:'planning',ids:['goals'],labels:[['goals','Metas']],title:'Planejamento'},
   {parent:'assistant',ids:['reports'],labels:[['reports','Relatórios']],title:'Central de relatórios'}
  ];
@@ -1988,21 +2013,22 @@ function setConsolidatedSubpage(parentId,targetId){
  parent.dataset.nexoActive=targetId;
 }
 setupConsolidatedSections();
+setupProfessionalTabs();
 function navigate(id){
  const requested=id;
- const parentMap={business:'transactions',law:'transactions',goals:'planning',reports:'assistant'};
+ const parentMap={goals:'planning',reports:'assistant'};
  id=parentMap[id]||id;
  const section=document.getElementById(id);
  if(!section||!section.classList.contains('section')){console.error('NEXO: tela não encontrada:',id);return false}
- const allowedPages=['dashboard','transactions','accounts','cards','recurring','planning','assets','home','settlements','assistant','settings','more'];
+ const allowedPages=['dashboard','transactions','business','law','accounts','cards','recurring','planning','assets','home','settlements','assistant','settings','more'];
  if(!allowedPages.includes(id))return false;
  currentPage=id;
- setConsolidatedSubpage(id,requested);
+ if(id==='planning'||id==='assistant')setConsolidatedSubpage(id,requested);
  document.body.classList.toggle('mobile-page-transactions',id==='transactions');
  document.body.classList.toggle('mobile-page-more',id==='more');
  document.querySelectorAll('.section').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-hidden','true')});
  section.classList.add('active');section.setAttribute('aria-hidden','false');
- document.querySelectorAll('[data-page]').forEach(el=>{el.classList.toggle('active',el.dataset.page===id);if(el.dataset.page===id)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ const navPage=(id==='business'||id==='law')?'transactions':id;document.querySelectorAll('[data-page]').forEach(el=>{el.classList.toggle('active',el.dataset.page===navPage);if(el.dataset.page===navPage)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  const crumb=document.getElementById('crumb');if(crumb)crumb.textContent=pageName(id);
  try{renderAll()}catch(error){console.error('NEXO renderAll:',error)}
  try{renderAccountMenu()}catch(error){console.error('NEXO account menu:',error)}
@@ -2020,7 +2046,7 @@ document.addEventListener('click',function(event){
  navigate(id);
 },true);
 const mobileGroups=[
- {title:'Lançamentos',items:[['transactions','Lançamentos','⇄'],['recurring','Recorrências','↻'],['business','Imobiliário','⌂'],['law','Advocacia','§']]},
+ {title:'Lançamentos',items:[['transactions','Lançamentos','⇄'],['recurring','Recorrências','↻']]},
  {title:'Contas',items:[['accounts','Contas bancárias','▣'],['cards','Cartões','▤']]},
  {title:'Planejamento',items:[['planning','Orçamento e metas','◎']]},
  {title:'Patrimônio',items:[['assets','Bens e ativos','◇']]},
