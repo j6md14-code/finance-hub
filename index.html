@@ -1494,12 +1494,12 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
   <select id="profileSelect" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"><option value="joao">João · Administrador</option><option value="laura">Laura · Pessoal</option></select>
   <nav class="nav" id="sideNav">
 <button class="active" data-page="dashboard"><span class="ico">⌂</span>Início</button>
-<button data-page="transactions"><span class="ico">⇄</span>Movimentações</button>
+<button data-page="transactions"><span class="ico">⇄</span>Lançamentos</button>
 <button data-page="accounts"><span class="ico">▣</span>Contas e cartões</button>
 <button data-page="planning"><span class="ico">◎</span>Planejamento</button>
 <button data-page="assets"><span class="ico">◇</span>Patrimônio</button>
 <button data-page="home"><span class="ico">⌂</span>Nossa Casa</button>
-<button data-page="business"><span class="ico">▥</span>Profissional</button>
+
 <button data-page="assistant"><span class="ico">✦</span>NEXO AI</button>
 <button data-page="more"><span class="ico">•••</span>Mais</button>
 </nav>
@@ -1896,7 +1896,7 @@ function showNotifications(){
  const close=root.querySelector('.nexo-notice-close');if(close)close.focus();
 }
 async function logoutDemo(){if(!confirm('Deseja sair da sua conta?'))return;const {error}=await supabaseClient.auth.signOut();if(error){alert('Não foi possível encerrar a sessão: '+error.message);return;}authenticatedUser=null;sessionRole=null;nexoCloudReady=false;data=emptyNexoData();document.body.classList.remove('authenticated');updateMobileFab();document.getElementById('authPassword').value='';document.getElementById('authEmail').value='';document.getElementById('authError').classList.remove('show');}
-function pageName(id){return ({dashboard:'Início',transactions:'Lançamentos',accounts:'Contas',cards:'Cartões',recurring:'Recorrências',planning:'Planejamento',assets:'Patrimônio',business:'Imobiliário',law:'Advocacia',home:'Nossa Casa',settlements:'Acertos com João e Laura',goals:'Metas',reports:'Relatórios',assistant:'NEXO AI',settings:'Configurações',more:'Mais'})[id]||'NEXO'}
+function pageName(id){return ({dashboard:'Início',transactions:'Lançamentos',accounts:'Contas',cards:'Cartões',recurring:'Recorrências',planning:'Planejamento',assets:'Patrimônio',home:'Nossa Casa',settlements:'Acertos com João e Laura',assistant:'NEXO AI',settings:'Configurações',more:'Mais'})[id]||'NEXO'}
 const MOBILE_ADD_LABELS={
  transaction:'Novo lançamento',account:'Adicionar conta bancária',card:'Adicionar cartão de crédito',recurring:'Nova conta recorrente',
  budget:'Definir orçamento mensal',goal:'Criar meta financeira',asset:'Cadastrar patrimônio',commission:'Nova comissão imobiliária',
@@ -1933,10 +1933,47 @@ function runMobileAddAction(type){closeMobileAddSheet();if(MOBILE_ADD_LABELS[typ
 function closeMobileAddSheet(){const sheet=document.getElementById('mobileAddBackdrop');if(sheet){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')}document.body.classList.remove('mobile-add-open')}
 function showNexoModal(){closeMobileAddSheet();const modal=document.getElementById('modal');const fields=document.getElementById('modalFields');if(fields)fields.scrollTop=0;modal.classList.add('open');document.body.classList.add('mobile-modal-open');}
 function closeNexoModalState(){document.getElementById('modal').classList.remove('open');document.body.classList.remove('mobile-modal-open')}
+function setupConsolidatedSections(){
+ const configs=[
+  {parent:'transactions',ids:['business','law'],labels:[['business','Imobiliário'],['law','Advocacia']],title:'Áreas profissionais'},
+  {parent:'planning',ids:['goals'],labels:[['goals','Metas']],title:'Planejamento'},
+  {parent:'assistant',ids:['reports'],labels:[['reports','Relatórios']],title:'Central de relatórios'}
+ ];
+ configs.forEach(cfg=>{
+  const parent=document.getElementById(cfg.parent);if(!parent)return;
+  const bar=document.createElement('div');bar.className='nexo-section-tabs';bar.setAttribute('role','tablist');bar.setAttribute('aria-label',cfg.title);
+  const ids=[cfg.parent,...cfg.ids];
+  const labels=[cfg.parent==='transactions'?'Lançamentos':cfg.parent==='planning'?'Orçamento':'NEXO AI',...cfg.labels.map(x=>x[1])];
+  ids.forEach((id,index)=>{
+   const btn=document.createElement('button');btn.type='button';btn.className='nexo-section-tab'+(index===0?' active':'');btn.textContent=labels[index];btn.dataset.nexoTarget=id;btn.setAttribute('role','tab');btn.setAttribute('aria-selected',index===0?'true':'false');
+   btn.addEventListener('click',()=>setConsolidatedSubpage(cfg.parent,id));bar.append(btn);
+  });
+  const anchor=parent.querySelector('.page-head');if(anchor)anchor.insertAdjacentElement('afterend',bar);else parent.insertBefore(bar,parent.firstChild);
+  cfg.ids.forEach((id,index)=>{
+   const child=document.getElementById(id);if(!child)return;
+   child.classList.remove('section');child.classList.add('nexo-subpage');child.style.display='none';child.setAttribute('aria-hidden','true');
+   parent.appendChild(child);
+  });
+  parent.dataset.nexoSubpage=cfg.parent;
+ });
+}
+function setConsolidatedSubpage(parentId,targetId){
+ const parent=document.getElementById(parentId);if(!parent)return;
+ const ids=parentId==='transactions'?['business','law']:parentId==='planning'?['goals']:['reports'];
+ const all=[parentId,...ids];
+ all.forEach(id=>{
+  const node=document.getElementById(id);if(!node)return;
+  const active=id===targetId;
+  if(id!==parentId)node.style.display=active?'block':'none';
+  const tab=parent.querySelector('[data-nexo-target="'+id+'"]');if(tab){tab.classList.toggle('active',active);tab.setAttribute('aria-selected',active?'true':'false')}
+ });
+ parent.dataset.nexoActive=targetId;
+}
+setupConsolidatedSections();
 function navigate(id){
  const section=document.getElementById(id);
  if(!section||!section.classList.contains('section')){console.error('NEXO: tela não encontrada:',id);return false}
- const allowedPages=['dashboard','transactions','accounts','cards','recurring','planning','assets','business','law','home','settlements','goals','reports','assistant','settings','more'];
+ const allowedPages=['dashboard','transactions','accounts','cards','recurring','planning','assets','home','settlements','assistant','settings','more'];
  if(!allowedPages.includes(id))return false;
  currentPage=id;
  document.body.classList.toggle('mobile-page-transactions',id==='transactions');
@@ -1961,13 +1998,13 @@ document.addEventListener('click',function(event){
  navigate(id);
 },true);
 const mobileGroups=[
- {title:'Movimentações',items:[['transactions','Lançamentos','⇄'],['recurring','Recorrências','↻']]},
+ {title:'Lançamentos',items:[['transactions','Lançamentos','⇄'],['recurring','Recorrências','↻'],['business','Imobiliário','⌂'],['law','Advocacia','§']]},
  {title:'Contas',items:[['accounts','Contas bancárias','▣'],['cards','Cartões','▤']]},
- {title:'Planejamento',items:[['planning','Orçamento','◎'],['goals','Metas','◎'],['reports','Relatórios','▥']]},
+ {title:'Planejamento',items:[['planning','Orçamento e metas','◎']]},
  {title:'Patrimônio',items:[['assets','Bens e ativos','◇']]},
  {title:'Nossa Casa',items:[['home','Despesas da casa','⌂'],['settlements','Acertos com Laura','⇆']]},
- {title:'Profissional',items:[['business','Imobiliário','⌂'],['law','Advocacia','§']]},
- {title:'Outros',items:[['assistant','NEXO AI','✦'],['settings','Configurações','⚙']]}
+ {title:'NEXO AI',items:[['assistant','Assistente e relatórios','✦']]},
+ {title:'Outros',items:[['settings','Configurações','⚙']]}
 ];
 const mobileMoreGrid=document.getElementById('mobileMoreGrid');
 if(mobileMoreGrid){
