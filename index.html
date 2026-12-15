@@ -1259,6 +1259,61 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
 }
 </style>
 
+
+<style id="nexo-notification-center-v2">
+.notification-trigger{position:relative!important}
+.notification-trigger.has-alert i{display:grid!important;place-items:center;position:absolute;right:-5px;top:-6px;min-width:19px;height:19px;padding:0 5px;border:2px solid #fff;border-radius:99px;background:#e34d65;color:#fff;font-size:10px;font-style:normal;font-weight:800;line-height:1}
+.notification-trigger.has-alert i:empty{display:grid!important}
+.nexo-notice-backdrop{position:fixed;inset:0;z-index:3000;background:rgba(17,23,42,.42);backdrop-filter:blur(4px);display:flex;justify-content:flex-end;opacity:0;animation:nexoNoticeFade .18s ease forwards}
+.nexo-notice-panel{width:min(100%,510px);height:100%;height:100dvh;background:#f7f8fc;box-shadow:-18px 0 55px rgba(16,24,40,.18);display:flex;flex-direction:column;overflow:hidden;transform:translateX(24px);animation:nexoNoticeSlide .22s ease forwards;color:#1d2740}
+.nexo-notice-head{padding:27px 27px 21px;background:#fff;border-bottom:1px solid #e9edf4;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.nexo-notice-eyebrow{font-size:10px;font-weight:800;letter-spacing:.13em;color:#6b52d8}
+.nexo-notice-head h2{font-size:25px;line-height:1.2;margin:7px 0 5px;color:#1d2740}
+.nexo-notice-head p{font-size:13px;color:#7c8497;margin:0}
+.nexo-notice-close{width:38px;height:38px;flex:0 0 38px;border:1px solid #e8eaf1;border-radius:12px;background:#f8f9fc;color:#586176;font-size:23px;cursor:pointer}
+.nexo-notice-body{padding:20px 24px 28px;overflow:auto;display:grid;align-content:start;gap:17px}
+.nexo-notice-overview{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nexo-notice-stat{padding:16px;border:1px solid #e9ebf3;border-radius:17px;background:#fff;min-width:0}
+.nexo-notice-stat span{display:block;font-size:11px;color:#7c8497;font-weight:650}
+.nexo-notice-stat strong{display:block;font-size:23px;letter-spacing:-.04em;color:#202b46;margin-top:6px}
+.nexo-notice-stat small{display:block;font-size:11px;color:#8b92a3;margin-top:2px}
+.nexo-notice-section{background:#fff;border:1px solid #e9ebf3;border-radius:17px;overflow:hidden}
+.nexo-notice-section-head{display:flex;justify-content:space-between;align-items:center;padding:16px 17px 12px}
+.nexo-notice-section-head h3{font-size:14px;color:#202b46;margin:0}
+.nexo-notice-section-head p{font-size:11px;color:#8a91a2;margin:4px 0 0}
+.nexo-notice-count{display:grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border-radius:99px;background:#f0edff;color:#5b3acb;font-size:11px;font-weight:800}
+.nexo-notice-item{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px 16px;border-top:1px solid #f0f1f5}
+.nexo-notice-item-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:16px;font-weight:800}
+.nexo-notice-item-icon.is-orange{background:#fff4e8;color:#c27a22}
+.nexo-notice-item-icon.is-purple{background:#f0edff;color:#6746d8}
+.nexo-notice-item-copy{min-width:0}
+.nexo-notice-item-copy b{display:block;font-size:12px;color:#263149;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nexo-notice-item-copy small{display:block;font-size:10px;color:#8991a3;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nexo-notice-item-value{font-size:12px;color:#34415d;font-weight:800;white-space:nowrap}
+.nexo-notice-empty{padding:17px;text-align:center;color:#8a91a2;font-size:12px;border-top:1px solid #f0f1f5}
+.nexo-notice-actions{display:flex;gap:9px;padding:12px 16px;border-top:1px solid #f0f1f5}
+.nexo-notice-action{border:0;background:#f3f0ff;color:#5638c9;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:750;cursor:pointer}
+.nexo-notice-action:hover{background:#eae4ff}
+.nexo-notice-footer{padding:14px 24px;border-top:1px solid #e9edf4;background:#fff;color:#8b92a3;font-size:10px;text-align:center}
+@keyframes nexoNoticeFade{to{opacity:1}}
+@keyframes nexoNoticeSlide{to{transform:translateX(0)}}
+@media(max-width:600px){
+ .nexo-notice-backdrop{align-items:flex-end}
+ .nexo-notice-panel{width:100%;height:min(91dvh,850px);border-radius:23px 23px 0 0;transform:translateY(24px);animation:nexoNoticeUp .22s ease forwards}
+ .nexo-notice-head{padding:21px 18px 16px}
+ .nexo-notice-body{padding:15px 14px 22px;gap:13px}
+ .nexo-notice-stat{padding:13px;border-radius:14px}
+ .nexo-notice-stat strong{font-size:21px}
+ .nexo-notice-item{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:11px 12px}
+ .nexo-notice-item-icon{width:33px;height:33px}
+ .nexo-notice-item-copy b{font-size:11px}
+ .nexo-notice-item-value{font-size:11px}
+ .nexo-notice-footer{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+}
+@keyframes nexoNoticeUp{to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.nexo-notice-backdrop,.nexo-notice-panel{animation:none;opacity:1;transform:none}}
+</style>
+
 </head>
 <body class="mobile-f">
 <section class="auth-screen" id="authScreen">
@@ -1627,18 +1682,35 @@ function renderAccountMenu(){const isAdmin=sessionRole==='admin';const name=prof
 function toggleMobileMore(force){if(force===false)return;navigate('more')}
 function updateNotificationBadge(){
  const btn=document.getElementById('notificationTrigger');if(!btn)return;
- const pendingTx=visibleTransactions().filter(t=>t.status==='Pendente').length;
- const pendingBills=(data.recurring||[]).filter(r=>r.profile===profile||(!r.profile&&profile==='joao')).length;
- btn.classList.toggle('has-alert',pendingTx+pendingBills>0);
+ const pendingTx=visibleTransactions().filter(t=>t.status==='Pendente');
+ const pendingBills=(data.recurring||[]).filter(r=>r.profile===profile||(!r.profile&&profile==='joao'));
+ const count=pendingTx.length+pendingBills.length;
+ btn.classList.toggle('has-alert',count>0);
+ const dot=btn.querySelector('i');if(dot){dot.textContent=count>9?'9+':String(count||'');dot.setAttribute('aria-hidden','true');}
+ btn.setAttribute('aria-label',count?('Ver notificações: '+count+' itens para acompanhar'):'Ver notificações');
+}
+function closeNotificationCenter(){
+ const panel=document.getElementById('nexoNotificationCenter');if(panel)panel.remove();
+ document.removeEventListener('keydown',nexoNotificationEscape);
+}
+function nexoNotificationEscape(event){if(event.key==='Escape')closeNotificationCenter()}
+function openNotificationDestination(page){
+ closeNotificationCenter();
+ if(page==='transactions')navigate('transactions');
+ else if(page==='recurring')navigate(profile==='home'?'home':'accounts');
 }
 function showNotifications(){
+ closeNotificationCenter();
  const pending=visibleTransactions().filter(t=>t.status==='Pendente');
  const pendingRecurring=(data.recurring||[]).filter(r=>r.profile===profile||(!r.profile&&profile==='joao'));
- const messages=[];
- if(pending.length)messages.push(`${pending.length} lançamento(s) pendente(s): ${money(sum(pending,t=>t.value))}`);
- if(pendingRecurring.length)messages.push(`${pendingRecurring.length} conta(s) recorrente(s) cadastrada(s) para acompanhar`);
- if(!messages.length)messages.push('Você não tem notificações pendentes neste ambiente.');
- alert(messages.join('\\n'));
+ const pendingTotal=sum(pending,t=>Number(t.value||0));
+ const txHtml=pending.length?pending.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).slice(0,7).map(t=>'<article class="nexo-notice-item"><span class="nexo-notice-item-icon is-orange">↗</span><span class="nexo-notice-item-copy"><b>'+esc(t.desc||'Lançamento pendente')+'</b><small>'+esc(t.category||'Sem categoria')+' · '+dateBR(t.date)+'</small></span><strong class="nexo-notice-item-value">'+money(t.value||0)+'</strong></article>').join(''):'<div class="nexo-notice-empty">Nenhum lançamento pendente. Tudo em dia por aqui.</div>';
+ const recurringHtml=pendingRecurring.length?pendingRecurring.slice(0,7).map(r=>'<article class="nexo-notice-item"><span class="nexo-notice-item-icon is-purple">↻</span><span class="nexo-notice-item-copy"><b>'+esc(r.desc||'Conta recorrente')+'</b><small>'+esc(r.category||'Despesa fixa')+' · Vencimento dia '+esc(r.due||'—')+'</small></span><strong class="nexo-notice-item-value">'+money(r.value||0)+'</strong></article>').join(''):'<div class="nexo-notice-empty">Nenhuma conta recorrente cadastrada neste perfil.</div>';
+ const root=document.createElement('div');root.id='nexoNotificationCenter';root.className='nexo-notice-backdrop';
+ root.innerHTML='<section class="nexo-notice-panel" role="dialog" aria-modal="true" aria-labelledby="nexoNoticeTitle"><header class="nexo-notice-head"><div><span class="nexo-notice-eyebrow">CENTRAL DE AVISOS</span><h2 id="nexoNoticeTitle">Notificações</h2><p>O que merece sua atenção nas finanças.</p></div><button type="button" class="nexo-notice-close" aria-label="Fechar" onclick="closeNotificationCenter()">×</button></header><div class="nexo-notice-body"><div class="nexo-notice-overview"><div class="nexo-notice-stat"><span>Lançamentos pendentes</span><strong>'+pending.length+'</strong><small>'+money(pendingTotal)+' para conferir</small></div><div class="nexo-notice-stat"><span>Contas recorrentes</span><strong>'+pendingRecurring.length+'</strong><small>Compromissos cadastrados</small></div></div><section class="nexo-notice-section"><div class="nexo-notice-section-head"><div><h3>Precisam de atenção</h3><p>Lançamentos ainda não concluídos</p></div><span class="nexo-notice-count">'+pending.length+'</span></div>'+txHtml+'<div class="nexo-notice-actions"><button type="button" class="nexo-notice-action" onclick="openNotificationDestination(\'transactions\')">Ver lançamentos <span>›</span></button></div></section><section class="nexo-notice-section"><div class="nexo-notice-section-head"><div><h3>Contas recorrentes</h3><p>Despesas fixas deste perfil</p></div><span class="nexo-notice-count">'+pendingRecurring.length+'</span></div>'+recurringHtml+'<div class="nexo-notice-actions"><button type="button" class="nexo-notice-action" onclick="openNotificationDestination(\'recurring\')">Ver contas <span>›</span></button></div></section></div><footer class="nexo-notice-footer">Informações atualizadas com base nos seus lançamentos e contas cadastradas.</footer></section>';
+ root.addEventListener('click',event=>{if(event.target===root)closeNotificationCenter()});
+ document.body.appendChild(root);document.addEventListener('keydown',nexoNotificationEscape);
+ const close=root.querySelector('.nexo-notice-close');if(close)close.focus();
 }
 async function logoutDemo(){if(!confirm('Deseja sair da sua conta?'))return;const {error}=await supabaseClient.auth.signOut();if(error){alert('Não foi possível encerrar a sessão: '+error.message);return;}authenticatedUser=null;sessionRole=null;nexoCloudReady=false;data=emptyNexoData();document.body.classList.remove('authenticated');updateMobileFab();document.getElementById('authPassword').value='';document.getElementById('authEmail').value='';document.getElementById('authError').classList.remove('show');}
 function pageName(id){return ({dashboard:'Início',transactions:'Lançamentos',accounts:'Contas',home:'Nossa Casa',settlements:'Acertos com João e Laura',goals:'Metas',reports:'Relatórios',more:'Mais'})[id]||'NEXO'}
