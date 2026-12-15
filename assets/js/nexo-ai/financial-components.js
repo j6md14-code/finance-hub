@@ -21,7 +21,7 @@
     head.append(el("small","nexo-ai-muted",String(c.count||0)+" lançamento(s) no período"));wrap.append(head);
     (c.items||[]).forEach(item=>{
       const row=el("article","nexo-ai-transaction-row"),main=el("div","nexo-ai-transaction-main"),side=el("div","nexo-ai-transaction-side");
-      main.append(el("b","",item.description||"Lançamento sem descrição"),el("span","nexo-ai-muted",[(item.category||"Sem categoria"),(item.status||"")].filter(Boolean).join(" · ")));
+      main.append(el("b","",item.description||"Lançamento sem descrição"),el("span","nexo-ai-muted",[(item.category||"Sem categoria"),(item.status||""), (item.paymentMethod||"")].filter(Boolean).join(" · ")));
       side.append(el("strong","",window.NexoFormat.money(item.value||0)),el("small","nexo-ai-muted",window.NexoFormat.date(item.date)));
       row.append(main,side);wrap.append(row);
     });
