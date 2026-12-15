@@ -56,7 +56,7 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
       description:String(r.desc||r.name||"Conta recorrente"),
       category:String(r.category||"Conta recorrente"),
       value:moneyRound(n(r.value)),
-      status:String(r.status||"Pendente"),
+      status:r.paidMonths&&r.paidMonths[current]?"Paga":String(r.status||"Pendente"),
       paymentMethod:String(r.payment||r.paymentMethod||"")
     });
   }
