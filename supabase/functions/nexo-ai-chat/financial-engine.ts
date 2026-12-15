@@ -145,6 +145,9 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
       return [...grouped.entries()].map(([label,value])=>({label,value,percent:rows.reduce((s,x)=>s+(Number(x.value)||0),0)>0?value/rows.reduce((s,x)=>s+(Number(x.value)||0),0)*100:0})).sort((a,b)=>b.value-a.value);
     };
     const paidExpenses=expenseRows.filter((x:any)=>paidStatus(x.status)).reduce((s:number,x:any)=>s+(Number(x.value)||0),0);
+    const incomeExpected=incomeRows.reduce((s:number,x:any)=>s+(Number(x.value)||0),0);
+    const incomeReceived=incomeRows.filter((x:any)=>paidStatus(x.status)).reduce((s:number,x:any)=>s+(Number(x.value)||0),0);
+    const incomePending=Math.max(0,incomeExpected-incomeReceived);
     const pendingRows=expenseRows.filter((x:any)=>!paidStatus(x.status));
     const overdueRows=pendingRows.filter((x:any)=>x.date&&String(x.date).slice(0,10)<String(facts.today||""));
     const pendingTotal=pendingRows.reduce((s:number,x:any)=>s+(Number(x.value)||0),0);
@@ -160,11 +163,11 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
       {
         id:"income",icon:"✦",title:"Receitas do mês",subtitle:"Tudo o que você recebeu e as fontes de renda.",
         metrics:[
-          {label:"Total recebido",value:Number(metrics.income)||0,format:"currency"},
-          {label:"Lançamentos",value:incomeRows.length,format:"number"},
-          {label:"Média por entrada",value:incomeRows.length?(Number(metrics.income)||0)/incomeRows.length:0,format:"currency"}
+          {label:"Total recebido",value:incomeReceived,format:"currency"},
+          {label:"Previsto",value:incomeExpected,format:"currency"},
+          {label:"Pendentes",value:incomePending,format:"currency",tone:"danger"}
         ],
-        categories:groupCategories(incomeRows),rows:incomeRows.map(toRow),emptyMessage:"Nenhuma receita registrada neste mês."
+        categories:groupCategories(incomeRows.filter((x:any)=>paidStatus(x.status))),rows:incomeRows.map(toRow),emptyMessage:"Nenhuma receita registrada neste mês."
       },
       {
         id:"expenses",icon:"◉",title:"Despesas do mês",subtitle:"Todas as despesas, por categoria e situação de pagamento.",
