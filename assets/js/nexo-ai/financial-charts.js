@@ -1,0 +1,29 @@
+(function(){
+  const NS="http://www.w3.org/2000/svg";
+  function svgEl(tag,attrs){const n=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,String(v)));return n}
+  function render(c){
+    const wrap=document.createElement("div");wrap.className="nexo-ai-chart";
+    const title=document.createElement("b");title.className="nexo-ai-chart-title";title.textContent=c.title||"Análise";wrap.append(title);
+    const data=(c.data||[]).slice(0,12);if(!data.length){const p=document.createElement("p");p.className="nexo-ai-muted";p.textContent="Não há dados suficientes para este gráfico.";wrap.append(p);return wrap}
+    const width=640,height=250,pad=34,plotW=width-pad*2,plotH=height-62,max=Math.max(1,...data.map(d=>Number(d.value)||0));
+    const svg=svgEl("svg",{viewBox:`0 0 ${width} ${height}`,role:"img","aria-label":c.title||"Gráfico financeiro"});
+    svg.append(svgEl("line",{x1:pad,y1:plotH+12,x2:width-pad,y2:plotH+12,stroke:"currentColor","stroke-opacity":".18"}));
+    if(c.chartType==="line"){
+      const pts=data.map((d,i)=>[pad+(data.length===1?plotW/2:i*plotW/(data.length-1)),plotH+12-(Number(d.value)||0)/max*(plotH-18)]);
+      svg.append(svgEl("polyline",{points:pts.map(p=>p.join(",")).join(" "),fill:"none",stroke:"var(--nexo-ai-accent)","stroke-width":"4","stroke-linecap":"round","stroke-linejoin":"round"}));
+      pts.forEach(p=>svg.append(svgEl("circle",{cx:p[0],cy:p[1],r:5,fill:"var(--nexo-ai-accent)"})));
+    }else if(c.chartType==="doughnut"){
+      const total=data.reduce((a,d)=>a+(Number(d.value)||0),0)||1;let offset=0;const circumference=2*Math.PI*68;
+      const colors=["#6d8df5","#36b69a","#e6a44b","#a58be8","#e47e8c","#69b7d3"];
+      const group=svgEl("g",{transform:"translate(320 112) rotate(-90)"});
+      data.forEach((d,i)=>{const length=(Number(d.value)||0)/total*circumference;group.append(svgEl("circle",{cx:0,cy:0,r:68,fill:"none",stroke:colors[i%colors.length],"stroke-width":25,"stroke-dasharray:`${length} ${circumference-length}`,"stroke-dashoffset":-offset}));offset+=length});
+      svg.append(group);
+    }else{
+      const step=plotW/data.length,barW=Math.min(42,step*.58);
+      data.forEach((d,i)=>{const v=Number(d.value)||0,h=v/max*(plotH-18),x=pad+i*step+(step-barW)/2,y=plotH+12-h;svg.append(svgEl("rect",{x,y,width:barW,height:h,rx:6,fill:"var(--nexo-ai-accent)",opacity:.9}))});
+    }
+    data.forEach((d,i)=>{const x=pad+(i+.5)*plotW/data.length,t=svgEl("text",{x,y:height-14,"text-anchor":"middle",fill:"currentColor","font-size":12,opacity:.72});t.textContent=String(d.label||"").slice(0,12);svg.append(t)});
+    wrap.append(svg);return wrap;
+  }
+  window.NexoFinancialCharts={render};
+})();
