@@ -1475,6 +1475,18 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
 .nexo-chat-disclaimer{flex:0 0 auto!important}
 @media(max-width:700px){.nexo-chat-quick{padding:10px!important}.nexo-chat-quick-list{gap:6px!important}.nexo-chat-quick-list button{font-size:10px!important;padding:8px 10px!important}.nexo-chat-log{height:220px!important;min-height:150px!important;max-height:220px!important;flex-basis:220px!important;padding:11px!important}.nexo-chat-heading h2{font-size:19px!important}}
 </style>
+<style id="nexo-consolidated-navigation">
+.nexo-section-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:5px;border:1px solid var(--line,#e6e8ef);border-radius:14px;background:var(--panel,#fff);width:fit-content;max-width:100%}
+.nexo-section-tab{appearance:none;border:0;border-radius:10px;padding:10px 15px;background:transparent;color:var(--muted,#78839a);font:600 13px/1.2 inherit;cursor:pointer;white-space:nowrap}
+.nexo-section-tab.active{background:#6546d8;color:#fff;box-shadow:0 4px 12px #6546d82b}
+.nexo-subpage{min-width:0}
+#transactions[data-nexo-active="business"]>.page-head,#transactions[data-nexo-active="law"]>.page-head,#planning[data-nexo-active="goals"]>.page-head,#assistant[data-nexo-active="reports"]>.page-head{display:none}
+@media(max-width:700px){
+ .nexo-section-tabs{display:flex;width:100%;overflow-x:auto;flex-wrap:nowrap;gap:5px;margin:0 0 13px;padding:4px;scrollbar-width:none}
+ .nexo-section-tabs::-webkit-scrollbar{display:none}
+ .nexo-section-tab{flex:0 0 auto;padding:10px 13px;font-size:12px}
+}
+</style>
 </head>
 <body class="mobile-f">
 <section class="auth-screen" id="authScreen">
