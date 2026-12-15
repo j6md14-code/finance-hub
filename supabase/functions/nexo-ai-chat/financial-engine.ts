@@ -62,17 +62,42 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   return {facts,candidates,raw:{transactions:tx,accounts,assets,goals,recurring,settlements:merged.settlements}};
 }
 export function buildComponents(types:string[],context:ReturnType<typeof buildFinancialContext>){
-  const {facts}=context,m=facts.metrics,out:any[]=[];
-  for(const type of types){
-    if(type==="metric_grid"&&facts.hasFinancialHistory)out.push({type:"metric_grid",items:[{label:"Receitas no mês",value:m.income},{label:"Despesas no mês",value:m.expense},{label:"Resultado do mês",value:m.result,note:m.result>=0?"Saldo positivo":"Resultado negativo"},...(m.savingsPercent!==null?[{label:"Economia",value:m.savingsPercent,format:"percent"}]:[])]});
-    if(type==="balance_metrics")out.push({type:"metric_grid",items:[...(arr(raw.accounts).length?[{label:"Saldo em contas",value:m.accountBalance}]:[]),...(arr(raw.assets).length?[{label:"Ativos cadastrados",value:m.assetValue}]:[]),...(arr(raw.cards).length?[{label:"Utilizado em cartões",value:m.cardUsed,note:"De "+m.cardLimit.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+" de limite"}]:[]),...(m.pendingTransactionCount?[{label:"Lançamentos pendentes",value:m.pendingTransactionValue,note:m.pendingTransactionCount+" registro(s)"}]:[])]});
-    if(type==="category_chart"&&arr(facts.categories).length)out.push({type:"chart",chartType:"doughnut",title:"Despesas por categoria · mês atual",data:arr(facts.categories).map(x=>({label:x.label,value:x.value}))});
-    if(type==="trend_chart"&&arr(facts.lastSix).some(x=>x.income||x.expense))out.push({type:"chart",chartType:"bar",title:"Receitas x despesas · últimos seis meses",data:arr(facts.lastSix).map(x=>({label:x.label,income:x.income,expense:x.expense}))});
-    if(type==="progress"&&arr(facts.progressItems).length)out.push({type:"progress",items:arr(facts.progressItems)});
-    if(type==="schedule"&&arr(facts.upcoming).length)out.push({type:"schedule",items:arr(facts.upcoming)});
-    if(type==="projection"&&facts.projection)out.push({type:"projection",title:"Cenário estimado para 12 meses",text:"Mantida a média recente, a variação estimada seria de "+facts.projection.estimatedNetChange.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+". Premissa: "+facts.projection.assumption});
-    if(type==="diagnosis")out.push({type:"diagnosis",title:"Leitura financeira",text:arr(facts.dataLimitations).length?arr(facts.dataLimitations).join(" "):"Resultado do mês: "+m.result.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+"."});
-    if(type==="settlement_report"&&arr(facts.settlementItems).length){const items=arr(facts.settlementItems);out.push({type:"metric_grid",items:[{label:"Total dos acertos",value:moneyRound(items.reduce((a,x)=>a+n(x.total),0))},{label:"Já pago",value:moneyRound(items.reduce((a,x)=>a+n(x.paid),0))},{label:"Saldo pendente",value:moneyRound(items.reduce((a,x)=>a+n(x.remaining),0))}]});out.push({type:"schedule",items:items.filter(x=>x.remaining>0).slice(0,10).map(x=>({date:x.date||today,label:x.label+" · "+x.installments+" parcela(s)",value:x.remaining}))});}\n    if(type==="recommendation")out.push({type:"recommendation",title:"Próximo passo",text:m.pendingRecurringCount?"Revise as "+m.pendingRecurringCount+" recorrências ainda não marcadas como pagas neste mês, totalizando "+m.pendingRecurring.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+".":"Continue registrando as movimentações para melhorar a precisão das comparações e projeções."});
+  const facts=context?.facts||{},metrics=facts.metrics||{},raw=context?.raw||{};
+  const list=(v:any)=>Array.isArray(v)?v:[];
+  const money=(v:number)=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  const out:any[]=[];
+  for(const type of list(types)){
+    if(type==="metric_grid"&&facts.hasFinancialHistory)out.push({type:"metric_grid",items:[
+      {label:"Receitas no mês",value:Number(metrics.income)||0},
+      {label:"Despesas no mês",value:Number(metrics.expense)||0},
+      {label:"Resultado do mês",value:Number(metrics.result)||0,note:(Number(metrics.result)||0)>=0?"Saldo positivo":"Resultado negativo"},
+      ...(metrics.savingsPercent!==null&&metrics.savingsPercent!==undefined?[{label:"Economia",value:Number(metrics.savingsPercent)||0,format:"percent"}]:[])
+    ]});
+    if(type==="balance_metrics"){
+      const items:any[]=[];
+      if(list(raw.accounts).length)items.push({label:"Saldo em contas",value:Number(metrics.accountBalance)||0});
+      if(list(raw.assets).length)items.push({label:"Ativos cadastrados",value:Number(metrics.assetValue)||0});
+      if(list(raw.cards).length)items.push({label:"Utilizado em cartões",value:Number(metrics.cardUsed)||0,note:"De "+money(metrics.cardLimit)+" de limite"});
+      if(Number(metrics.pendingTransactionCount)>0)items.push({label:"Lançamentos pendentes",value:Number(metrics.pendingTransactionValue)||0,note:metrics.pendingTransactionCount+" registro(s)"});
+      if(items.length)out.push({type:"metric_grid",items:items.slice(0,4)});
+    }
+    if(type==="category_chart"&&list(facts.categories).length)out.push({type:"chart",chartType:"doughnut",title:"Despesas por categoria · mês atual",data:list(facts.categories).map((x:any)=>({label:String(x.label||"Categoria"),value:Number(x.value)||0}))});
+    if(type==="trend_chart"&&list(facts.lastSix).some((x:any)=>Number(x.income)||Number(x.expense)))out.push({type:"chart",chartType:"bar",title:"Receitas x despesas · últimos seis meses",data:list(facts.lastSix).map((x:any)=>({label:String(x.label||""),income:Number(x.income)||0,expense:Number(x.expense)||0}))});
+    if(type==="progress"&&list(facts.progressItems).length)out.push({type:"progress",items:list(facts.progressItems).slice(0,5)});
+    if(type==="schedule"&&list(facts.upcoming).length)out.push({type:"schedule",items:list(facts.upcoming).slice(0,10)});
+    if(type==="projection"&&facts.projection)out.push({type:"projection",title:"Cenário estimado para 12 meses",text:"Mantida a média recente, a variação estimada seria de "+money(facts.projection.estimatedNetChange)+". Premissa: "+String(facts.projection.assumption||"Média recente mantida constante.")});
+    if(type==="diagnosis")out.push({type:"diagnosis",title:"Leitura financeira",text:list(facts.dataLimitations).length?list(facts.dataLimitations).join(" "):"Resultado do mês: "+money(metrics.result)+"."});
+    if(type==="settlement_report"&&list(facts.settlementItems).length){
+      const items=list(facts.settlementItems);
+      out.push({type:"metric_grid",items:[
+        {label:"Total dos acertos",value:items.reduce((a:number,x:any)=>a+(Number(x.total)||0),0)},
+        {label:"Já pago",value:items.reduce((a:number,x:any)=>a+(Number(x.paid)||0),0)},
+        {label:"Saldo pendente",value:items.reduce((a:number,x:any)=>a+(Number(x.remaining)||0),0)}
+      ]});
+      const schedule=items.filter((x:any)=>Number(x.remaining)>0).slice(0,10).map((x:any)=>({date:String(x.date||new Date().toISOString().slice(0,10)),label:String(x.label||"Acerto")+" · "+Number(x.installments||1)+" parcela(s)",value:Number(x.remaining)||0}));
+      if(schedule.length)out.push({type:"schedule",items:schedule});
+    }
+    if(type==="recommendation")out.push({type:"recommendation",title:"Próximo passo",text:Number(metrics.pendingRecurringCount)>0?"Revise as "+metrics.pendingRecurringCount+" recorrências ainda não marcadas como pagas neste mês, totalizando "+money(metrics.pendingRecurring)+".":"Continue registrando as movimentações para melhorar a precisão das comparações e projeções."});
   }
   return out.slice(0,6);
 }
