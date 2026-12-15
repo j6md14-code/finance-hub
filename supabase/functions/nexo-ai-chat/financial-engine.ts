@@ -19,40 +19,56 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   const categories=[...categoryMap.entries()].map(([label,value])=>({label,value:moneyRound(value)})).sort((a,b)=>b.value-a.value).slice(0,8);
   const accounts=profileRows(merged.accounts);
   const accountBalance=moneyRound(accounts.reduce((a,x)=>a+n(x.balance),0));
+  const cards=profileRows(merged.cards);
+  const cardUsed=moneyRound(cards.reduce((a,x)=>a+n(x.used),0));
+  const cardLimit=moneyRound(cards.reduce((a,x)=>a+n(x.limit),0));
+  const pendingTransactions=tx.filter(t=>t.status==="Pendente");
+  const pendingTransactionValue=moneyRound(pendingTransactions.reduce((a,t)=>a+n(t.value),0));
   const assets=profileRows(merged.assets);
   const assetValue=moneyRound(assets.reduce((a,x)=>a+n(x.value??x.currentValue??x.amount),0));
   const goals=profileRows(merged.goals);
   const goalItems=goals.map(g=>{const target=n(g.target??g.amount),currentValue=n(g.current??g.saved);return {label:String(g.name||"Meta"),percent:target>0?Math.max(0,Math.min(100,moneyRound(currentValue/target*100))):0,detail:target>0?currentValue.toLocaleString("pt-BR")+" de "+target.toLocaleString("pt-BR"):"Meta sem valor-alvo definido"}});
+  const budgets=profileRows(merged.budgets);
+  const budgetItems=budgets.map(b=>{const target=n(b.amount),used=moneyRound(expenses.filter(t=>String(t.category||"").toLowerCase()===String(b.category||"").toLowerCase()).reduce((a,t)=>a+n(t.value),0));return {label:"Orçamento · "+String(b.category||"Categoria"),percent:target>0?moneyRound(used/target*100):0,detail:used.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+" de "+target.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}});
   const recurring=profileRows(merged.recurring);
   const pendingRecurring=recurring.filter(r=>!(r.paidMonths&&r.paidMonths[current]));
   const pendingValue=moneyRound(pendingRecurring.reduce((a,r)=>a+n(r.value),0));
   const lastSix=Array.from({length:6},(_,i)=>{const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-(5-i),1));const key=monthKey(d);const rows=tx.filter(t=>String(t.date||"").slice(0,7)===key);return {label:d.toLocaleDateString("pt-BR",{month:"short",timeZone:"UTC"}),income:moneyRound(rows.filter(t=>t.type==="Receita").reduce((a,t)=>a+n(t.value),0)),expense:moneyRound(rows.filter(t=>t.type==="Despesa").reduce((a,t)=>a+n(t.value),0))}});
-  const datedMonths=lastSix.filter(x=>x.income>0||x.expense>0).length;
-  const recent=lastSix.slice(-3);
+  const recent=lastSix.filter(x=>x.income>0||x.expense>0).slice(-3);
   const avgIncome=recent.reduce((a,x)=>a+x.income,0)/Math.max(1,recent.length);
   const avgExpense=recent.reduce((a,x)=>a+x.expense,0)/Math.max(1,recent.length);
-  const projection=datedMonths>=3?{months:12,monthlyNet:moneyRound(avgIncome-avgExpense),estimatedNetChange:moneyRound((avgIncome-avgExpense)*12),assumption:"Média dos últimos três meses com dados, mantida constante por 12 meses."}:null;
-  const upcoming=pendingRecurring.map(r=>{const day=Math.max(1,Math.min(28,n(r.due)||1));const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),day));if(d<now)d.setUTCMonth(d.getUTCMonth()+1);return {date:d.toISOString().slice(0,10),label:String(r.desc||"Conta recorrente"),value:n(r.value)};}).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
+  const projection=recent.length===3?{months:12,monthlyNet:moneyRound(avgIncome-avgExpense),estimatedNetChange:moneyRound((avgIncome-avgExpense)*12),assumption:"Média dos três últimos meses com movimentações, mantida constante por 12 meses."}:null;
+  const today=now.toISOString().slice(0,10);
+  const recurringSchedule=pendingRecurring.map(r=>{const day=Math.max(1,Math.min(28,n(r.due)||1));const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),day));if(d.toISOString().slice(0,10)<today)d.setUTCMonth(d.getUTCMonth()+1);return {date:d.toISOString().slice(0,10),label:String(r.desc||"Conta recorrente"),value:n(r.value)};});
+  const transactionSchedule=pendingTransactions.filter(t=>String(t.date||"").slice(0,10)>=today).map(t=>({date:String(t.date).slice(0,10),label:String(t.desc||"Lançamento pendente"),value:n(t.value)}));
+  const installmentSchedule=merged.settlements.flatMap(item=>{
+    const totalCents=Math.max(0,Math.round(n(item.value)*100)),count=Math.max(1,Math.floor(n(item.installments)||1));
+    const baseCents=Math.floor(totalCents/count),first=String(item.firstDue||item.date||today).slice(0,10),firstDate=new Date(first+"T12:00:00Z");
+    let paidLeft=Math.max(0,Math.round(n(item.paid)*100));const parts=[];
+    for(let i=0;i<count;i++){const amountCents=i===count-1?totalCents-baseCents*(count-1):baseCents;const paidHere=Math.min(amountCents,paidLeft);paidLeft-=paidHere;const due=new Date(Date.UTC(firstDate.getUTCFullYear(),firstDate.getUTCMonth()+i,firstDate.getUTCDate()));const manuallyPaid=!!(item.paidInstallments&&item.paidInstallments[i]);const remaining=manuallyPaid?0:Math.max(0,amountCents-paidHere)/100;if(remaining>0&&due.toISOString().slice(0,10)>=today)parts.push({date:due.toISOString().slice(0,10),label:"Parcela · "+String(item.desc||"Acerto"),value:remaining});}
+    return parts;
+  });
+  const upcoming=[...recurringSchedule,...transactionSchedule,...installmentSchedule].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,10);
   const hasTx=tx.length>0;
-  const facts={period:current,transactionCount:currentTx.length,hasFinancialHistory:hasTx,metrics:{income,expense,result,savingsPercent,accountBalance,assetValue,pendingRecurring:pendingValue,pendingRecurringCount:pendingRecurring.length},categories,lastSix,goals:goalItems,upcoming,projection,dataLimitations:[!hasTx?"Não há lançamentos financeiros suficientes para uma análise de transações.":null,accounts.length===0?"Não há contas bancárias cadastradas neste escopo.":null,assets.length===0?"Não há ativos cadastrados; patrimônio líquido não pode ser calculado com segurança.":null,income===0?"Não há receitas registradas no mês; percentual de economia não foi calculado.":null].filter(Boolean)};
+  const facts={period:current,transactionCount:currentTx.length,hasFinancialHistory:hasTx,metrics:{income,expense,result,savingsPercent,accountBalance,assetValue,cardUsed,cardLimit,pendingRecurring:pendingValue,pendingRecurringCount:pendingRecurring.length,pendingTransactionValue,pendingTransactionCount:pendingTransactions.length},categories,lastSix,goals:goalItems,progressItems:[...goalItems,...budgetItems],upcoming,projection,dataLimitations:[!hasTx?"Não há lançamentos financeiros suficientes para uma análise de transações.":null,accounts.length===0?"Não há contas bancárias cadastradas neste escopo.":null,assets.length===0?"Não há ativos cadastrados; patrimônio líquido não pode ser calculado com segurança.":null,income===0?"Não há receitas registradas no mês; percentual de economia não foi calculado.":null].filter(Boolean)};
   const candidates:string[]=["diagnosis","recommendation"];
   if(hasTx)candidates.push("metric_grid");
   if(categories.length)candidates.push("category_chart");
   if(lastSix.some(x=>x.income||x.expense))candidates.push("trend_chart");
-  if(goalItems.length)candidates.push("progress");
+  if(goalItems.length||budgetItems.length)candidates.push("progress");
   if(upcoming.length)candidates.push("schedule");
   if(projection)candidates.push("projection");
-  if(accounts.length||assets.length)candidates.push("balance_metrics");
+  if(accounts.length||assets.length||cards.length||pendingTransactions.length)candidates.push("balance_metrics");
   return {facts,candidates,raw:{transactions:tx,accounts,assets,goals,recurring,settlements:merged.settlements}};
 }
 export function buildComponents(types:string[],context:ReturnType<typeof buildFinancialContext>){
   const {facts}=context,m=facts.metrics,out:any[]=[];
   for(const type of types){
     if(type==="metric_grid"&&facts.hasFinancialHistory)out.push({type:"metric_grid",items:[{label:"Receitas no mês",value:m.income},{label:"Despesas no mês",value:m.expense},{label:"Resultado do mês",value:m.result,note:m.result>=0?"Saldo positivo":"Resultado negativo"},{label:"Economia",value:m.savingsPercent??0,format:"percent",note:m.savingsPercent===null?"Sem receitas registradas":undefined}]});
-    if(type==="balance_metrics")out.push({type:"metric_grid",items:[...(context.raw.accounts.length?[{label:"Saldo em contas",value:m.accountBalance}]:[]),...(context.raw.assets.length?[{label:"Ativos cadastrados",value:m.assetValue}]:[])]});
+    if(type==="balance_metrics")out.push({type:"metric_grid",items:[...(context.raw.accounts.length?[{label:"Saldo em contas",value:m.accountBalance}]:[]),...(context.raw.assets.length?[{label:"Ativos cadastrados",value:m.assetValue}]:[]),...(context.raw.cards.length?[{label:"Utilizado em cartões",value:m.cardUsed,note:"De "+m.cardLimit.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+" de limite"}]:[]),...(m.pendingTransactionCount?[{label:"Lançamentos pendentes",value:m.pendingTransactionValue,note:m.pendingTransactionCount+" registro(s)"}]:[])]});
     if(type==="category_chart"&&facts.categories.length)out.push({type:"chart",chartType:"doughnut",title:"Despesas por categoria · mês atual",data:facts.categories.map(x=>({label:x.label,value:x.value}))});
     if(type==="trend_chart"&&facts.lastSix.some(x=>x.income||x.expense))out.push({type:"chart",chartType:"bar",title:"Receitas x despesas · últimos seis meses",data:facts.lastSix.map(x=>({label:x.label,income:x.income,expense:x.expense}))});
-    if(type==="progress"&&facts.goals.length)out.push({type:"progress",items:facts.goals});
+    if(type==="progress"&&facts.progressItems.length)out.push({type:"progress",items:facts.progressItems});
     if(type==="schedule"&&facts.upcoming.length)out.push({type:"schedule",items:facts.upcoming});
     if(type==="projection"&&facts.projection)out.push({type:"projection",title:"Cenário estimado para 12 meses",text:"Mantida a média recente, a variação estimada seria de "+facts.projection.estimatedNetChange.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+". Premissa: "+facts.projection.assumption});
     if(type==="diagnosis")out.push({type:"diagnosis",title:"Leitura financeira",text:facts.dataLimitations.length?facts.dataLimitations.join(" "):"Resultado do mês: "+m.result.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+"."});
