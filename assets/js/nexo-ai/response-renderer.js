@@ -6,6 +6,7 @@
       case "chart":return window.NexoFinancialCharts.render(c);
       case "progress":return C.progress(c);
       case "schedule":return C.schedule(c);
+      case "transaction_list":return C.transactionList(c);
       case "diagnosis":return C.note(c,"diagnosis");
       case "recommendation":return C.note(c,"recommendation");
       case "projection":return C.note(c,"projection");
@@ -32,7 +33,7 @@
       const body=document.createElement("span");body.className="nexo-ai-answer-text";appendRichText(body,payload.text||"Não foi possível montar a resposta.");content.append(body);
       if(Array.isArray(payload.components))payload.components.forEach(c=>{const node=renderComponent(c);if(node)content.append(node)});
       bubble.append(content);
-      const expand=document.createElement("button");expand.type="button";expand.className="nexo-answer-expand";expand.innerHTML='<span aria-hidden="true">⤢</span> Ver resposta completa';
+      const expand=document.createElement("button");expand.type="button";expand.className="nexo-answer-expand";expand.style.cssText="position:static;display:inline-flex;align-self:flex-start;flex:0 0 auto;margin:10px 0 0;";expand.textContent="Ver resposta completa"
       expand.addEventListener("click",()=>openAnswerOverview(bubble));
       bubble.append(expand);
     }else bubble.textContent=String(payload);
@@ -56,7 +57,7 @@
     const clone=source.cloneNode(true);clone.classList.add("nexo-answer-overview-copy");
     const expand=clone.querySelector(".nexo-answer-expand");if(expand)expand.remove();
     const sourceCharts=source.querySelectorAll(".nexo-ai-chart-open");
-    clone.querySelectorAll(".nexo-ai-chart-open").forEach((button,index)=>button.addEventListener("click",()=>sourceCharts[index]?.click()));
+    clone.querySelectorAll(".nexo-ai-chart-open").forEach(button=>button.remove());
     content.append(clone);modal.classList.add("open");document.body.classList.add("nexo-answer-overview-open");
     modal.querySelector(".nexo-answer-overview-close").focus();
   }
