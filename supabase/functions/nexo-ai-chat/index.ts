@@ -15,7 +15,7 @@ Deno.serve(async(req)=>{
     const userClient=createClient(supabaseUrl,publishable,{global:{headers:{Authorization:auth}},auth:{persistSession:false,autoRefreshToken:false}});
     const {data:userData,error:userError}=await userClient.auth.getUser();
     if(userError||!userData.user)return json({error:"Sessão inválida ou expirada."},401);
-    const body=await req.json(),question=String(body.question||"").trim(),scope=String(body.scope||"");
+    const body=await req.json(),question=String(body.question||"").trim(),scope=String(body.scope||""),topic=String(body.topic||"");
     let conversationId=body.conversationId?String(body.conversationId):null;
     if(!question||question.length>2000)return json({error:"Pergunta vazia ou muito longa."},400);
     if(!["joao","laura","home"].includes(scope))return json({error:"Perfil financeiro inválido."},400);
