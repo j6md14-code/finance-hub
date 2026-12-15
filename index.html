@@ -935,6 +935,13 @@ body.mobile-f .tx-filter-button>.nexo-icon-plain{width:23px;height:23px;color:#7
 .topbar .notification-trigger{color:#1d3150!important;}
 .topbar .notification-trigger svg{stroke:#1d3150!important;}
 
+/* Navegação completa em desktop: sidebar com rolagem própria discreta e todos os módulos acessíveis. */
+@media(min-width:701px){
+ #sideNav{display:flex!important;flex-direction:column!important;gap:3px!important;max-height:calc(100vh - 180px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin!important}
+ #sideNav button{display:flex!important;flex:0 0 auto!important;min-height:43px!important;align-items:center!important;gap:10px!important;text-align:left!important}
+}
+.mobile-more-grid button .nexo-page-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#f0ecff;color:#5b35dc;font-size:18px}
+@media(max-width:700px){#mobileMoreGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}#mobileMoreGrid button{min-width:0!important;min-height:80px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important}}
 </style>
 
 <style id="nexo-brand-assets">
@@ -1368,6 +1375,21 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
     <button class="active" data-page="dashboard"><span class="ico">⌂</span>Início</button>
     <button data-page="transactions"><span class="ico">⇄</span>Lançamentos</button>
     <button data-page="accounts"><span class="ico">▣</span>Contas</button>
+    <button data-page="cards"><span class="ico">▤</span>Cartões</button>
+    <button data-page="recurring"><span class="ico">↻</span>Recorrências</button>
+    <button data-page="planning"><span class="ico">◎</span>Planejamento</button>
+    <button data-page="assets"><span class="ico">◇</span>Patrimônio</button>
+    <button data-page="business"><span class="ico">⌂</span>Imobiliário</button>
+    <button data-page="law"><span class="ico">§</span>Advocacia</button>
+    <button data-page="home"><span class="ico">⌂</span>Nossa Casa</button>
+    <button data-page="settlements"><span class="ico">⇆</span>Acertos (com Laura)</button>
+    <button data-page="goals"><span class="ico">◎</span>Metas</button>
+    <button data-page="reports"><span class="ico">▥</span>Relatórios</button>
+    <button data-page="assistant"><span class="ico">✦</span>NEXO AI</button>
+    <button data-page="settings"><span class="ico">⚙</span>Configurações</button>
+    <button class="active" data-page="dashboard"><span class="ico">⌂</span>Início</button>
+    <button data-page="transactions"><span class="ico">⇄</span>Lançamentos</button>
+    <button data-page="accounts"><span class="ico">▣</span>Contas</button>
     <button data-page="home"><span class="ico">⌂</span>Nossa Casa</button>
     <button data-page="settlements"><span class="ico">⇆</span>Acertos (com Laura)</button>
     <button data-page="goals"><span class="ico">◎</span>Metas</button>
@@ -1783,13 +1805,30 @@ function runMobileAddAction(type){closeMobileAddSheet();if(MOBILE_ADD_LABELS[typ
 function closeMobileAddSheet(){const sheet=document.getElementById('mobileAddBackdrop');if(sheet){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')}document.body.classList.remove('mobile-add-open')}
 function showNexoModal(){closeMobileAddSheet();const modal=document.getElementById('modal');const fields=document.getElementById('modalFields');if(fields)fields.scrollTop=0;modal.classList.add('open');document.body.classList.add('mobile-modal-open');}
 function closeNexoModalState(){document.getElementById('modal').classList.remove('open');document.body.classList.remove('mobile-modal-open')}
-function navigate(id){const allowedPages=['dashboard','transactions','accounts','cards','recurring','planning','assets','business','law','home','settlements','goals','reports','assistant','settings','more'];if(!allowedPages.includes(id))return;currentPage=id;document.body.classList.toggle('mobile-page-transactions',id==='transactions');document.body.classList.toggle('mobile-page-more',id==='more');document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));document.getElementById('crumb').textContent=pageName(id);renderAll();renderAccountMenu();updateMobileFab();window.scrollTo({top:0,behavior:'smooth'})}
+function navigate(id){
+ const section=document.getElementById(id);
+ if(!section||!section.classList.contains('section')){console.warn('NEXO: módulo não encontrado',id);return false}
+ const allowedPages=['dashboard','transactions','accounts','cards','recurring','planning','assets','business','law','home','settlements','goals','reports','assistant','settings','more'];
+ if(!allowedPages.includes(id))return false;
+ currentPage=id;
+ document.body.classList.toggle('mobile-page-transactions',id==='transactions');
+ document.body.classList.toggle('mobile-page-more',id==='more');
+ document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x===section));
+ document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
+ const crumb=document.getElementById('crumb');if(crumb)crumb.textContent=pageName(id);
+ try{renderAll();}catch(error){console.error('NEXO: erro ao renderizar módulo '+id,error);section.classList.add('active');}
+ try{renderAccountMenu();}catch(error){console.error(error)}
+ updateMobileFab();window.scrollTo({top:0,behavior:'smooth'});return true
+}
 decorateStaticIcons();
 updateDashboardDateLabels();
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-const mobilePages=[['cards','Cartões'],['recurring','Recorrências'],['planning','Planejamento'],['assets','Patrimônio'],['business','Imobiliário'],['law','Advocacia'],['home','Nossa Casa'],['settlements','Acertos com João e Laura'],['goals','Metas'],['reports','Relatórios'],['assistant','NEXO AI'],['settings','Configurações']];const mobileMoreGrid=document.getElementById('mobileMoreGrid');mobileMoreGrid.innerHTML=mobilePages.map(([id,label])=>`<button type="button" data-page="${id}">${pageIcon(id,'lg')}<b>${label}</b></button>`).join('');
-// Os botões de Mais são criados dinamicamente; conecte-os após a criação para que a navegação funcione no celular.
-mobileMoreGrid.querySelectorAll('button[data-page]').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.page)));
+const mobilePages=[['cards','Cartões','▤'],['recurring','Recorrências','↻'],['planning','Planejamento','◎'],['assets','Patrimônio','◇'],['business','Imobiliário','⌂'],['law','Advocacia','§'],['home','Nossa Casa','⌂'],['settlements','Acertos com João e Laura','⇄'],['goals','Metas','◎'],['reports','Relatórios','▥'],['assistant','NEXO AI','✦'],['settings','Configurações','⚙']];
+const mobileMoreGrid=document.getElementById('mobileMoreGrid');
+if(mobileMoreGrid){
+ mobileMoreGrid.innerHTML=mobilePages.map(([id,label,icon])=>'<button type="button" data-page="'+id+'"><span class="nexo-page-icon">'+icon+'</span><b>'+label+'</b></button>').join('');
+ mobileMoreGrid.querySelectorAll('button[data-page]').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.page)));
+}
 updateMobileFab();window.addEventListener('resize',updateMobileFab,{passive:true});
 function visibleTransactions(){return data.transactions.filter(t=>profile==='home'?t.profile==='home':t.profile===profile)}
 function sum(arr,fn){return arr.reduce((a,x)=>a+fn(x),0)}
