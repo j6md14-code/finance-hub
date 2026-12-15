@@ -3,9 +3,9 @@ const n=(v:unknown)=>Number.isFinite(Number(v))?Number(v):0;
 const monthKey=(d:Date)=>d.toISOString().slice(0,7);
 const moneyRound=(v:number)=>Math.round(v*100)/100;
 
-export function buildFinancialContext(payloads:Row[],scope:string,now=new Date()){
+export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   const merged:Row={transactions:[],accounts:[],cards:[],recurring:[],goals:[],assets:[],settlements:[],budgets:[]};
-  for(const p of payloads) for(const k of Object.keys(merged)) if(Array.isArray(p?.[k])) merged[k].push(...p[k]);
+  for(const row of rows){const p=row.payload||{};const sourceScope=String(row.scope||scope);for(const k of Object.keys(merged))if(Array.isArray(p?.[k]))merged[k].push(...p[k].map((item:Row)=>({...item,profile:item.profile||sourceScope})));}
   const profileRows=(rows:Row[])=>rows.filter(x=>scope==="home"?x.profile==="home":(!x.profile||x.profile===scope||x.profile==="home"));
   const tx=profileRows(merged.transactions).filter(t=>!["Cancelado","Cancelada","Estornado","Estornada"].includes(String(t.status||"")));
   const current=monthKey(now), currentTx=tx.filter(t=>String(t.date||"").slice(0,7)===current);
