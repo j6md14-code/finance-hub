@@ -1,4 +1,4 @@
-const ALLOWED=new Set(["metric_grid","category_chart","trend_chart","balance_metrics","progress","schedule","projection","diagnosis","recommendation","settlement_report","transaction_list"]);
+const ALLOWED=new Set(["metric_grid","category_chart","trend_chart","balance_metrics","progress","schedule","projection","diagnosis","recommendation","settlement_report","transaction_list","dashboard_overview"]);
 export function validateIntentResult(value:any,candidates:string[]){
   if(!value||typeof value.text!=="string"||typeof value.intent!=="string"||!Array.isArray(value.componentTypes))throw new Error("Resposta da IA inválida.");
   const allowed=new Set(candidates);
