@@ -53,6 +53,8 @@
     const content=modal.querySelector(".nexo-answer-overview-content");content.replaceChildren();
     const clone=source.cloneNode(true);clone.classList.add("nexo-answer-overview-copy");
     const expand=clone.querySelector(".nexo-answer-expand");if(expand)expand.remove();
+    const sourceCharts=source.querySelectorAll(".nexo-ai-chart-open");
+    clone.querySelectorAll(".nexo-ai-chart-open").forEach((button,index)=>button.addEventListener("click",()=>sourceCharts[index]?.click()));
     content.append(clone);modal.classList.add("open");document.body.classList.add("nexo-answer-overview-open");
     modal.querySelector(".nexo-answer-overview-close").focus();
   }
