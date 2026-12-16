@@ -1,14 +1,17 @@
 export type Row = Record<string, any>;
 const n=(v:unknown)=>Number.isFinite(Number(v))?Number(v):0;
 const monthKey=(d:Date)=>d.toISOString().slice(0,7);
+const zonedParts=(d:Date,timeZone:string)=>Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d).map(p=>[p.type,p.value]));
+const zonedDateKey=(d:Date,timeZone:string)=>{const p=zonedParts(d,timeZone);return `${p.year}-${p.month}-${p.day}`};
+const zonedMonthKey=(d:Date,timeZone:string)=>{const p=zonedParts(d,timeZone);return `${p.year}-${p.month}`};
 const moneyRound=(v:number)=>Math.round(v*100)/100;
 
-export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
+export function buildFinancialContext(rows:Row[],scope:string,now=new Date(),timeZone="America/Sao_Paulo"){
   const merged:Row={transactions:[],accounts:[],cards:[],recurring:[],goals:[],assets:[],settlements:[],budgets:[]};
   for(const row of rows){const p=row.payload||{};const sourceScope=String(row.scope||scope);for(const k of Object.keys(merged))if(Array.isArray(p?.[k]))merged[k].push(...p[k].map((item:Row)=>({...item,profile:item.profile||sourceScope})));}
   const profileRows=(rows:Row[])=>rows.filter(x=>scope==="home"?x.profile==="home":(!x.profile||x.profile===scope||x.profile==="home"));
   const tx=profileRows(merged.transactions).filter(t=>!["Cancelado","Cancelada","Estornado","Estornada"].includes(String(t.status||"")));
-  const current=monthKey(now), currentTx=tx.filter(t=>String(t.date||"").slice(0,7)===current);
+  const current=zonedMonthKey(now,timeZone), currentTx=tx.filter(t=>String(t.date||"").slice(0,7)===current);
   const incomes=currentTx.filter(t=>t.type==="Receita"), expenses=currentTx.filter(t=>t.type==="Despesa");
   const income=moneyRound(incomes.reduce((a,t)=>a+n(t.value),0));
   const expense=moneyRound(expenses.reduce((a,t)=>a+n(t.value),0));
@@ -39,7 +42,7 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   const daysInCurrentMonth=new Date(Date.UTC(currentYear,currentMonth,0)).getUTCDate();
   const pad=(v:number)=>String(v).padStart(2,"0");
   const monthlyExpenseItems:any[]=[];
-  for(const t of profileRows(merged.transactions).filter(t=>t.type==="Despesa"&&String(t.date||"").slice(0,7)===current)){
+  for(const t of tx.filter(t=>t.type==="Despesa"&&String(t.date||"").slice(0,7)===current)){
     monthlyExpenseItems.push({
       date:String(t.date||"").slice(0,10),
       description:String(t.desc||t.description||t.category||"Despesa"),
@@ -65,7 +68,7 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
       const totalCents=Math.max(0,Math.round(n(item.value)*100));
       const count=Math.max(1,Math.floor(n(item.installments)||1));
       const baseCents=Math.floor(totalCents/count);
-      const firstDate=new Date(String(item.firstDue||item.date||now.toISOString().slice(0,10)).slice(0,10)+"T12:00:00Z");
+      const firstDate=new Date(String(item.firstDue||item.date||zonedDateKey(now,timeZone)).slice(0,10)+"T12:00:00Z");
       if(!Number.isFinite(firstDate.getTime()))continue;
       let paidLeft=Math.max(0,Math.round(n(item.paid)*100));
       for(let i=0;i<count;i++){
@@ -92,13 +95,13 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date()){
   const monthlyExpenseTotal=moneyRound(expenseItems.reduce((sum,item)=>sum+n(item.value),0));
   const pendingRecurring=recurring.filter(r=>!(r.paidMonths&&r.paidMonths[current]));
   const pendingValue=moneyRound(pendingRecurring.reduce((a,r)=>a+n(r.value),0));
-  const lastSix=Array.from({length:6},(_,i)=>{const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-(5-i),1));const key=monthKey(d);const rows=tx.filter(t=>String(t.date||"").slice(0,7)===key);return {label:d.toLocaleDateString("pt-BR",{month:"short",timeZone:"UTC"}),income:moneyRound(rows.filter(t=>t.type==="Receita").reduce((a,t)=>a+n(t.value),0)),expense:moneyRound(rows.filter(t=>t.type==="Despesa").reduce((a,t)=>a+n(t.value),0))}});
+  const lastSix=Array.from({length:6},(_,i)=>{const d=new Date(Date.UTC(currentYear,currentMonth-1-(5-i),1));const key=monthKey(d);const rows=tx.filter(t=>String(t.date||"").slice(0,7)===key);return {label:d.toLocaleDateString("pt-BR",{month:"short",timeZone:"UTC"}),income:moneyRound(rows.filter(t=>t.type==="Receita").reduce((a,t)=>a+n(t.value),0)),expense:moneyRound(rows.filter(t=>t.type==="Despesa").reduce((a,t)=>a+n(t.value),0))}});
   const recent=lastSix.filter(x=>x.income>0||x.expense>0).slice(-3);
   const avgIncome=recent.reduce((a,x)=>a+x.income,0)/Math.max(1,recent.length);
   const avgExpense=recent.reduce((a,x)=>a+x.expense,0)/Math.max(1,recent.length);
   const projection=recent.length===3?{months:12,monthlyNet:moneyRound(avgIncome-avgExpense),estimatedNetChange:moneyRound((avgIncome-avgExpense)*12),assumption:"Média dos três últimos meses com movimentações, mantida constante por 12 meses."}:null;
-  const today=now.toISOString().slice(0,10);
-  const recurringSchedule=pendingRecurring.map(r=>{const day=Math.max(1,Math.min(28,n(r.due)||1));const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),day));if(d.toISOString().slice(0,10)<today)d.setUTCMonth(d.getUTCMonth()+1);return {date:d.toISOString().slice(0,10),label:String(r.desc||"Conta recorrente"),value:n(r.value)};});
+  const today=zonedDateKey(now,timeZone);
+  const recurringSchedule=pendingRecurring.map(r=>{const day=Math.max(1,Math.min(28,n(r.due)||1));const d=new Date(Date.UTC(currentYear,currentMonth-1,day));if(d.toISOString().slice(0,10)<today)d.setUTCMonth(d.getUTCMonth()+1);return {date:d.toISOString().slice(0,10),label:String(r.desc||"Conta recorrente"),value:n(r.value)};});
   const transactionSchedule=pendingTransactions.filter(t=>String(t.date||"").slice(0,10)>=today).map(t=>({date:String(t.date).slice(0,10),label:String(t.desc||"Lançamento pendente"),value:n(t.value)}));
   const installmentSchedule=merged.settlements.flatMap(item=>{
     const totalCents=Math.max(0,Math.round(n(item.value)*100)),count=Math.max(1,Math.floor(n(item.installments)||1));
@@ -207,21 +210,30 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
         emptyMessage:"Nenhum cartão cadastrado neste perfil."
       },
       {
-        id:"recurring",icon:"↻",title:"Recorrências e acertos",subtitle:"Contas recorrentes, parcelamentos e acertos entre João e Laura.",
+        id:"recurring",icon:"↻",title:"Contas recorrentes",subtitle:"Valores e vencimentos das despesas recorrentes.",
         metrics:[
-          {label:"Recorrências",value:recurringTotal,format:"currency"},
-          {label:"Parcelamentos",value:settlementRemaining,format:"currency"},
-          {label:"Acertos João e Laura",value:settlementTotal,format:"currency"}
+          {label:"Total recorrente",value:recurringTotal,format:"currency"},
+          {label:"Contas cadastradas",value:recurring.length,format:"number"},
+          {label:"Ainda não pagas",value:recurring.filter((x:any)=>!(x.paidMonths&&x.paidMonths[facts.period])).length,format:"number"}
         ],
         categories:[],
-        rows:[
-          ...recurring.map((x:any)=>({title:String(x.desc||x.name||"Conta recorrente"),subtitle:"Recorrência · vencimento dia "+String(x.due||"—"),value:Number(x.value)||0,date:dueDate(x.due),status:x.paidMonths&&x.paidMonths[facts.period]?"Paga":"Pendente"})),
-          ...settlements.map((x:any)=>({title:String(x.desc||"Acerto financeiro"),subtitle:"Acerto · "+String(x.installments||1)+" parcela(s)",value:Math.max(0,(Number(x.value)||0)-(Number(x.paid)||0)),date:String(x.firstDue||x.date||""),status:"Em andamento",note:"Total: "+money(Number(x.value)||0)+" · Pago: "+money(Number(x.paid)||0)}))
+        rows:recurring.map((x:any)=>({title:String(x.desc||x.name||"Conta recorrente"),subtitle:"Vencimento dia "+String(x.due||"—"),value:Number(x.value)||0,date:dueDate(x.due),status:x.paidMonths&&x.paidMonths[facts.period]?"Paga":"Pendente"})),
+        emptyMessage:"Nenhuma conta recorrente cadastrada neste perfil."
+      },
+      {
+        id:"assets",icon:"◇",title:"Patrimônio",subtitle:"Bens e ativos cadastrados neste perfil.",
+        metrics:[
+          {label:"Valor dos ativos",value:Number(metrics.assetValue)||0,format:"currency"},
+          {label:"Itens cadastrados",value:list(raw.assets).length,format:"number"}
         ],
-        emptyMessage:"Nenhuma recorrência ou acerto cadastrado neste perfil."
+        categories:[],
+        rows:list(raw.assets).map((x:any)=>({title:String(x.name||x.desc||"Ativo"),subtitle:String(x.type||x.category||"Patrimônio"),value:Number(x.value??x.currentValue??x.amount)||0,status:"Cadastrado"})),
+        emptyMessage:"Nenhum bem ou ativo cadastrado neste perfil."
       }
     ];
-    out.push({type:"dashboard_overview",title:"Visão financeira",variant:"six-panel",panels});
+    const panelByKind:Record<string,string>={income:"income",expenses:"expenses",pending:"pending",accounts:"accounts",cards:"cards",recurring:"recurring",assets:"assets"};
+    const selectedPanels=panelByKind[listKind]?panels.filter(panel=>panel.id===panelByKind[listKind]):panels;
+    out.push({type:"dashboard_overview",title:selectedPanels.length===1?selectedPanels[0].title:"Visão financeira",variant:selectedPanels.length===1?"focused":"six-panel",panels:selectedPanels});
   }
   if(list(types).includes("transaction_list")&&(listKind==="expenses"||listKind==="income")){
     const source=listKind==="expenses"?expenseRows:listKind==="income"?incomeRows:[];
@@ -255,7 +267,7 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
         {label:"Já pago",value:items.reduce((a:number,x:any)=>a+(Number(x.paid)||0),0)},
         {label:"Saldo pendente",value:items.reduce((a:number,x:any)=>a+(Number(x.remaining)||0),0)}
       ]});
-      const schedule=items.filter((x:any)=>Number(x.remaining)>0).slice(0,10).map((x:any)=>({date:String(x.date||new Date().toISOString().slice(0,10)),label:String(x.label||"Acerto")+" · "+Number(x.installments||1)+" parcela(s)",value:Number(x.remaining)||0}));
+      const schedule=items.filter((x:any)=>Number(x.remaining)>0).slice(0,10).map((x:any)=>({date:String(x.date||facts.today||""),label:String(x.label||"Acerto")+" · "+Number(x.installments||1)+" parcela(s)",value:Number(x.remaining)||0}));
       if(schedule.length)out.push({type:"schedule",items:schedule});
     }
     if(type==="recommendation")out.push({type:"recommendation",title:"Próximo passo",text:Number(metrics.pendingRecurringCount)>0?"Revise as "+metrics.pendingRecurringCount+" recorrências ainda não marcadas como pagas neste mês, totalizando "+money(metrics.pendingRecurring)+".":"Continue registrando as movimentações para melhorar a precisão das comparações e projeções."});

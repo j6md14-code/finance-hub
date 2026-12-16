@@ -16,6 +16,8 @@ Deno.serve(async(req)=>{
     const {data:userData,error:userError}=await userClient.auth.getUser();
     if(userError||!userData.user)return json({error:"Sessão inválida ou expirada."},401);
     const body=await req.json(),question=String(body.question||"").trim(),scope=String(body.scope||""),topic=String(body.topic||"");
+    let timezone="America/Sao_Paulo";
+    try{const requested=String(body.timezone||timezone);new Intl.DateTimeFormat("en-US",{timeZone:requested});timezone=requested}catch(_){}
     let conversationId=body.conversationId?String(body.conversationId):null;
     if(!question||question.length>2000)return json({error:"Pergunta vazia ou muito longa."},400);
     if(!["joao","laura","home"].includes(scope))return json({error:"Perfil financeiro inválido."},400);
@@ -26,13 +28,44 @@ Deno.serve(async(req)=>{
     const scopes=scope==="home"?["home"]:[scope,"home"];
     const {data:rows,error:stateError}=await userClient.from("finance_hub_state").select("scope,payload").in("scope",scopes);
     if(stateError)return json({error:"Não foi possível consultar os dados financeiros."},500);
-    const context=buildFinancialContext((rows||[]),scope);
+    const context=buildFinancialContext((rows||[]),scope,new Date(),timezone);
     const normalizedQuestion=question.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-    const listKind=/\b(despesa|despesas|gastei|gastos|saidas|saida|paguei|pagamentos|compras)\b/.test(normalizedQuestion)?"expenses":/\b(receita|receitas|recebi|recebimentos|entradas|ganhos|renda)\b/.test(normalizedQuestion)?"income":/\b(acerto|acertos|joao e laura)\b/.test(normalizedQuestion)?"settlements":/\b(recorrencia|recorrencias|recorrente|recorrentes)\b/.test(normalizedQuestion)?"recurring":/\b(contas bancarias|minhas contas|saldo.*conta)\b/.test(normalizedQuestion)?"accounts":/\b(cartao|cartoes|fatura|faturas|credito)\b/.test(normalizedQuestion)?"cards":/\b(pendente|pendentes|vencida|vencidas|a vencer)\b/.test(normalizedQuestion)?"pending":"";
-    const availableComponents=topic==="settlements"?context.candidates.filter((x:string)=>x==="settlement_report"):[...context.candidates];
-    if(listKind)availableComponents.push("dashboard_overview");
-    if(listKind==="expenses"&&context.facts.expenseCount>0)availableComponents.push("transaction_list");
-    if(listKind==="income"&&context.facts.incomeCount>0)availableComponents.push("transaction_list");
+    const has=(pattern:RegExp)=>pattern.test(normalizedQuestion);
+    let listKind=
+      topic==="settlements"||has(/\b(acerto|acertos|parcelas entre|joao e laura)\b/)?"settlements":
+      has(/\b(recorrencia|recorrencias|recorrente|recorrentes)\b/)?"recurring":
+      has(/\b(cartao|cartoes|fatura|faturas|credito)\b/)?"cards":
+      has(/\b(contas bancarias|minhas contas|saldo.*conta|saldo bancario)\b/)?"accounts":
+      has(/\b(pendente|pendentes|vencida|vencidas|em aberto|a vencer)\b/)?"pending":
+      has(/\b(receita|receitas|recebi|recebimentos|entradas|ganhos|renda)\b/)?"income":
+      has(/\b(despesa|despesas|gastei|gastos|saidas|saida|paguei|pagamentos|compras)\b/)?"expenses":
+      has(/\b(patrimonio|ativos|bens cadastrados)\b/)?"assets":
+      has(/\b(visao geral|panorama|analise completa|resumo geral|todas as minhas financas)\b/)?"overview":"";
+    const normalizeLabel=(value:string)=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+    let responseContext=context;
+    if(listKind==="expenses"){
+      const matchedCategory=(context.facts.categories||[]).find((item:any)=>normalizeLabel(normalizedQuestion).includes(normalizeLabel(item.label)));
+      if(matchedCategory){
+        const filtered=(context.facts.expenseItems||[]).filter((item:any)=>normalizeLabel(item.category)===normalizeLabel(matchedCategory.label));
+        const total=filtered.reduce((sum:number,item:any)=>sum+(Number(item.value)||0),0);
+        responseContext={...context,facts:{...context.facts,expenseItems:filtered,expenseCount:filtered.length,monthlyExpenseTotal:total,categories:[{label:matchedCategory.label,value:total}],metrics:{...context.facts.metrics,expense:total}}};
+      }
+    }
+    const focusedFacts=(()=>{
+      const f=responseContext.facts, m=f.metrics||{};
+      if(listKind==="expenses")return {period:f.period,today:f.today,expenseCount:f.expenseCount,monthlyExpenseTotal:f.monthlyExpenseTotal,expenseItems:f.expenseItems,categories:f.categories,metrics:{expense:m.expense}};
+      if(listKind==="income")return {period:f.period,incomeCount:f.incomeCount,incomeItems:f.incomeItems,metrics:{income:m.income}};
+      if(listKind==="pending")return {period:f.period,today:f.today,expenseItems:f.expenseItems,metrics:{pendingRecurring:m.pendingRecurring,pendingRecurringCount:m.pendingRecurringCount,pendingTransactionValue:m.pendingTransactionValue,pendingTransactionCount:m.pendingTransactionCount}};
+      if(listKind==="accounts")return {metrics:{accountBalance:m.accountBalance},accountCount:context.raw.accounts.length};
+      if(listKind==="cards")return {metrics:{cardUsed:m.cardUsed,cardLimit:m.cardLimit}};
+      if(listKind==="recurring")return {period:f.period,metrics:{pendingRecurring:m.pendingRecurring,pendingRecurringCount:m.pendingRecurringCount}};
+      if(listKind==="assets")return {metrics:{assetValue:m.assetValue},assetCount:context.raw.assets.length};
+      if(listKind==="settlements")return {settlementItems:f.settlementItems};
+      return f;
+    })();
+    const focusedCandidates:Record<string,string[]>={expenses:["dashboard_overview"],income:["dashboard_overview"],pending:["dashboard_overview"],accounts:["dashboard_overview"],cards:["dashboard_overview"],recurring:["dashboard_overview"],assets:["dashboard_overview"],settlements:["settlement_report"]};
+    const availableComponents=listKind?([...((focusedCandidates[listKind]||[]))]):[...context.candidates];
+    if(listKind==="overview")availableComponents.push("dashboard_overview");
     let history:any[]=[];
     if(conversationId){
       const {data:conversation,error}=await userClient.from("nexo_ai_conversations").select("id,scope").eq("id",conversationId).maybeSingle();
@@ -40,10 +73,10 @@ Deno.serve(async(req)=>{
       const {data:historyRows}=await userClient.from("nexo_ai_messages").select("role,content").eq("conversation_id",conversationId).order("created_at",{ascending:false}).limit(10);
       history=(historyRows||[]).reverse().map((m:any)=>({role:m.role,content:m.content}));
     }
-    const ai=await createNexoResponse(apiKey,question,context.facts,availableComponents,history);
-    if(listKind&&!ai.componentTypes.includes("dashboard_overview"))ai.componentTypes.unshift("dashboard_overview");
-    if(listKind&&availableComponents.includes("transaction_list")&&!ai.componentTypes.includes("transaction_list"))ai.componentTypes.unshift("transaction_list");
-    const components=buildComponents(ai.componentTypes,context,listKind);
+    const ai=await createNexoResponse(apiKey,question,focusedFacts,availableComponents,history);
+    if(listKind&&listKind!=="settlements"&&!ai.componentTypes.includes("dashboard_overview"))ai.componentTypes.unshift("dashboard_overview");
+    if(listKind==="settlements"&&!ai.componentTypes.includes("settlement_report"))ai.componentTypes.unshift("settlement_report");
+    const components=buildComponents(ai.componentTypes,responseContext,listKind);
     for(const component of components){if(component.type==="diagnosis"&&ai.diagnosis)component.text=ai.diagnosis;if(component.type==="recommendation"&&ai.recommendation)component.text=ai.recommendation;}
     const response={schemaVersion:"1.0",intent:ai.intent,text:ai.text,components};
     if(!conversationId){
