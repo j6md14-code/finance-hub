@@ -1828,12 +1828,7 @@ const seed={
  budgets:[],
  homeCategories:['Moradia','Alimentação','Contas básicas','Transporte','Lazer','Pets','Manutenção','Outros']
 };
-// Inicialização limpa do Nexo: remove uma única vez os dados demonstrativos antigos deste navegador.
-const NEXO_ZERO_START_KEY='nexo_zero_start_2026_11_v1';
-if(!localStorage.getItem(NEXO_ZERO_START_KEY)){
- localStorage.removeItem('financeHubDemo');
- localStorage.setItem(NEXO_ZERO_START_KEY,'1');
-}
+// Não limpar dados locais automaticamente: registros não sincronizados devem ser preservados.
 let data=loadData(),profile='joao',sessionRole='admin',currentPage='dashboard',modalType='';
 let nexoCloudReady=false,nexoLoadToken=0,nexoSaveTimer=null,nexoSaving=false,nexoSaveQueue=Promise.resolve(),nexoProfileSwitching=false;
 const NEXO_ARRAY_KEYS=['transactions','accounts','cards','recurring','goals','assets','commissions','law','settlements','contributions','budgets'];
@@ -1901,9 +1896,7 @@ async function saveNexoCloudNow(){
 }
 function persist(){localStorage.setItem('financeHubDemo',JSON.stringify(data));if(authenticatedUser&&nexoCloudReady&&!nexoProfileSwitching){clearTimeout(nexoSaveTimer);nexoSaveTimer=setTimeout(()=>saveNexoCloudNow(),350)}}
 
-// Zera uma única vez os orçamentos e metas demonstrativos da versão anterior.
-const NEXO_PLANNING_ZERO_KEY='nexo_planning_zero_2026_11_v1';
-if(!localStorage.getItem(NEXO_PLANNING_ZERO_KEY)){data.budgets=[];data.goals=[];persist();localStorage.setItem(NEXO_PLANNING_ZERO_KEY,'1')}
+// Orçamentos e metas são preservados; limpeza de dados exige ação explícita do usuário.
 function loadData(){try{let d=JSON.parse(localStorage.getItem('financeHubDemo'))||structuredClone(seed);if(!Array.isArray(d.homeCategories))d.homeCategories=['Moradia','Alimentação','Contas básicas','Transporte','Lazer','Pets','Manutenção','Outros'];if(!Array.isArray(d.budgets))d.budgets=[];if(!Array.isArray(d.goals))d.goals=[];return d}catch(e){let d=JSON.parse(JSON.stringify(seed));d.homeCategories=['Moradia','Alimentação','Contas básicas','Transporte','Lazer','Pets','Manutenção','Outros'];return d}}
 async function switchProfile(p){
  if(sessionRole!=='admin'||!['joao','laura'].includes(p)||p===profile||nexoProfileSwitching)return;
