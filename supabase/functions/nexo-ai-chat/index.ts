@@ -16,6 +16,8 @@ Deno.serve(async(req)=>{
     const {data:userData,error:userError}=await userClient.auth.getUser();
     if(userError||!userData.user)return json({error:"Sessão inválida ou expirada."},401);
     const body=await req.json(),question=String(body.question||"").trim(),scope=String(body.scope||""),topic=String(body.topic||"");
+    let timezone="America/Sao_Paulo";
+    try{const requested=String(body.timezone||timezone);new Intl.DateTimeFormat("en-US",{timeZone:requested});timezone=requested}catch(_){}
     let conversationId=body.conversationId?String(body.conversationId):null;
     if(!question||question.length>2000)return json({error:"Pergunta vazia ou muito longa."},400);
     if(!["joao","laura","home"].includes(scope))return json({error:"Perfil financeiro inválido."},400);
@@ -26,7 +28,7 @@ Deno.serve(async(req)=>{
     const scopes=scope==="home"?["home"]:[scope,"home"];
     const {data:rows,error:stateError}=await userClient.from("finance_hub_state").select("scope,payload").in("scope",scopes);
     if(stateError)return json({error:"Não foi possível consultar os dados financeiros."},500);
-    const context=buildFinancialContext((rows||[]),scope);
+    const context=buildFinancialContext((rows||[]),scope,new Date(),timezone);
     const normalizedQuestion=question.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     const has=(pattern:RegExp)=>pattern.test(normalizedQuestion);
     let listKind=
