@@ -31,7 +31,7 @@
   function dashboardOverview(c,expanded=false){
     if(Array.isArray(c.panels)&&c.panels.length){
       const grid=el("div","nexo-ai-six-panel-grid");
-      const colors=["#7356d8","#4c9df0","#43c99c","#e6a44b","#a58be8","#e47f99"];
+      const colors=["#00e676","#777777","#bdbdbd","#ff858b","#d99032","#4a4a4a"];
       c.panels.slice(0,6).forEach(panel=>{
         const card=el("section","nexo-ai-panel-card nexo-ai-panel-"+String(panel.id||"generic"));
         const head=el("header","nexo-ai-panel-head"),identity=el("div","nexo-ai-panel-identity",panel.icon||"✦"),heading=el("div","nexo-ai-panel-heading");
@@ -86,7 +86,7 @@
     if(metrics.childElementCount)wrap.append(metrics);
     if(Array.isArray(c.categories)&&c.categories.length){
       const total=c.categories.reduce((sum,x)=>sum+(Number(x.value)||0),0);
-      const area=el("div","nexo-ai-panel-category-area"),donut=el("div","nexo-ai-panel-donut"),colors=["#7356d8","#4c9df0","#43c99c","#e6a44b","#a58be8","#e47f99"];
+      const area=el("div","nexo-ai-panel-category-area"),donut=el("div","nexo-ai-panel-donut"),colors=["#00e676","#777777","#bdbdbd","#ff858b","#d99032","#4a4a4a"];
       let offset=0;const stops=[];c.categories.slice(0,12).forEach((item,index)=>{const share=total>0?Number(item.value||0)/total*100:0;stops.push(colors[index%colors.length]+" "+offset+"% "+(offset+share)+"%");offset+=share});
       donut.style.background=total>0?"conic-gradient("+stops.join(",")+")":"#e9eaf2";
       const center=el("div","nexo-ai-panel-donut-center");center.append(el("b","",window.NexoFormat.money(total)),el("small","","Total"));donut.append(center);
