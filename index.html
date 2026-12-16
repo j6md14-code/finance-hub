@@ -4034,8 +4034,8 @@ html[data-nexo-theme="dark"] body .section.active .btn.danger{background:#351d20
 <script id="nexo-theme-controller">
 (function(){
  const KEY="nexo_theme_preference_v1",root=document.documentElement,meta=document.querySelector('meta[name="theme-color"]');
- let current="light";
- try{current=localStorage.getItem(KEY)==="dark"?"dark":"light"}catch(_){}
+ let current="dark";
+ try{const saved=localStorage.getItem(KEY);if(saved==="dark"||saved==="light")current=saved}catch(_){}
  function paintButton(){
   const btn=document.getElementById("nexoThemeToggle");if(!btn)return;
   const dark=current==="dark";
@@ -4048,7 +4048,7 @@ html[data-nexo-theme="dark"] body .section.active .btn.danger{background:#351d20
   current=value==="dark"?"dark":"light";
   if(current==="dark")root.setAttribute("data-nexo-theme","dark");else root.removeAttribute("data-nexo-theme");
   root.style.colorScheme=current;
-  if(meta)meta.setAttribute("content",current==="dark"?"#070c09":"#f7f7fc");
+  if(meta)meta.setAttribute("content",current==="dark"?"#050505":"#f7f7fc");
   if(save){try{localStorage.setItem(KEY,current)}catch(_){}}
   paintButton();
  }
