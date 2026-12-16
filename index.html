@@ -3956,36 +3956,25 @@ html[data-nexo-theme="dark"] body .section.active .btn.danger{background:#351d20
 
 
 <style id="nexo-light-payment-button-fix">
-/* Modo claro: botões de pagamento não podem herdar o verde escuro do modo noturno. */
-html:not([data-nexo-theme="dark"]) body #transactions .tx-paid-action,
-html:not([data-nexo-theme="dark"]) body #transactions .mobile-tx-paid,
-html:not([data-nexo-theme="dark"]) body #recurring .recurring-paid-action,
-html:not([data-nexo-theme="dark"]) body .recurring-paid-action{
-  background:#e5f7ed!important;
+/* Modo claro: pendentes em branco + roxo da identidade visual do Dashboard.
+   Pagos mantêm o estado verde já aprovado. */
+html:not([data-nexo-theme="dark"]) body .tx-paid-action:not(.is-paid),
+html:not([data-nexo-theme="dark"]) body .mobile-tx-paid:not(.is-paid),
+html:not([data-nexo-theme="dark"]) body .recurring-paid-action:not(.is-paid){
+  background:#ffffff!important;
   background-image:none!important;
-  color:#087443!important;
-  border:1px solid #9bd9b8!important;
-  box-shadow:none!important;
+  color:#5932df!important;
+  border:1px solid #ded5ff!important;
+  box-shadow:0 2px 8px rgba(89,50,223,.07)!important;
 }
-html:not([data-nexo-theme="dark"]) body #transactions .tx-paid-action.is-paid,
-html:not([data-nexo-theme="dark"]) body #transactions .mobile-tx-paid.is-paid,
-html:not([data-nexo-theme="dark"]) body #recurring .recurring-paid-action.is-paid,
+html:not([data-nexo-theme="dark"]) body .tx-paid-action.is-paid,
+html:not([data-nexo-theme="dark"]) body .mobile-tx-paid.is-paid,
 html:not([data-nexo-theme="dark"]) body .recurring-paid-action.is-paid{
   background:#d4f1df!important;
+  background-image:none!important;
   color:#086338!important;
-  border-color:#83cda2!important;
-}
-html[data-nexo-theme="light"] body #transactions .tx-paid-action,
-html[data-nexo-theme="light"] body #transactions .mobile-tx-paid,
-html[data-nexo-theme="light"] body #recurring .recurring-paid-action,
-html[data-nexo-theme="light"] body .recurring-paid-action{
-  background:#e5f7ed!important;color:#087443!important;border-color:#9bd9b8!important;
-}
-html[data-nexo-theme="light"] body #transactions .tx-paid-action.is-paid,
-html[data-nexo-theme="light"] body #transactions .mobile-tx-paid.is-paid,
-html[data-nexo-theme="light"] body #recurring .recurring-paid-action.is-paid,
-html[data-nexo-theme="light"] body .recurring-paid-action.is-paid{
-  background:#d4f1df!important;color:#086338!important;border-color:#83cda2!important;
+  border:1px solid #83cda2!important;
+  box-shadow:none!important;
 }
 </style>
 
