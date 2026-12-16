@@ -1515,6 +1515,28 @@ html[data-nexo-theme="dark"] #recurring .page-head p,html[data-nexo-theme="dark"
 html[data-nexo-theme="dark"] .pill.ok{background:#102017!important;color:#00e676!important}
 html[data-nexo-theme="dark"] .pill.warn{background:#30230f!important;color:#ffd27a!important}
 html[data-nexo-theme="dark"] .pill.danger{background:#301316!important;color:#ff9298!important}
+/* Correção específica dos componentes que ainda traziam fundos e textos do tema claro. */
+html[data-nexo-theme="dark"] body #transactions .tx-recurring-card{
+ background:#0c0c0c!important;border:1px solid #282828!important;color:#f5f5f5!important;box-shadow:none!important;
+}
+html[data-nexo-theme="dark"] body #transactions .tx-recurring-card h1,
+html[data-nexo-theme="dark"] body #transactions .tx-recurring-card h2,
+html[data-nexo-theme="dark"] body #transactions .tx-recurring-card h3,
+html[data-nexo-theme="dark"] body #transactions .tx-recurring-card strong{color:#f5f5f5!important}
+html[data-nexo-theme="dark"] body #transactions .tx-recurring-card p,
+html[data-nexo-theme="dark"] body #transactions .tx-recurring-card small{color:#a3a3a3!important}
+html[data-nexo-theme="dark"] body #transactions .tx-recurring-card .table-wrap,
+html[data-nexo-theme="dark"] body #recurring .table-wrap{
+ background:#0c0c0c!important;border-color:#282828!important;color:#f5f5f5!important;
+}
+html[data-nexo-theme="dark"] body #recurring tbody td,
+html[data-nexo-theme="dark"] body #recurring tbody td strong,
+html[data-nexo-theme="dark"] body #recurring tbody td:first-child,
+html[data-nexo-theme="dark"] body #recurring tbody td:first-child strong{color:#f5f5f5!important}
+html[data-nexo-theme="dark"] body #recurring thead th{color:#a3a3a3!important}
+html[data-nexo-theme="dark"] body #recurring tbody tr{background:#0c0c0c!important;border-color:#282828!important}
+html[data-nexo-theme="dark"] body #transactions .tx-recurring-card .table-wrap,
+html[data-nexo-theme="dark"] body #transactions .tx-recurring-card table{background:#0c0c0c!important}
 html[data-nexo-theme="dark"] input,html[data-nexo-theme="dark"] select,html[data-nexo-theme="dark"] textarea{background:#101010!important;border-color:#333!important;color:#f5f5f5!important}
 body.nexo-profile-switching .app{pointer-events:none!important;user-select:none!important}body.nexo-profile-switching .topbar{opacity:.65!important}
 @media(max-width:700px){html[data-nexo-theme="dark"] body.mobile-f .content,html[data-nexo-theme="dark"] body.mobile-f .mobile-nav{background:#050505!important}html[data-nexo-theme="dark"] body.mobile-f #recurring tbody tr{background:#0c0c0c!important}}
