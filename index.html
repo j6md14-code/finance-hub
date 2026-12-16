@@ -3954,6 +3954,104 @@ html[data-nexo-theme="dark"] body .section.active .btn.danger{background:#351d20
 }
 </style>
 
+<style id="nexo-black-green-final-overrides">
+/* Correção final da identidade visual NEXO: preto + verde.
+   Sobrescreve regras mobile antigas que ainda forçavam branco e roxo. */
+html[data-nexo-theme="dark"]{
+  --bg:#050806;--panel:#0b110d;--panel2:#101a13;--line:#26382c;
+  --text:#edf5ef;--muted:#9eafa3;--green:#20c982;--purple:#72dda4;
+  color-scheme:dark;background:#050806!important;
+}
+html[data-nexo-theme="dark"] body,
+html[data-nexo-theme="dark"] body.mobile-f,
+html[data-nexo-theme="dark"] body:has(#dashboard){
+  background:#050806!important;color:#edf5ef!important;
+}
+/* Navegação inferior: fundo preto, divisória verde discreta e seleção verde. */
+@media(max-width:760px){
+  html[data-nexo-theme="dark"] body.mobile-f #mobileNav,
+  html[data-nexo-theme="dark"] body:has(#dashboard) #mobileNav,
+  html[data-nexo-theme="dark"] #mobileNav.mobile-nav{
+    background:rgba(5,8,6,.985)!important;
+    background-color:#050806!important;
+    border-top:1px solid #263d30!important;
+    box-shadow:0 -8px 28px rgba(0,0,0,.58)!important;
+    backdrop-filter:blur(18px)!important;
+  }
+  html[data-nexo-theme="dark"] #mobileNav button,
+  html[data-nexo-theme="dark"] body.mobile-f #mobileNav button{
+    background:transparent!important;color:#91a397!important;
+  }
+  html[data-nexo-theme="dark"] #mobileNav button.active,
+  html[data-nexo-theme="dark"] body.mobile-f #mobileNav button.active,
+  html[data-nexo-theme="dark"] body:has(#dashboard) #mobileNav button.active{
+    color:#42d995!important;background:transparent!important;
+  }
+  html[data-nexo-theme="dark"] #mobileNav button.mobile-nav-add,
+  html[data-nexo-theme="dark"] body.mobile-f #mobileNav button.mobile-nav-add,
+  html[data-nexo-theme="dark"] body:has(#dashboard) #mobileNav button.mobile-nav-add{
+    background:linear-gradient(135deg,#087b4c,#18bd78)!important;
+    border:3px solid #050806!important;color:#03170d!important;
+    box-shadow:0 6px 20px rgba(16,190,112,.28)!important;
+  }
+  html[data-nexo-theme="dark"] #mobileNav button.mobile-nav-add svg,
+  html[data-nexo-theme="dark"] #mobileNav button.mobile-nav-add svg path{
+    stroke:#03170d!important;
+  }
+  html[data-nexo-theme="dark"] #mobileNav button.mobile-nav-add span,
+  html[data-nexo-theme="dark"] #mobileNav button.mobile-nav-add span:after{
+    color:#03170d!important;
+  }
+}
+/* Contas recorrentes: remove títulos azul-marinho e ação lavanda herdados. */
+html[data-nexo-theme="dark"] body #recurring tbody tr,
+html[data-nexo-theme="dark"] body.mobile-f #recurring tbody tr{
+  background:#0c1510!important;color:#eaf4ed!important;
+  border:1px solid #263d30!important;box-shadow:none!important;
+}
+html[data-nexo-theme="dark"] body #recurring tbody td,
+html[data-nexo-theme="dark"] body.mobile-f #recurring tbody td{
+  background:transparent!important;color:#d4e2d8!important;border-color:#263d30!important;
+}
+html[data-nexo-theme="dark"] body #recurring tbody td:first-child,
+html[data-nexo-theme="dark"] body #recurring tbody td:first-child *,
+html[data-nexo-theme="dark"] body.mobile-f #recurring tbody td:first-child,
+html[data-nexo-theme="dark"] body.mobile-f #recurring tbody td:first-child *{
+  color:#edf7f0!important;
+}
+html[data-nexo-theme="dark"] body #recurring tbody td::before,
+html[data-nexo-theme="dark"] body.mobile-f #recurring tbody td::before{
+  color:#91a99a!important;
+}
+html[data-nexo-theme="dark"] body #recurring .recurring-paid-action,
+html[data-nexo-theme="dark"] body #recurring .tx-paid-action,
+html[data-nexo-theme="dark"] body.mobile-f #recurring .recurring-paid-action,
+html[data-nexo-theme="dark"] body.mobile-f #recurring .tx-paid-action{
+  background:linear-gradient(110deg,#087b4c,#13a968)!important;
+  color:#f1fff6!important;border:1px solid #1ab875!important;
+  box-shadow:0 5px 14px rgba(0,145,83,.16)!important;
+}
+html[data-nexo-theme="dark"] body #recurring .recurring-paid-action.is-paid,
+html[data-nexo-theme="dark"] body.mobile-f #recurring .recurring-paid-action.is-paid{
+  background:#123d29!important;color:#8debb7!important;border-color:#286b45!important;
+}
+html[data-nexo-theme="dark"] body #recurring .pill.warn,
+html[data-nexo-theme="dark"] body.mobile-f #recurring .pill.warn{
+  background:#302817!important;color:#e8c77f!important;border:1px solid #5a4826!important;
+}
+html[data-nexo-theme="dark"] body #recurring .pill.ok,
+html[data-nexo-theme="dark"] body.mobile-f #recurring .pill.ok{
+  background:#123d29!important;color:#8debb7!important;border:1px solid #286b45!important;
+}
+/* Elimina azul/roxo residual em componentes e estados de foco. */
+html[data-nexo-theme="dark"] body .section.active .blue,
+html[data-nexo-theme="dark"] body .section.active .purple{color:#72dda4!important}
+html[data-nexo-theme="dark"] body .section.active .btn.primary{
+  background:linear-gradient(110deg,#087b4c,#16b875)!important;
+  border-color:#19b977!important;color:#f2fff6!important;
+}
+</style>
+
 <script id="nexo-theme-controller">
 (function(){
  const KEY="nexo_theme_preference_v1",root=document.documentElement,meta=document.querySelector('meta[name="theme-color"]');
