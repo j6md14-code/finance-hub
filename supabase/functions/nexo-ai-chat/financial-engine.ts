@@ -207,21 +207,30 @@ export function buildComponents(types:string[],context:ReturnType<typeof buildFi
         emptyMessage:"Nenhum cartão cadastrado neste perfil."
       },
       {
-        id:"recurring",icon:"↻",title:"Recorrências e acertos",subtitle:"Contas recorrentes, parcelamentos e acertos entre João e Laura.",
+        id:"recurring",icon:"↻",title:"Contas recorrentes",subtitle:"Valores e vencimentos das despesas recorrentes.",
         metrics:[
-          {label:"Recorrências",value:recurringTotal,format:"currency"},
-          {label:"Parcelamentos",value:settlementRemaining,format:"currency"},
-          {label:"Acertos João e Laura",value:settlementTotal,format:"currency"}
+          {label:"Total recorrente",value:recurringTotal,format:"currency"},
+          {label:"Contas cadastradas",value:recurring.length,format:"number"},
+          {label:"Ainda não pagas",value:recurring.filter((x:any)=>!(x.paidMonths&&x.paidMonths[facts.period])).length,format:"number"}
         ],
         categories:[],
-        rows:[
-          ...recurring.map((x:any)=>({title:String(x.desc||x.name||"Conta recorrente"),subtitle:"Recorrência · vencimento dia "+String(x.due||"—"),value:Number(x.value)||0,date:dueDate(x.due),status:x.paidMonths&&x.paidMonths[facts.period]?"Paga":"Pendente"})),
-          ...settlements.map((x:any)=>({title:String(x.desc||"Acerto financeiro"),subtitle:"Acerto · "+String(x.installments||1)+" parcela(s)",value:Math.max(0,(Number(x.value)||0)-(Number(x.paid)||0)),date:String(x.firstDue||x.date||""),status:"Em andamento",note:"Total: "+money(Number(x.value)||0)+" · Pago: "+money(Number(x.paid)||0)}))
+        rows:recurring.map((x:any)=>({title:String(x.desc||x.name||"Conta recorrente"),subtitle:"Vencimento dia "+String(x.due||"—"),value:Number(x.value)||0,date:dueDate(x.due),status:x.paidMonths&&x.paidMonths[facts.period]?"Paga":"Pendente"})),
+        emptyMessage:"Nenhuma conta recorrente cadastrada neste perfil."
+      },
+      {
+        id:"assets",icon:"◇",title:"Patrimônio",subtitle:"Bens e ativos cadastrados neste perfil.",
+        metrics:[
+          {label:"Valor dos ativos",value:Number(metrics.assetValue)||0,format:"currency"},
+          {label:"Itens cadastrados",value:list(raw.assets).length,format:"number"}
         ],
-        emptyMessage:"Nenhuma recorrência ou acerto cadastrado neste perfil."
+        categories:[],
+        rows:list(raw.assets).map((x:any)=>({title:String(x.name||x.desc||"Ativo"),subtitle:String(x.type||x.category||"Patrimônio"),value:Number(x.value??x.currentValue??x.amount)||0,status:"Cadastrado"})),
+        emptyMessage:"Nenhum bem ou ativo cadastrado neste perfil."
       }
     ];
-    out.push({type:"dashboard_overview",title:"Visão financeira",variant:"six-panel",panels});
+    const panelByKind:Record<string,string>={income:"income",expenses:"expenses",pending:"pending",accounts:"accounts",cards:"cards",recurring:"recurring",assets:"assets"};
+    const selectedPanels=panelByKind[listKind]?panels.filter(panel=>panel.id===panelByKind[listKind]):panels;
+    out.push({type:"dashboard_overview",title:selectedPanels.length===1?selectedPanels[0].title:"Visão financeira",variant:selectedPanels.length===1?"focused":"six-panel",panels:selectedPanels});
   }
   if(list(types).includes("transaction_list")&&(listKind==="expenses"||listKind==="income")){
     const source=listKind==="expenses"?expenseRows:listKind==="income"?incomeRows:[];
