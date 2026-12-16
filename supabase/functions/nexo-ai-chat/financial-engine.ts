@@ -42,7 +42,7 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date(),tim
   const daysInCurrentMonth=new Date(Date.UTC(currentYear,currentMonth,0)).getUTCDate();
   const pad=(v:number)=>String(v).padStart(2,"0");
   const monthlyExpenseItems:any[]=[];
-  for(const t of profileRows(merged.transactions).filter(t=>t.type==="Despesa"&&String(t.date||"").slice(0,7)===current)){
+  for(const t of tx.filter(t=>t.type==="Despesa"&&String(t.date||"").slice(0,7)===current)){
     monthlyExpenseItems.push({
       date:String(t.date||"").slice(0,10),
       description:String(t.desc||t.description||t.category||"Despesa"),
