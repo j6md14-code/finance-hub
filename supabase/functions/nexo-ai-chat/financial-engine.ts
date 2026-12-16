@@ -68,7 +68,7 @@ export function buildFinancialContext(rows:Row[],scope:string,now=new Date(),tim
       const totalCents=Math.max(0,Math.round(n(item.value)*100));
       const count=Math.max(1,Math.floor(n(item.installments)||1));
       const baseCents=Math.floor(totalCents/count);
-      const firstDate=new Date(String(item.firstDue||item.date||today).slice(0,10)+"T12:00:00Z");
+      const firstDate=new Date(String(item.firstDue||item.date||zonedDateKey(now,timeZone)).slice(0,10)+"T12:00:00Z");
       if(!Number.isFinite(firstDate.getTime()))continue;
       let paidLeft=Math.max(0,Math.round(n(item.paid)*100));
       for(let i=0;i<count;i++){
