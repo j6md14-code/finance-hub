@@ -8,7 +8,7 @@
     const max=Math.max(1,...values),svg=svgEl("svg",{viewBox:"0 0 "+width+" "+height,role:"img","aria-label":c.title||"Gráfico financeiro",preserveAspectRatio:"xMidYMid meet"});
     if(c.chartType==="doughnut"){
       const total=data.reduce((a,d)=>a+(Number(d.value)||0),0)||1;let offset=0;const radius=expanded?118:68,circumference=2*Math.PI*radius;
-      const colors=["#6d8df5","#36b69a","#e6a44b","#a58be8","#e47e8c","#69b7d3"];
+      const colors=["#00e676","#777777","#bdbdbd","#ff858b","#d99032","#4a4a4a"];
       const group=svgEl("g",{transform:"translate("+width/2+" "+(expanded?height/2:112)+") rotate(-90)"});
       data.forEach((d,i)=>{const length=(Number(d.value)||0)/total*circumference;group.append(svgEl("circle",{cx:0,cy:0,r:radius,fill:"none",stroke:colors[i%colors.length],"stroke-width":expanded?42:25,"stroke-dasharray":length+" "+(circumference-length),"stroke-dashoffset":-offset}));offset+=length});
       svg.append(group);
@@ -23,14 +23,14 @@
     }else{
       const step=plotW/data.length,barW=Math.min(expanded?58:38,step*.27);
       data.forEach((d,i)=>{
-        const series=Number.isFinite(Number(d.income))||Number.isFinite(Number(d.expense))?[{key:"income",color:"#36b69a"},{key:"expense",color:"#6d8df5"}]:[{key:"value",color:"var(--nexo-ai-accent)"}];
+        const series=Number.isFinite(Number(d.income))||Number.isFinite(Number(d.expense))?[{key:"income",color:"#00e676"},{key:"expense",color:"#ff858b"}]:[{key:"value",color:"var(--nexo-ai-accent)"}];
         series.forEach((s,j)=>{const v=Number(d[s.key])||0,h=Math.abs(v)/max*(plotH-18),x=pad+i*step+step/2-(series.length*barW+(series.length-1)*5)/2+j*(barW+5),y=bottom-h;svg.append(svgEl("rect",{x,y,width:barW,height:h,rx:6,fill:s.color,opacity:.9}))});
       });
     }
     if(!expanded){
       data.forEach((d,i)=>{const x=pad+(i+.5)*plotW/data.length,t=svgEl("text",{x,y:height-14,"text-anchor":"middle",fill:"currentColor","font-size":12,opacity:.72});t.textContent=shortLabel(d.label,12);svg.append(t)});
     }
-    if(c.chartType==="bar"&&data.some(d=>"income" in d)){const legend=svgEl("g",{});[["Receitas","#36b69a"],["Despesas","#6d8df5"]].forEach((x,i)=>{legend.append(svgEl("rect",{x:width-290+i*145,y:10,width:10,height:10,rx:2,fill:x[1]}));const t=svgEl("text",{x:width-274+i*145,y:20,fill:"currentColor","font-size":14});t.textContent=x[0];legend.append(t)});svg.append(legend)}
+    if(c.chartType==="bar"&&data.some(d=>"income" in d)){const legend=svgEl("g",{});[["Receitas","#00e676"],["Despesas","#ff858b"]].forEach((x,i)=>{legend.append(svgEl("rect",{x:width-290+i*145,y:10,width:10,height:10,rx:2,fill:x[1]}));const t=svgEl("text",{x:width-274+i*145,y:20,fill:"currentColor","font-size":14});t.textContent=x[0];legend.append(t)});svg.append(legend)}
     return svg;
   }
   function render(c){
@@ -41,7 +41,7 @@
     const svg=buildSvg(c,data,false);wrap.append(svg);
     if(c.chartType==="doughnut"){
       const legend=document.createElement("div");legend.className="nexo-ai-chart-legend";
-      const colors=["#6d8df5","#36b69a","#e6a44b","#a58be8","#e47e8c","#69b7d3"];
+      const colors=["#00e676","#777777","#bdbdbd","#ff858b","#d99032","#4a4a4a"];
       data.forEach((d,i)=>{const item=document.createElement("div");item.className="nexo-ai-chart-legend-item";const dot=document.createElement("span");dot.style.background=colors[i%colors.length];const label=document.createElement("span");label.textContent=String(d.label||"Categoria");const value=document.createElement("b");value.textContent=window.NexoFormat.money(d.value);item.append(dot,label,value);legend.append(item)});
       wrap.append(legend);
     }
