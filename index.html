@@ -3354,6 +3354,129 @@ html[data-nexo-theme="dark"] .notification-trigger.has-alert i{background:#d84d5
 html[data-nexo-theme="dark"] .nexo-theme-toggle{background:#14271b!important;border-color:#2c6844!important;color:#9ff0bf!important}
 @media(max-width:760px){.topbar-controls{gap:7px!important;flex:0 0 auto!important}.nexo-theme-toggle{width:42px!important;min-width:42px!important;height:42px!important;padding:0!important;border-radius:12px!important}.nexo-theme-toggle span{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}.nexo-theme-toggle svg{width:19px!important;height:19px!important}}
 @media(max-width:360px){.topbar-controls{gap:5px!important}.nexo-theme-toggle{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}}
+
+/* Correção de especificidade: o dashboard desktop antigo forçava superfícies claras. */
+@media(min-width:701px){
+ html[data-nexo-theme="dark"] body:has(#dashboard){
+  background:radial-gradient(ellipse at 76% -18%,rgba(20,92,59,.2),transparent 42%),#070c09!important;
+  color:#edf7f0!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .app,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .main,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .content{
+  background:#070c09!important;color:#edf7f0!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .sidebar{
+  background:linear-gradient(180deg,#0b1510,#09110d)!important;
+  border-right:1px solid #263b2e!important;color:#dcebe0!important;
+  box-shadow:none!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .sidebar a,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .sidebar button{
+  color:#c1d2c6!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .sidebar .active{
+  background:linear-gradient(105deg,#087b4c,#0da765)!important;
+  color:#fff!important;box-shadow:0 8px 20px rgba(8,133,79,.22)!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .sidebar .active .ico{
+  color:#fff!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .sidebar .brand,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .sidebar .side-foot{
+  color:#9aafa0!important;border-color:#263b2e!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .topbar{
+  background:rgba(8,16,11,.96)!important;
+  border-bottom:1px solid #263b2e!important;
+  box-shadow:0 2px 14px rgba(0,0,0,.2)!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .topbar .notification-trigger,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .topbar .avatar{
+  background:#142119!important;border-color:#34503b!important;color:#dff5e5!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-welcome-copy h1{
+  color:#effaf2!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-welcome-copy p,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-section-heading small,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-category-legend>div,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-recent-card .list-main small,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-shared-shortcuts small{
+  color:#a6b7aa!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-welcome-copy .pro-eyebrow,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-section-heading .dashboard-link{
+  color:#6de6a6!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-stats>.card,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-insight-card,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-shared-shortcuts>button{
+  background:#101b15!important;border:1px solid #293d31!important;
+  color:#edf7f0!important;box-shadow:0 8px 24px rgba(0,0,0,.16)!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-stats .stat-top,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-stats .stat-note{
+  color:#a6b7aa!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-stats .stat-value,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-section-heading h3,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-recent-card .list-main b,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-category-legend b,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-shared-shortcuts b{
+  color:#effaf2!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-shared-shortcuts .nexo-shared-icon{
+  background:#173b29!important;color:#83e7ad!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-donut:before,
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-donut>div{
+  background:#101b15!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-donut b{
+  color:#effaf2!important;
+ }
+ html[data-nexo-theme="dark"] body:has(#dashboard) .pro-donut small{
+  color:#a6b7aa!important;
+ }
+}
+@media(max-width:760px){
+ html[data-nexo-theme="dark"]{color-scheme:dark!important}
+ html[data-nexo-theme="dark"] body:has(#dashboard),
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard),
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard) .content{
+  background:#070c09!important;color:#edf7f0!important;
+ }
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard) .topbar{
+  background:rgba(8,16,11,.97)!important;border-color:#263b2e!important;
+  box-shadow:0 2px 14px rgba(0,0,0,.2)!important;
+ }
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard) .topbar-brand b,
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard) .topbar-brand .mobile-brand-subtitle{
+  color:#effaf2!important;
+ }
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard) .final-welcome h1,
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard) .final-page-heading h1,
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard) .page-head h1{
+  color:#effaf2!important;
+ }
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard) .final-welcome p,
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard) .final-page-heading p,
+ html[data-nexo-theme="dark"] body.mobile-f:has(#dashboard) .page-head p{
+  color:#a6b7aa!important;
+ }
+}
+/* Cores semânticas permanecem distintas no tema escuro. */
+html[data-nexo-theme="dark"] .final-update-copy small,
+html[data-nexo-theme="dark"] .final-row-name small,
+html[data-nexo-theme="dark"] .final-update-copy span{
+ color:#9eb2a3!important;
+}
+html[data-nexo-theme="dark"] .final-update-row .is-income,
+html[data-nexo-theme="dark"] .final-transaction-row .is-income{color:#59e4a1!important}
+html[data-nexo-theme="dark"] .final-update-row .is-expense,
+html[data-nexo-theme="dark"] .final-transaction-row .is-expense{color:#ff858b!important}
+
 </style>
 
 <script id="nexo-theme-controller">
