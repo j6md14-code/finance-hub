@@ -1496,6 +1496,29 @@ table{min-width:650px!important}th{background:#f5f4fa!important;color:#777d91!im
  .nexo-professional-tabs .nexo-section-tab{flex:0 0 auto}
 }
 </style>
+<style id="nexo-black-green-palette-final">
+/* Preto neutro como base; verde vivo somente como acento. */
+html[data-nexo-theme="dark"]{color-scheme:dark;--bg:#050505;--panel:#0c0c0c;--panel2:#141414;--line:#282828;--text:#f5f5f5;--muted:#a3a3a3;--blue:#00d66b;--green:#00d66b;--purple:#00d66b;--pro-ink:#f5f5f5;--pro-muted:#a3a3a3;--pro-bg:#050505;--pro-card:#0c0c0c;--pro-border:#282828;--nexo-ai-accent:#00d66b;background:#050505!important}
+html[data-nexo-theme="dark"] body,html[data-nexo-theme="dark"] body.mobile-f,html[data-nexo-theme="dark"] .app,html[data-nexo-theme="dark"] .main,html[data-nexo-theme="dark"] .content,html[data-nexo-theme="dark"] .section.active,html[data-nexo-theme="dark"] .topbar,html[data-nexo-theme="dark"] .sidebar{background:#050505!important;color:#f5f5f5!important}
+html[data-nexo-theme="dark"] .final-panel,html[data-nexo-theme="dark"] .final-my-accounts,html[data-nexo-theme="dark"] .final-updates,html[data-nexo-theme="dark"] .card,html[data-nexo-theme="dark"] .table-wrap,html[data-nexo-theme="dark"] #recurring tbody tr,html[data-nexo-theme="dark"] #assets tbody tr,html[data-nexo-theme="dark"] .nexo-chat-card,html[data-nexo-theme="dark"] .nexo-chat-log,html[data-nexo-theme="dark"] .nexo-chat-quick,html[data-nexo-theme="dark"] .account-menu-panel,html[data-nexo-theme="dark"] .mobile-more-grid button{background:#0c0c0c!important;border-color:#282828!important;color:#f5f5f5!important}
+html[data-nexo-theme="dark"] .final-balance-panel,html[data-nexo-theme="dark"] .final-home-balance,html[data-nexo-theme="dark"] .pro-balance-card{background:#0c0c0c!important;border:1px solid #00d66b!important;box-shadow:none!important;color:#f5f5f5!important}
+html[data-nexo-theme="dark"] .final-balance-panel *,html[data-nexo-theme="dark"] .final-home-balance *,html[data-nexo-theme="dark"] .pro-balance-card *{color:#f5f5f5!important}
+html[data-nexo-theme="dark"] .final-row-icon,html[data-nexo-theme="dark"] .final-update-icon,html[data-nexo-theme="dark"] .list-icon,html[data-nexo-theme="dark"] .stat-icon,html[data-nexo-theme="dark"] .nexo-shared-icon{background:#151515!important;color:#00d66b!important;border:1px solid #282828!important}
+html[data-nexo-theme="dark"] .final-positive,html[data-nexo-theme="dark"] .green,html[data-nexo-theme="dark"] .purple,html[data-nexo-theme="dark"] .blue,html[data-nexo-theme="dark"] .final-panel-heading button,html[data-nexo-theme="dark"] .final-see-all,html[data-nexo-theme="dark"] .final-balance-metrics div:first-child b{color:#00e676!important}
+html[data-nexo-theme="dark"] .btn.primary,html[data-nexo-theme="dark"] .final-primary-action,html[data-nexo-theme="dark"] .mobile-nav button.mobile-nav-add,html[data-nexo-theme="dark"] #recurring tbody button{background:#00d66b!important;border-color:#00d66b!important;color:#050505!important}
+html[data-nexo-theme="dark"] .btn.primary *,html[data-nexo-theme="dark"] .final-primary-action *,html[data-nexo-theme="dark"] .mobile-nav button.mobile-nav-add *{color:#050505!important}
+html[data-nexo-theme="dark"] .final-secondary-action,html[data-nexo-theme="dark"] .nexo-theme-toggle,html[data-nexo-theme="dark"] .notification-trigger,html[data-nexo-theme="dark"] .avatar-menu-trigger{background:#0c0c0c!important;border-color:#00a84f!important;color:#00d66b!important}
+html[data-nexo-theme="dark"] .nav button.active,html[data-nexo-theme="dark"] .mobile-nav button.active{background:rgba(0,214,107,.12)!important;color:#00e676!important}
+html[data-nexo-theme="dark"] .mobile-nav,html[data-nexo-theme="dark"] body.mobile-f .mobile-nav{background:#050505!important;border-top:1px solid #282828!important}
+html[data-nexo-theme="dark"] #recurring .page-head h1,html[data-nexo-theme="dark"] #recurring tbody td:first-child,html[data-nexo-theme="dark"] #recurring tbody td strong,html[data-nexo-theme="dark"] .final-panel h2,html[data-nexo-theme="dark"] .final-panel h3{color:#f5f5f5!important}
+html[data-nexo-theme="dark"] #recurring .page-head p,html[data-nexo-theme="dark"] #recurring tbody td::before,html[data-nexo-theme="dark"] .final-panel small{color:#a3a3a3!important}
+html[data-nexo-theme="dark"] .pill.ok{background:#102017!important;color:#00e676!important}
+html[data-nexo-theme="dark"] .pill.warn{background:#30230f!important;color:#ffd27a!important}
+html[data-nexo-theme="dark"] .pill.danger{background:#301316!important;color:#ff9298!important}
+html[data-nexo-theme="dark"] input,html[data-nexo-theme="dark"] select,html[data-nexo-theme="dark"] textarea{background:#101010!important;border-color:#333!important;color:#f5f5f5!important}
+body.nexo-profile-switching .app{pointer-events:none!important;user-select:none!important}body.nexo-profile-switching .topbar{opacity:.65!important}
+@media(max-width:700px){html[data-nexo-theme="dark"] body.mobile-f .content,html[data-nexo-theme="dark"] body.mobile-f .mobile-nav{background:#050505!important}html[data-nexo-theme="dark"] body.mobile-f #recurring tbody tr{background:#0c0c0c!important}}
+</style>
 </head>
 <body class="mobile-f">
 <section class="auth-screen" id="authScreen">
@@ -1812,7 +1835,7 @@ if(!localStorage.getItem(NEXO_ZERO_START_KEY)){
  localStorage.setItem(NEXO_ZERO_START_KEY,'1');
 }
 let data=loadData(),profile='joao',sessionRole='admin',currentPage='dashboard',modalType='';
-let nexoCloudReady=false,nexoLoadToken=0,nexoSaveTimer=null,nexoSaving=false;
+let nexoCloudReady=false,nexoLoadToken=0,nexoSaveTimer=null,nexoSaving=false,nexoSaveQueue=Promise.resolve(),nexoProfileSwitching=false;
 const NEXO_ARRAY_KEYS=['transactions','accounts','cards','recurring','goals','assets','commissions','law','settlements','contributions','budgets'];
 function emptyNexoData(){return {transactions:[],accounts:[],cards:[],recurring:[],goals:[],assets:[],commissions:[],law:[],settlements:[],contributions:[],budgets:[],homeCategories:['Moradia','Alimentação','Contas básicas','Transporte','Lazer','Pets','Manutenção','Outros']}}
 function rowsForScope(source,scope){
@@ -1855,22 +1878,61 @@ async function loadNexoCloud(scope=profile){
  nexoCloudReady=true;
 }
 async function saveNexoCloudNow(){
- if(!authenticatedUser||!nexoCloudReady)return;
- const privateScope=profile==='home'?'':profile;
- const scopes=privateScope?[privateScope,'home']:['home'];
- const payloads=scopes.map(scope=>({scope,payload:rowsForScope(data,scope),updated_by:authenticatedUser.id,updated_at:new Date().toISOString()}));
- nexoSaving=true;
- const {error}=await supabaseClient.from('finance_hub_state').upsert(payloads,{onConflict:'scope'});
- nexoSaving=false;
- if(error){console.error('Nexo sync:',error);alert('Não foi possível sincronizar os dados com a nuvem. Suas alterações continuam nesta tela, mas precisam ser sincronizadas: '+error.message)}
+ if(!authenticatedUser||!nexoCloudReady)return true;
+ const saveUserId=authenticatedUser.id,saveProfile=profile,snapshot=structuredClone(data);
+ const operation=async()=>{
+  if(!authenticatedUser||authenticatedUser.id!==saveUserId)return false;
+  const privateScope=saveProfile==='home'?'':saveProfile;
+  const scopes=privateScope?[privateScope,'home']:['home'];
+  const payloads=scopes.map(scope=>({scope,payload:rowsForScope(snapshot,scope),updated_by:saveUserId,updated_at:new Date().toISOString()}));
+  nexoSaving=true;
+  try{
+   const {error}=await supabaseClient.from('finance_hub_state').upsert(payloads,{onConflict:'scope'});
+   if(error){console.error('Nexo sync:',error);alert('Não foi possível sincronizar os dados com a nuvem. Suas alterações continuam nesta tela, mas precisam ser sincronizadas: '+error.message);return false}
+   return true;
+  }catch(error){
+   console.error('Nexo sync:',error);
+   alert('Não foi possível sincronizar os dados com a nuvem. Suas alterações continuam nesta tela, mas precisam ser sincronizadas.');
+   return false;
+  }finally{nexoSaving=false}
+ };
+ nexoSaveQueue=nexoSaveQueue.then(operation,operation);
+ return nexoSaveQueue;
 }
-function persist(){localStorage.setItem('financeHubDemo',JSON.stringify(data));if(authenticatedUser&&nexoCloudReady){clearTimeout(nexoSaveTimer);nexoSaveTimer=setTimeout(()=>saveNexoCloudNow(),350)}}
+function persist(){localStorage.setItem('financeHubDemo',JSON.stringify(data));if(authenticatedUser&&nexoCloudReady&&!nexoProfileSwitching){clearTimeout(nexoSaveTimer);nexoSaveTimer=setTimeout(()=>saveNexoCloudNow(),350)}}
 
 // Zera uma única vez os orçamentos e metas demonstrativos da versão anterior.
 const NEXO_PLANNING_ZERO_KEY='nexo_planning_zero_2026_11_v1';
 if(!localStorage.getItem(NEXO_PLANNING_ZERO_KEY)){data.budgets=[];data.goals=[];persist();localStorage.setItem(NEXO_PLANNING_ZERO_KEY,'1')}
 function loadData(){try{let d=JSON.parse(localStorage.getItem('financeHubDemo'))||structuredClone(seed);if(!Array.isArray(d.homeCategories))d.homeCategories=['Moradia','Alimentação','Contas básicas','Transporte','Lazer','Pets','Manutenção','Outros'];if(!Array.isArray(d.budgets))d.budgets=[];if(!Array.isArray(d.goals))d.goals=[];return d}catch(e){let d=JSON.parse(JSON.stringify(seed));d.homeCategories=['Moradia','Alimentação','Contas básicas','Transporte','Lazer','Pets','Manutenção','Outros'];return d}}
-async function switchProfile(p){if(sessionRole!=='admin'||!['joao','laura'].includes(p)||p===profile)return;await saveNexoCloudNow();profile=p;window.NexoAIConversationId=null;const ps=document.getElementById('profileSelect');if(ps)ps.value=p;document.getElementById('avatar').textContent=p==='joao'?'J':'L';document.getElementById('accountAvatar').textContent=p==='joao'?'J':'L';document.getElementById('welcome').textContent=p==='joao'?'Olá, João':'Olá, Laura';try{await loadNexoCloud(p);renderAccountMenu();syncProfessionalTabs();renderAll();if(window.NexoAIHistory)window.NexoAIHistory.refresh()}catch(e){alert(e.message)}}
+async function switchProfile(p){
+ if(sessionRole!=='admin'||!['joao','laura'].includes(p)||p===profile||nexoProfileSwitching)return;
+ const previousProfile=profile,previousData=data,previousCloudReady=nexoCloudReady;
+ nexoProfileSwitching=true;document.body.classList.add('nexo-profile-switching');document.body.setAttribute('aria-busy','true');
+ try{
+  if(nexoSaveTimer){clearTimeout(nexoSaveTimer);nexoSaveTimer=null}
+  const saved=await saveNexoCloudNow();
+  if(!saved)throw new Error('A troca de perfil foi cancelada porque não foi possível salvar os dados atuais.');
+  if(nexoSaveTimer){clearTimeout(nexoSaveTimer);nexoSaveTimer=null}
+  nexoCloudReady=false;profile=p;window.NexoAIConversationId=null;data=emptyNexoData();
+  await loadNexoCloud(p);
+  const ps=document.getElementById('profileSelect');if(ps)ps.value=p;
+  document.getElementById('avatar').textContent=p==='joao'?'J':'L';
+  document.getElementById('accountAvatar').textContent=p==='joao'?'J':'L';
+  document.getElementById('welcome').textContent=p==='joao'?'Olá, João':'Olá, Laura';
+  renderAccountMenu();syncProfessionalTabs();renderAll();if(window.NexoAIHistory)window.NexoAIHistory.refresh();
+ }catch(e){
+  profile=previousProfile;data=previousData;nexoCloudReady=previousCloudReady;window.NexoAIConversationId=null;
+  const ps=document.getElementById('profileSelect');if(ps)ps.value=previousProfile;
+  document.getElementById('avatar').textContent=previousProfile==='joao'?'J':'L';
+  document.getElementById('accountAvatar').textContent=previousProfile==='joao'?'J':'L';
+  document.getElementById('welcome').textContent=previousProfile==='joao'?'Olá, João':'Olá, Laura';
+  renderAccountMenu();syncProfessionalTabs();renderAll();
+  alert(e.message||'Não foi possível trocar de perfil. Os dados anteriores foram preservados.');
+ }finally{
+  nexoProfileSwitching=false;document.body.classList.remove('nexo-profile-switching');document.body.removeAttribute('aria-busy');
+ }
+}
 function syncProfileChoices(){renderAccountMenu()}
 function toggleAccountMenu(force){const el=document.getElementById('accountMenu');if(!el)return;el.classList.toggle('open',force===undefined?!el.classList.contains('open'):!!force);if(el.classList.contains('open'))renderAccountMenu()}
 function renderAccountMenu(){const isAdmin=sessionRole==='admin';const name=profile==='joao'?'João':'Laura';document.getElementById('accountName').textContent=name;document.getElementById('accountRole').textContent=isAdmin?'Administrador':(profile==='laura'?'Perfil pessoal':'Perfil pessoal');document.getElementById('accountAvatar').textContent=profile==='joao'?'J':'L';const mmA=document.getElementById('mobileMoreAvatar'),mmN=document.getElementById('mobileMoreName'),mmR=document.getElementById('mobileMoreRole');if(mmA)mmA.textContent=profile==='joao'?'J':'L';if(mmN)mmN.textContent=name;if(mmR)mmR.textContent=isAdmin?'Administrador':'Perfil pessoal';const envTitle=document.querySelector('.account-menu-panel .account-section-title');const envWrap=document.getElementById('accountEnvironments');if(isAdmin){if(envTitle)envTitle.style.display='';envWrap.style.display='grid';const envs=[['joao','J','João · Pessoal'],['laura','L','Laura · Pessoal']];envWrap.innerHTML=envs.map(([v,ico,label])=>`<button class="environment-option ${profile===v?'selected':''}" onclick="switchProfile('${v}');toggleAccountMenu(false)"><span class="environment-icon">${ico}</span><span>${label}</span>${profile===v?'<b>✓</b>':''}</button>`).join('')}else{if(envTitle)envTitle.style.display='none';envWrap.style.display='none';envWrap.innerHTML=''}const pages=[['dashboard','Início'],['transactions','Lançamentos'],['accounts','Contas'],['home','Nossa Casa'],['settlements','Acertos com Laura'],['goals','Metas'],['reports','Relatório']];document.getElementById('accountPages').innerHTML=pages.map(([id,label])=>`<button class="account-page-option ${currentPage===id?'selected':''}" onclick="navigate('${id}');toggleAccountMenu(false)">${pageIcon(id,'xs')}${label}</button>`).join('')}
