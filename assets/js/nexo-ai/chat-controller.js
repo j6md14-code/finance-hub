@@ -11,7 +11,7 @@
     busy=true;input.disabled=true;
     const pending=window.NexoResponseRenderer.appendMessage(log,"assistant",{text:"Estou analisando seus dados financeiros…",components:[]});
     try{
-      const {data,error}=await context.client.functions.invoke("nexo-ai-chat",{body:{question,scope:context.scope,topic:/acerto|acertos|joão e laura|joao e laura/i.test(question)?"settlements":"",conversationId:window.NexoAIConversationId||null}});
+      const {data,error}=await context.client.functions.invoke("nexo-ai-chat",{body:{question,scope:context.scope,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Sao_Paulo",topic:/acerto|acertos|joão e laura|joao e laura/i.test(question)?"settlements":"",conversationId:window.NexoAIConversationId||null}});
       if(error)throw error;
       const normalized=data&&data.response&&window.NexoResponseSchema.normalize(data.response);
       if(!normalized)throw new Error("O NEXO não retornou uma resposta em formato reconhecível.");
